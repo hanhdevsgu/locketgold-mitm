@@ -1,0 +1,15 @@
+.git
+.vercel
+node_modules
+photobooth-cache
+*.log
+*-log.txt
+*-err.txt
+promt.txt
+locketgold-data/ca.key.pem
+locketgold-data/*.jsonl
+locketgold-data/*.bin
+locketgold-data/tmp
+locketgold-data/out
+locketgold-data/profiles.json
+locketgold-data/authorized-clients.json

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 30,
+      "includeFiles": "locketgold-data/{assets/**,ca.crt.pem}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!api/index\\.mjs).*)",
+      "destination": "/api/index.mjs"
+    }
+  ]
+}

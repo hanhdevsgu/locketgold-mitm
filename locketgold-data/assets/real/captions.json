@@ -1,0 +1,3048 @@
+{
+ "categories": [
+  "Tình yêu",
+  "Crush",
+  "Couple",
+  "Bạn thân",
+  "Gen Z",
+  "Hài hước",
+  "Thả thính",
+  "Tâm trạng",
+  "Ăn uống",
+  "Học tập",
+  "Deadline",
+  "Du lịch",
+  "Sinh nhật",
+  "Giáng sinh",
+  "Tết",
+  "Đời thường",
+  "Tiếng Hàn",
+  "Tiếng Anh"
+ ],
+ "captions": [
+  {
+   "id": "cap-1-1",
+   "text": "Hôm nay đáng iu hơn hôm qua",
+   "category": "Tình yêu",
+   "emoji": "💛",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tình yêu",
+    "💛",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-1-2",
+   "text": "Gửi cậu một chút yêu thương",
+   "category": "Tình yêu",
+   "emoji": "💌",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tình yêu",
+    "💌",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-1-3",
+   "text": "Cất hôm nay vào tim",
+   "category": "Tình yêu",
+   "emoji": "🎀",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tình yêu",
+    "🎀",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-1-4",
+   "text": "Chỉ cần là cậu thì lúc nào cũng ngọt",
+   "category": "Tình yêu",
+   "emoji": "🍓",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tình yêu",
+    "🍓",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-1-5",
+   "text": "Thế giới ồn ào, bên cậu thì dịu lại",
+   "category": "Tình yêu",
+   "emoji": "☁️",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tình yêu",
+    "☁️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-1-6",
+   "text": "Thương cậu theo cách nhẹ nhàng nhất",
+   "category": "Tình yêu",
+   "emoji": "🌷",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tình yêu",
+    "🌷",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-1-7",
+   "text": "Ánh mắt này chỉ dành riêng một người",
+   "category": "Tình yêu",
+   "emoji": "✨",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tình yêu",
+    "✨",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-1-8",
+   "text": "Mỗi bức ảnh đều có dấu chân tình mình",
+   "category": "Tình yêu",
+   "emoji": "📸",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tình yêu",
+    "📸",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-1-9",
+   "text": "Ở đâu có cậu, ở đó là nhà",
+   "category": "Tình yêu",
+   "emoji": "🧸",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tình yêu",
+    "🧸",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-1-10",
+   "text": "Một ngày bình yên vì còn nắm tay nhau",
+   "category": "Tình yêu",
+   "emoji": "🤍",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tình yêu",
+    "🤍",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-1-11",
+   "text": "Tim rung rinh theo nhịp cậu cười",
+   "category": "Tình yêu",
+   "emoji": "💓",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tình yêu",
+    "💓",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-1-12",
+   "text": "Gom chút nắng gửi vào tin nhắn này",
+   "category": "Tình yêu",
+   "emoji": "☀️",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tình yêu",
+    "☀️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-2-1",
+   "text": "Bé nhỏ đang nhớ ai đó",
+   "category": "Crush",
+   "emoji": "🥺",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "crush",
+    "🥺",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-2-2",
+   "text": "Gửi ảnh này để ai kia chú ý nhẹ",
+   "category": "Crush",
+   "emoji": "👀",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "crush",
+    "👀",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-2-3",
+   "text": "Hôm nay chụp xinh lắm nhưng thiếu cậu",
+   "category": "Crush",
+   "emoji": "🌸",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "crush",
+    "🌸",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-2-4",
+   "text": "Locket reo là tim nhảy số",
+   "category": "Crush",
+   "emoji": "📱",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "crush",
+    "📱",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-2-5",
+   "text": "Tình cờ mở app, cố tình nhìn cậu",
+   "category": "Crush",
+   "emoji": "💗",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "crush",
+    "💗",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-2-6",
+   "text": "Cậu ăn cơm chưa hay còn bận dễ thương",
+   "category": "Crush",
+   "emoji": "🍚",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "crush",
+    "🍚",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-2-7",
+   "text": "Đang chờ một cái thả tim từ người ấy",
+   "category": "Crush",
+   "emoji": "💘",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "crush",
+    "💘",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-2-8",
+   "text": "Trời hơi lạnh, cần cái ôm từ màn hình",
+   "category": "Crush",
+   "emoji": "🧣",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "crush",
+    "🧣",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-2-9",
+   "text": "Nếu thấy ảnh này là duyên tới rồi đó",
+   "category": "Crush",
+   "emoji": "✨",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "crush",
+    "✨",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-2-10",
+   "text": "Một chút tín hiệu vũ trụ gửi riêng cậu",
+   "category": "Crush",
+   "emoji": "🪄",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "crush",
+    "🪄",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-2-11",
+   "text": "Chỉ muốn hiện lên màn hình chính của cậu",
+   "category": "Crush",
+   "emoji": "🐣",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "crush",
+    "🐣",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-2-12",
+   "text": "Bắt gặp khoảnh khắc nhớ nhau lúc 3h chiều",
+   "category": "Crush",
+   "emoji": "🕰️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "crush",
+    "🕰️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-3-1",
+   "text": "Một ngày thật ngọt bên nhau",
+   "category": "Couple",
+   "emoji": "🍯",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "couple",
+    "🍯",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-3-2",
+   "text": "Hai đứa mình trong một khung hình",
+   "category": "Couple",
+   "emoji": "🫶",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "couple",
+    "🫶",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-3-3",
+   "text": "Đi đâu cũng được miễn đi cùng nhau",
+   "category": "Couple",
+   "emoji": "🛵",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "couple",
+    "🛵",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-3-4",
+   "text": "Cùng nhau lưu thêm một trang nhật ký",
+   "category": "Couple",
+   "emoji": "📖",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "couple",
+    "📖",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-3-5",
+   "text": "Trà sữa hai ly, tình mình một cặp",
+   "category": "Couple",
+   "emoji": "🧋",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "couple",
+    "🧋",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-3-6",
+   "text": "Hôm nay hẹn hò cấp độ siêu đáng yêu",
+   "category": "Couple",
+   "emoji": "🎀",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "couple",
+    "🎀",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-3-7",
+   "text": "Chụp một tấm, thương cả ngày",
+   "category": "Couple",
+   "emoji": "📷",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "couple",
+    "📷",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-3-8",
+   "text": "Áo đôi, tim đôi, nụ cười cũng đôi",
+   "category": "Couple",
+   "emoji": "🐻",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "couple",
+    "🐻",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-3-9",
+   "text": "Cảm ơn vì đã luôn kiên nhẫn với tớ",
+   "category": "Couple",
+   "emoji": "💐",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "couple",
+    "💐",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-3-10",
+   "text": "Nhật ký kỷ niệm của tụi mình",
+   "category": "Couple",
+   "emoji": "💞",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "couple",
+    "💞",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-3-11",
+   "text": "Cùng già đi từ những bức Locket nhỏ",
+   "category": "Couple",
+   "emoji": "🎞️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "couple",
+    "🎞️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-3-12",
+   "text": "Đánh dấu chủ quyền nhẹ nhàng thôi nha",
+   "category": "Couple",
+   "emoji": "🔒",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "couple",
+    "🔒",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-4-1",
+   "text": "Hội bạn thân hợp lại là hết buồn",
+   "category": "Bạn thân",
+   "emoji": "👯",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "bạn thân",
+    "👯",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-4-2",
+   "text": "Chụp vội trước khi đứa kia phá mood",
+   "category": "Bạn thân",
+   "emoji": "😂",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "bạn thân",
+    "😂",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-4-3",
+   "text": "Không cần filter vẫn hợp rơ cực",
+   "category": "Bạn thân",
+   "emoji": "🌟",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "bạn thân",
+    "🌟",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-4-4",
+   "text": "Đi cafe tám chuyện xuyên buổi chiều",
+   "category": "Bạn thân",
+   "emoji": "🥐",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "bạn thân",
+    "🥐",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-4-5",
+   "text": "Tình bạn mười năm gói gọn trong 4 ô",
+   "category": "Bạn thân",
+   "emoji": "🎞️",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "bạn thân",
+    "🎞️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-4-6",
+   "text": "Đứa nào cười to nhất là đứa bao nước",
+   "category": "Bạn thân",
+   "emoji": "🧋",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "bạn thân",
+    "🧋",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-4-7",
+   "text": "Thanh xuân rực rỡ vì có tụi bay",
+   "category": "Bạn thân",
+   "emoji": "🌼",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "bạn thân",
+    "🌼",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-4-8",
+   "text": "Cùng nhau đi qua mọi mùa thi",
+   "category": "Bạn thân",
+   "emoji": "📚",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "bạn thân",
+    "📚",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-4-9",
+   "text": "Bất kể nắng mưa vẫn rủ nhau lượn phố",
+   "category": "Bạn thân",
+   "emoji": "🚲",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "bạn thân",
+    "🚲",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-4-10",
+   "text": "Mặt mộc cũng phải chụp gửi nhau xem",
+   "category": "Bạn thân",
+   "emoji": "🤪",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "bạn thân",
+    "🤪",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-4-11",
+   "text": "Gặp nhau 5 phút cười hết 4 phút",
+   "category": "Bạn thân",
+   "emoji": "💥",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "bạn thân",
+    "💥",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-4-12",
+   "text": "Bff energy không thể ngăn cản",
+   "category": "Bạn thân",
+   "emoji": "⚡",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "bạn thân",
+    "⚡",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-5-1",
+   "text": "Vibe hôm nay 10 điểm không có nhưng",
+   "category": "Gen Z",
+   "emoji": "💅",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "gen z",
+    "💅",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-5-2",
+   "text": "Main character của ngày thứ Sáu",
+   "category": "Gen Z",
+   "emoji": "🎬",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "gen z",
+    "🎬",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-5-3",
+   "text": "Mood nhẹ nhàng nhưng vẫn slay",
+   "category": "Gen Z",
+   "emoji": "✨",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "gen z",
+    "✨",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-5-4",
+   "text": "Nạp vitamin cute trước khi ra đường",
+   "category": "Gen Z",
+   "emoji": "🍋",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "gen z",
+    "🍋",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-5-5",
+   "text": "No filter, pure serotonin",
+   "category": "Gen Z",
+   "emoji": "🫧",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "gen z",
+    "🫧",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-5-6",
+   "text": "Lowkey chill giữa thành phố",
+   "category": "Gen Z",
+   "emoji": "🎧",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "gen z",
+    "🎧",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-5-7",
+   "text": "Outfit ổn áp, tâm trạng ổn nốt",
+   "category": "Gen Z",
+   "emoji": "🪞",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "gen z",
+    "🪞",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-5-8",
+   "text": "Chấm điểm dễ thương hôm nay: vô cực",
+   "category": "Gen Z",
+   "emoji": "🧸",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "gen z",
+    "🧸",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-5-9",
+   "text": "Sống chậm lại một nhịp để chụp hình",
+   "category": "Gen Z",
+   "emoji": "🕊️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "gen z",
+    "🕊️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-5-10",
+   "text": "Đừng hỏi lịch trình, đang theo cảm hứng",
+   "category": "Gen Z",
+   "emoji": "💫",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "gen z",
+    "💫",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-5-11",
+   "text": "Năng lượng tích cực vừa được bật",
+   "category": "Gen Z",
+   "emoji": "🔋",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "gen z",
+    "🔋",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-5-12",
+   "text": "Lưu ngay trước khi lười up",
+   "category": "Gen Z",
+   "emoji": "📌",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "gen z",
+    "📌",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-6-1",
+   "text": "Nhìn ngoan vậy chứ đói bụng rồi",
+   "category": "Hài hước",
+   "emoji": "🍜",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "hài hước",
+    "🍜",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-6-2",
+   "text": "Ví mỏng nhưng nụ cười vẫn dày",
+   "category": "Hài hước",
+   "emoji": "💸",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "hài hước",
+    "💸",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-6-3",
+   "text": "Sáng ngủ dậy chưa biết mình ở đâu",
+   "category": "Hài hước",
+   "emoji": "😵‍💫",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "hài hước",
+    "😵‍💫",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-6-4",
+   "text": "Bật chế độ tự tin bất chấp mọi góc",
+   "category": "Hài hước",
+   "emoji": "😎",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "hài hước",
+    "😎",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-6-5",
+   "text": "Chụp cho có tụ với bạn bè",
+   "category": "Hài hước",
+   "emoji": "🙃",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "hài hước",
+    "🙃",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-6-6",
+   "text": "Trông tỉnh táo chứ buồn ngủ xỉu",
+   "category": "Hài hước",
+   "emoji": "☕",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "hài hước",
+    "☕",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-6-7",
+   "text": "Nghe nói chụp Locket giúp hết ế",
+   "category": "Hài hước",
+   "emoji": "🙏",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "hài hước",
+    "🙏",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-6-8",
+   "text": "Hôm nay không nghĩ nhiều, nghĩ ăn gì thôi",
+   "category": "Hài hước",
+   "emoji": "🍕",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "hài hước",
+    "🍕",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-6-9",
+   "text": "Tấm này chứng minh tui vẫn còn sống",
+   "category": "Hài hước",
+   "emoji": "🪪",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "hài hước",
+    "🪪",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-6-10",
+   "text": "Mặt hơi ngơ nhưng tâm hồn dễ mến",
+   "category": "Hài hước",
+   "emoji": "🦆",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "hài hước",
+    "🦆",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-6-11",
+   "text": "Đang giả vờ chăm chỉ chụp gửi thầy cô",
+   "category": "Hài hước",
+   "emoji": "📖",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "hài hước",
+    "📖",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-6-12",
+   "text": "Ai chuyển khoản 50k cho cười tươi hơn đi",
+   "category": "Hài hước",
+   "emoji": "💳",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "hài hước",
+    "💳",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-7-1",
+   "text": "Ngoài trời đổ mưa, lòng tớ đổ cậu",
+   "category": "Thả thính",
+   "emoji": "🌧️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "thả thính",
+    "🌧️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-7-2",
+   "text": "Cậu thích trà sữa hay thích tớ hơn",
+   "category": "Thả thính",
+   "emoji": "🧋",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "thả thính",
+    "🧋",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-7-3",
+   "text": "Tớ có bản đồ nhưng cứ lạc vào mắt cậu",
+   "category": "Thả thính",
+   "emoji": "🗺️",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "thả thính",
+    "🗺️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-7-4",
+   "text": "Trăm năm trong cõi người ta, thích cậu nhất á",
+   "category": "Thả thính",
+   "emoji": "💗",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "thả thính",
+    "💗",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-7-5",
+   "text": "Đang thiếu một người chụp chung góc này",
+   "category": "Thả thính",
+   "emoji": "📸",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "thả thính",
+    "📸",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-7-6",
+   "text": "Dự báo thời tiết bảo hôm nay hợp yêu nhau",
+   "category": "Thả thính",
+   "emoji": "⛅",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "thả thính",
+    "⛅",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-7-7",
+   "text": "Cậu đừng cười nữa, tim tớ lag rồi",
+   "category": "Thả thính",
+   "emoji": "💘",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "thả thính",
+    "💘",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-7-8",
+   "text": "Bánh mì phải có pate, tớ thì phải có cậu",
+   "category": "Thả thính",
+   "emoji": "🥖",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "thả thính",
+    "🥖",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-7-9",
+   "text": "Nếu rảnh thì tối nay đi dạo cùng tớ nhé",
+   "category": "Thả thính",
+   "emoji": "🌙",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "thả thính",
+    "🌙",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-7-10",
+   "text": "Mật khẩu wifi khó nhớ, còn cậu khó quên",
+   "category": "Thả thính",
+   "emoji": "🔐",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "thả thính",
+    "🔐",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-7-11",
+   "text": "Trái đất tròn mà sao tớ cứ va vào cậu",
+   "category": "Thả thính",
+   "emoji": "🌍",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "thả thính",
+    "🌍",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-7-12",
+   "text": "Gửi trước nụ cười, nhận lại cái hẹn nha",
+   "category": "Thả thính",
+   "emoji": "🎀",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "thả thính",
+    "🎀",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-8-1",
+   "text": "Chiều nay mây trôi hơi chậm",
+   "category": "Tâm trạng",
+   "emoji": "☁️",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tâm trạng",
+    "☁️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-8-2",
+   "text": "Tự ôm lấy mình một chút rồi đi tiếp",
+   "category": "Tâm trạng",
+   "emoji": "🫂",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tâm trạng",
+    "🫂",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-8-3",
+   "text": "Nghe một bản nhạc cũ dưới ánh đèn vàng",
+   "category": "Tâm trạng",
+   "emoji": "🎶",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tâm trạng",
+    "🎶",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-8-4",
+   "text": "Ngày mưa làm lòng mềm đi một nhịp",
+   "category": "Tâm trạng",
+   "emoji": "🌦️",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tâm trạng",
+    "🌦️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-8-5",
+   "text": "Có những điều chỉ muốn giữ trong khung ảnh",
+   "category": "Tâm trạng",
+   "emoji": "🎞️",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tâm trạng",
+    "🎞️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-8-6",
+   "text": "Hít một hơi thật sâu, mọi chuyện sẽ ổn",
+   "category": "Tâm trạng",
+   "emoji": "🌿",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tâm trạng",
+    "🌿",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-8-7",
+   "text": "Đêm muộn và vài suy nghĩ vu vơ",
+   "category": "Tâm trạng",
+   "emoji": "🌙",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tâm trạng",
+    "🌙",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-8-8",
+   "text": "Tạm gác âu lo lại sau cánh cửa",
+   "category": "Tâm trạng",
+   "emoji": "🚪",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tâm trạng",
+    "🚪",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-8-9",
+   "text": "Bình yên đôi khi chỉ là cốc trà ấm",
+   "category": "Tâm trạng",
+   "emoji": "🍵",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tâm trạng",
+    "🍵",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-8-10",
+   "text": "Cảm ơn bản thân vì hôm nay đã cố gắng",
+   "category": "Tâm trạng",
+   "emoji": "🤍",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tâm trạng",
+    "🤍",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-8-11",
+   "text": "Chậm lại để nghe tiếng gió ngoài hiên",
+   "category": "Tâm trạng",
+   "emoji": "🍃",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tâm trạng",
+    "🍃",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-8-12",
+   "text": "Mong ngày mai trời sẽ nắng đẹp hơn",
+   "category": "Tâm trạng",
+   "emoji": "🌤️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tâm trạng",
+    "🌤️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-9-1",
+   "text": "Trà sữa full topping cứu rỗi tâm hồn",
+   "category": "Ăn uống",
+   "emoji": "🧋",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "ăn uống",
+    "🧋",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-9-2",
+   "text": "Matcha đá xay cho buổi chiều tỉnh táo",
+   "category": "Ăn uống",
+   "emoji": "🍵",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "ăn uống",
+    "🍵",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-9-3",
+   "text": "Bánh ngọt nhỏ cho trái tim mềm xỉu",
+   "category": "Ăn uống",
+   "emoji": "🍰",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "ăn uống",
+    "🍰",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-9-4",
+   "text": "Đi ăn ngon là cách tự yêu mình nhanh nhất",
+   "category": "Ăn uống",
+   "emoji": "🍜",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "ăn uống",
+    "🍜",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-9-5",
+   "text": "Cơm nhà lúc nào cũng ấm bụng nhất",
+   "category": "Ăn uống",
+   "emoji": "🍱",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "ăn uống",
+    "🍱",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-9-6",
+   "text": "Dâu tây tươi ngọt như ngày cuối tuần",
+   "category": "Ăn uống",
+   "emoji": "🍓",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "ăn uống",
+    "🍓",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-9-7",
+   "text": "Thêm một ly cà phê sữa đá Việt Nam",
+   "category": "Ăn uống",
+   "emoji": "☕",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "ăn uống",
+    "☕",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-9-8",
+   "text": "Hôm nay ăn sập quán quen",
+   "category": "Ăn uống",
+   "emoji": "🍢",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "ăn uống",
+    "🍢",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-9-9",
+   "text": "Bánh mì giòn rụm buổi sáng",
+   "category": "Ăn uống",
+   "emoji": "🥐",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "ăn uống",
+    "🥐",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-9-10",
+   "text": "Lẩu nóng nghi ngút giữa tối se lạnh",
+   "category": "Ăn uống",
+   "emoji": "🍲",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "ăn uống",
+    "🍲",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-9-11",
+   "text": "Món ngon chụp trước, ăn sau",
+   "category": "Ăn uống",
+   "emoji": "📱",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "ăn uống",
+    "📱",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-9-12",
+   "text": "Ngọt vừa đủ để quên hết mệt",
+   "category": "Ăn uống",
+   "emoji": "🍮",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "ăn uống",
+    "🍮",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-10-1",
+   "text": "Bàn học gọn gàng lấy mood ôn bài",
+   "category": "Học tập",
+   "emoji": "📝",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "học tập",
+    "📝",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-10-2",
+   "text": "Lên thư viện nhưng chụp ảnh trước",
+   "category": "Học tập",
+   "emoji": "📚",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "học tập",
+    "📚",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-10-3",
+   "text": "Ghi chú pastel giúp nhớ bài lâu hơn",
+   "category": "Học tập",
+   "emoji": "🖍️",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "học tập",
+    "🖍️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-10-4",
+   "text": "Chiến đấu cùng đề cương kỳ này",
+   "category": "Học tập",
+   "emoji": "💪",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "học tập",
+    "💪",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-10-5",
+   "text": "Tự học một mình cùng lo-fi chill",
+   "category": "Học tập",
+   "emoji": "🎧",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "học tập",
+    "🎧",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-10-6",
+   "text": "Tô màu highlight cho đời thêm sáng",
+   "category": "Học tập",
+   "emoji": "✨",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "học tập",
+    "✨",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-10-7",
+   "text": "Mục tiêu hôm nay: xong 3 chương rồi nghỉ",
+   "category": "Học tập",
+   "emoji": "🎯",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "học tập",
+    "🎯",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-10-8",
+   "text": "Bút màu, sổ caro và cốc sữa ấm",
+   "category": "Học tập",
+   "emoji": "📓",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "học tập",
+    "📓",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-10-9",
+   "text": "Kỷ luật nhỏ tạo nên kết quả lớn",
+   "category": "Học tập",
+   "emoji": "🌱",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "học tập",
+    "🌱",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-10-10",
+   "text": "Học chăm để hè đi chơi cho đã",
+   "category": "Học tập",
+   "emoji": "✈️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "học tập",
+    "✈️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-10-11",
+   "text": "Đèn bàn bật sáng xuyên đêm ôn thi",
+   "category": "Học tập",
+   "emoji": "💡",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "học tập",
+    "💡",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-10-12",
+   "text": "Đậu nguyện vọng là dẫn hội bạn đi ăn",
+   "category": "Học tập",
+   "emoji": "🎉",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "học tập",
+    "🎉",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-11-1",
+   "text": "Deadline dí sát gót nhưng vẫn phải xinh",
+   "category": "Deadline",
+   "emoji": "🔥",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "deadline",
+    "🔥",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-11-2",
+   "text": "Cà phê thứ 3 trong ngày cho kịp nộp bài",
+   "category": "Deadline",
+   "emoji": "☕",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "deadline",
+    "☕",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-11-3",
+   "text": "Mắt hơi thâm nhưng file gần xong rồi",
+   "category": "Deadline",
+   "emoji": "💻",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "deadline",
+    "💻",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-11-4",
+   "text": "Đừng hỏi ngủ chưa, đang chạy slide",
+   "category": "Deadline",
+   "emoji": "📊",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "deadline",
+    "📊",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-11-5",
+   "text": "Một bước nữa thôi là thoát kiếp deadline",
+   "category": "Deadline",
+   "emoji": "🏁",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "deadline",
+    "🏁",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-11-6",
+   "text": "Não đang load 99% đừng làm phiền",
+   "category": "Deadline",
+   "emoji": "⏳",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "deadline",
+    "⏳",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-11-7",
+   "text": "Chạy nước rút lúc 11h58 đêm",
+   "category": "Deadline",
+   "emoji": "⚡",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "deadline",
+    "⚡",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-11-8",
+   "text": "Xong task này tự thưởng ngay ly trà sữa",
+   "category": "Deadline",
+   "emoji": "🧋",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "deadline",
+    "🧋",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-11-9",
+   "text": "Cầu trời không mất mạng trước giờ nộp",
+   "category": "Deadline",
+   "emoji": "🙏",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "deadline",
+    "🙏",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-11-10",
+   "text": "Kiên cường trước núi bài tập cuối kỳ",
+   "category": "Deadline",
+   "emoji": "⛰️",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "deadline",
+    "⛰️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-11-11",
+   "text": "Lịch sử trình duyệt chỉ toàn tài liệu",
+   "category": "Deadline",
+   "emoji": "📑",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "deadline",
+    "📑",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-11-12",
+   "text": "Sắp được ngủ bù cả tuần rồi cố lên",
+   "category": "Deadline",
+   "emoji": "🛏️",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "deadline",
+    "🛏️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-12-1",
+   "text": "Đổi gió một chút cho đời thêm tươi",
+   "category": "Du lịch",
+   "emoji": "🌊",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "du lịch",
+    "🌊",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-12-2",
+   "text": "Nắng biển và mùi gió mặn dễ chịu quá",
+   "category": "Du lịch",
+   "emoji": "🏝️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "du lịch",
+    "🏝️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-12-3",
+   "text": "Đà Lạt sáng sớm lạnh vừa đủ ôm",
+   "category": "Du lịch",
+   "emoji": "🌲",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "du lịch",
+    "🌲",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-12-4",
+   "text": "Bỏ lại phố thị sau lưng vài ngày",
+   "category": "Du lịch",
+   "emoji": "🚂",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "du lịch",
+    "🚂",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-12-5",
+   "text": "Chuyến đi thanh xuân đáng nhớ nhất",
+   "category": "Du lịch",
+   "emoji": "🧭",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "du lịch",
+    "🧭",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-12-6",
+   "text": "Hoàng hôn hôm nay nhuộm hồng cả góc trời",
+   "category": "Du lịch",
+   "emoji": "🌅",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "du lịch",
+    "🌅",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-12-7",
+   "text": "Góc quán nhỏ ở một thành phố lạ",
+   "category": "Du lịch",
+   "emoji": "🏡",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "du lịch",
+    "🏡",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-12-8",
+   "text": "Mỗi nơi đi qua giữ lại một tấm hình",
+   "category": "Du lịch",
+   "emoji": "🗺️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "du lịch",
+    "🗺️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-12-9",
+   "text": "Check-in trước khi nắng tắt",
+   "category": "Du lịch",
+   "emoji": "☀️",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "du lịch",
+    "☀️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-12-10",
+   "text": "Bầu trời hôm nay xanh như kẹo bạc hà",
+   "category": "Du lịch",
+   "emoji": "🩵",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "du lịch",
+    "🩵",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-12-11",
+   "text": "Đi thật xa để trở về thật vui",
+   "category": "Du lịch",
+   "emoji": "🎒",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "du lịch",
+    "🎒",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-12-12",
+   "text": "Kỷ niệm nằm gọn trong cuộn film này",
+   "category": "Du lịch",
+   "emoji": "🎞️",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "du lịch",
+    "🎞️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-13-1",
+   "text": "Happy Birthday to me — thêm tuổi thêm rực rỡ",
+   "category": "Sinh nhật",
+   "emoji": "🎂",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "sinh nhật",
+    "🎂",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-13-2",
+   "text": "Chúc mừng sinh nhật người thương nhất",
+   "category": "Sinh nhật",
+   "emoji": "🥳",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "sinh nhật",
+    "🥳",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-13-3",
+   "text": "Thổi nến và ước điều bình an nhất",
+   "category": "Sinh nhật",
+   "emoji": "🕯️",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "sinh nhật",
+    "🕯️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-13-4",
+   "text": "Một tuổi mới thật nhiều niềm vui và tiền",
+   "category": "Sinh nhật",
+   "emoji": "🎁",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "sinh nhật",
+    "🎁",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-13-5",
+   "text": "Cảm ơn mọi người đã nhớ ngày hôm nay",
+   "category": "Sinh nhật",
+   "emoji": "💐",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "sinh nhật",
+    "💐",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-13-6",
+   "text": "Bánh kem nhỏ nhưng tình cảm siêu to",
+   "category": "Sinh nhật",
+   "emoji": "🍰",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "sinh nhật",
+    "🍰",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-13-7",
+   "text": "Tươi như hoa trong ngày đặc biệt",
+   "category": "Sinh nhật",
+   "emoji": "🌷",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "sinh nhật",
+    "🌷",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-13-8",
+   "text": "Level mới mở khóa thành công",
+   "category": "Sinh nhật",
+   "emoji": "✨",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "sinh nhật",
+    "✨",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-13-9",
+   "text": "Chúc bản thân luôn được yêu thương",
+   "category": "Sinh nhật",
+   "emoji": "🎀",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "sinh nhật",
+    "🎀",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-13-10",
+   "text": "Sinh nhật ấm áp bên những người quan trọng",
+   "category": "Sinh nhật",
+   "emoji": "🫶",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "sinh nhật",
+    "🫶",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-13-11",
+   "text": "Nụ cười tuổi mới rạng rỡ gấp đôi",
+   "category": "Sinh nhật",
+   "emoji": "🌟",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "sinh nhật",
+    "🌟",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-13-12",
+   "text": "Lưu giữ khoảnh khắc đón tuổi mới thật đẹp",
+   "category": "Sinh nhật",
+   "emoji": "📸",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "sinh nhật",
+    "📸",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-14-1",
+   "text": "Giáng sinh ấm áp vì có cậu bên cạnh",
+   "category": "Giáng sinh",
+   "emoji": "🎄",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "giáng sinh",
+    "🎄",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-14-2",
+   "text": "Đèn cây thông sáng lấp lánh cả góc phòng",
+   "category": "Giáng sinh",
+   "emoji": "✨",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "giáng sinh",
+    "✨",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-14-3",
+   "text": "Noel này chẳng cần quà, chỉ cần bên nhau",
+   "category": "Giáng sinh",
+   "emoji": "🎁",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "giáng sinh",
+    "🎁",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-14-4",
+   "text": "Cốc cacao nóng và bài nhạc mùa đông",
+   "category": "Giáng sinh",
+   "emoji": "☕",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "giáng sinh",
+    "☕",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-14-5",
+   "text": "Ông già Noel ơi con đã ngoan cả năm rồi",
+   "category": "Giáng sinh",
+   "emoji": "🎅",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "giáng sinh",
+    "🎅",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-14-6",
+   "text": "Khăn choàng len đỏ chuẩn vibe Noel",
+   "category": "Giáng sinh",
+   "emoji": "🧣",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "giáng sinh",
+    "🧣",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-14-7",
+   "text": "Tuyết không rơi nhưng lòng vẫn ngọt lịm",
+   "category": "Giáng sinh",
+   "emoji": "❄️",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "giáng sinh",
+    "❄️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-14-8",
+   "text": "Merry Christmas from our little studio",
+   "category": "Giáng sinh",
+   "emoji": "🧸",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "giáng sinh",
+    "🧸",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-14-9",
+   "text": "Chụp vội bên cây thông trước giờ dạo phố",
+   "category": "Giáng sinh",
+   "emoji": "🌟",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "giáng sinh",
+    "🌟",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-14-10",
+   "text": "Mùa đông bớt lạnh khi nắm tay người thương",
+   "category": "Giáng sinh",
+   "emoji": "🧤",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "giáng sinh",
+    "🧤",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-14-11",
+   "text": "Bánh quy gừng và nụ cười rạng rỡ",
+   "category": "Giáng sinh",
+   "emoji": "🍪",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "giáng sinh",
+    "🍪",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-14-12",
+   "text": "Chúc mọi điều an lành đêm Giáng sinh",
+   "category": "Giáng sinh",
+   "emoji": "🔔",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "giáng sinh",
+    "🔔",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-15-1",
+   "text": "Chúc mừng năm mới an khang và rạng rỡ",
+   "category": "Tết",
+   "emoji": "🧧",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tết",
+    "🧧",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-15-2",
+   "text": "Áo dài du xuân rước lộc đầu năm",
+   "category": "Tết",
+   "emoji": "🌸",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tết",
+    "🌸",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-15-3",
+   "text": "Bao lì xì đỏ chót mở bát may mắn",
+   "category": "Tết",
+   "emoji": "✨",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tết",
+    "✨",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-15-4",
+   "text": "Tết sum vầy bên gia đình là hạnh phúc nhất",
+   "category": "Tết",
+   "emoji": "🏮",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tết",
+    "🏮",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-15-5",
+   "text": "Mùng 1 tươi tắn cả năm suôn sẻ",
+   "category": "Tết",
+   "emoji": "🌼",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tết",
+    "🌼",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-15-6",
+   "text": "Chụp tấm hình lấy vía giàu sang năm mới",
+   "category": "Tết",
+   "emoji": "💛",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tết",
+    "💛",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-15-7",
+   "text": "Mùi bánh chưng và hương trầm ngày Tết",
+   "category": "Tết",
+   "emoji": "🎋",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tết",
+    "🎋",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-15-8",
+   "text": "Du xuân cùng hội bạn thân từ sáng tới tối",
+   "category": "Tết",
+   "emoji": "🛵",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tết",
+    "🛵",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-15-9",
+   "text": "Năm mới bình an, học giỏi và nhiều lộc",
+   "category": "Tết",
+   "emoji": "🍀",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tết",
+    "🍀",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-15-10",
+   "text": "Hoa đào nở hồng một góc sân nhà",
+   "category": "Tết",
+   "emoji": "🌺",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tết",
+    "🌺",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-15-11",
+   "text": "Gửi lời chúc tốt đẹp đầu xuân qua Locket",
+   "category": "Tết",
+   "emoji": "💌",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tết",
+    "💌",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-15-12",
+   "text": "Cười thật tươi đón vận may ập tới",
+   "category": "Tết",
+   "emoji": "🎆",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tết",
+    "🎆",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-16-1",
+   "text": "Một buổi sáng bình thường mà dễ thương",
+   "category": "Đời thường",
+   "emoji": "☀️",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "đời thường",
+    "☀️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-16-2",
+   "text": "Nắng xuyên qua rèm cửa vừa đẹp",
+   "category": "Đời thường",
+   "emoji": "🪟",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "đời thường",
+    "🪟",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-16-3",
+   "text": "Góc bàn nhỏ và cốc nước mát",
+   "category": "Đời thường",
+   "emoji": "🫧",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "đời thường",
+    "🫧",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-16-4",
+   "text": "Dạo phố chiều nay gió mát ghê",
+   "category": "Đời thường",
+   "emoji": "🚲",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "đời thường",
+    "🚲",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-16-5",
+   "text": "Chụp bừa một tấm ghi nhớ hôm nay",
+   "category": "Đời thường",
+   "emoji": "📷",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "đời thường",
+    "📷",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-16-6",
+   "text": "Khoảnh khắc nhỏ làm ngày dài dịu lại",
+   "category": "Đời thường",
+   "emoji": "🌸",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "đời thường",
+    "🌸",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-16-7",
+   "text": "Về nhà sớm, ăn ngon và ngủ sớm",
+   "category": "Đời thường",
+   "emoji": "🏡",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "đời thường",
+    "🏡",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-16-8",
+   "text": "Áo thun trắng và tâm trạng nhẹ tênh",
+   "category": "Đời thường",
+   "emoji": "🤍",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "đời thường",
+    "🤍",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-16-9",
+   "text": "Mèo nhà lại nằm ngủ cạnh chân rồi",
+   "category": "Đời thường",
+   "emoji": "🐱",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "đời thường",
+    "🐱",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-16-10",
+   "text": "Cuộc sống đẹp từ những điều bé xíu",
+   "category": "Đời thường",
+   "emoji": "🍀",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "đời thường",
+    "🍀",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-16-11",
+   "text": "Tự pha một ly nước cam mát lạnh",
+   "category": "Đời thường",
+   "emoji": "🍊",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "đời thường",
+    "🍊",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-16-12",
+   "text": "Hết một ngày trọn vẹn rồi nè",
+   "category": "Đời thường",
+   "emoji": "🌙",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "đời thường",
+    "🌙",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-17-1",
+   "text": "오늘도 행복해 ♡ (Hôm nay cũng thật hạnh phúc)",
+   "category": "Tiếng Hàn",
+   "emoji": "🇰🇷",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tiếng hàn",
+    "🇰🇷",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-17-2",
+   "text": "너랑 함께라서 좋아 (Thích vì được ở bên cậu)",
+   "category": "Tiếng Hàn",
+   "emoji": "💛",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tiếng hàn",
+    "💛",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-17-3",
+   "text": "우리만의 작은 추억 (Kỷ niệm nhỏ của riêng tụi mình)",
+   "category": "Tiếng Hàn",
+   "emoji": "📸",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tiếng hàn",
+    "📸",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-17-4",
+   "text": "지금 이 순간 기억해 (Ghi nhớ khoảnh khắc này nhé)",
+   "category": "Tiếng Hàn",
+   "emoji": "✨",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tiếng hàn",
+    "✨",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-17-5",
+   "text": "오늘 기분 최고야! (Tâm trạng hôm nay tuyệt nhất)",
+   "category": "Tiếng Hàn",
+   "emoji": "🎀",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tiếng hàn",
+    "🎀",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-17-6",
+   "text": "달콤한 하루 보내세요 (Chúc một ngày thật ngọt ngào)",
+   "category": "Tiếng Hàn",
+   "emoji": "🍓",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tiếng hàn",
+    "🍓",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-17-7",
+   "text": "사랑해, 내 작은 별 (Yêu cậu, ngôi sao nhỏ của tớ)",
+   "category": "Tiếng Hàn",
+   "emoji": "⭐",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tiếng hàn",
+    "⭐",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-17-8",
+   "text": "예쁜 사진 한 장 (Một bức ảnh thật xinh)",
+   "category": "Tiếng Hàn",
+   "emoji": "🌷",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tiếng hàn",
+    "🌷",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-17-9",
+   "text": "소중한 순간들 (Những khoảnh khắc quý giá)",
+   "category": "Tiếng Hàn",
+   "emoji": "🎞️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tiếng hàn",
+    "🎞️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-17-10",
+   "text": "웃는 게 제일 예뻐 (Cười lên là xinh nhất đó)",
+   "category": "Tiếng Hàn",
+   "emoji": "🧸",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tiếng hàn",
+    "🧸",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-17-11",
+   "text": "오늘의 데일리 기록 (Nhật ký hằng ngày hôm nay)",
+   "category": "Tiếng Hàn",
+   "emoji": "📖",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tiếng hàn",
+    "📖",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-17-12",
+   "text": "항상 고마워 ♡ (Luôn cảm ơn cậu thật nhiều)",
+   "category": "Tiếng Hàn",
+   "emoji": "💌",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tiếng hàn",
+    "💌",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-18-1",
+   "text": "You are my little sunshine",
+   "category": "Tiếng Anh",
+   "emoji": "☀️",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tiếng anh",
+    "☀️",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-18-2",
+   "text": "Just us, always & forever",
+   "category": "Tiếng Anh",
+   "emoji": "🤍",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tiếng anh",
+    "🤍",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-18-3",
+   "text": "Collected another sweet memory today",
+   "category": "Tiếng Anh",
+   "emoji": "📸",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tiếng anh",
+    "📸",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-18-4",
+   "text": "Soft days and butter-yellow mornings",
+   "category": "Tiếng Anh",
+   "emoji": "🧈",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tiếng anh",
+    "🧈",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-18-5",
+   "text": "Keep this moment tucked in your pocket",
+   "category": "Tiếng Anh",
+   "emoji": "🎀",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tiếng anh",
+    "🎀",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-18-6",
+   "text": "Little studio, big love",
+   "category": "Tiếng Anh",
+   "emoji": "🧸",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tiếng anh",
+    "🧸",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-18-7",
+   "text": "Golden hour hits differently with you",
+   "category": "Tiếng Anh",
+   "emoji": "✨",
+   "bgColor": "#FFF9EF",
+   "gradient": "linear-gradient(135deg, #FFFFFF 0%, #FFF2DC 100%)",
+   "textColor": "#65483D",
+   "tags": [
+    "tiếng anh",
+    "✨",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-18-8",
+   "text": "Making ordinary days feel like cinema",
+   "category": "Tiếng Anh",
+   "emoji": "🎞️",
+   "bgColor": "#FFE58F",
+   "gradient": "linear-gradient(135deg, #FFF3B8 0%, #FFE58F 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tiếng anh",
+    "🎞️",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-18-9",
+   "text": "Sweet like strawberry milk",
+   "category": "Tiếng Anh",
+   "emoji": "🍓",
+   "bgColor": "#FFD6E5",
+   "gradient": "linear-gradient(135deg, #FFE8F1 0%, #FFD6E5 100%)",
+   "textColor": "#473028",
+   "tags": [
+    "tiếng anh",
+    "🍓",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-18-10",
+   "text": "My favorite notification on my screen",
+   "category": "Tiếng Anh",
+   "emoji": "💌",
+   "bgColor": "#DCEAC8",
+   "gradient": "linear-gradient(135deg, #EDF5E2 0%, #DCEAC8 100%)",
+   "textColor": "#384B2A",
+   "tags": [
+    "tiếng anh",
+    "💌",
+    "photobooth"
+   ]
+  },
+  {
+   "id": "cap-18-11",
+   "text": "Stay cute, stay kind, stay glowing",
+   "category": "Tiếng Anh",
+   "emoji": "🌸",
+   "bgColor": "#E7DDFB",
+   "gradient": "linear-gradient(135deg, #F3EEFD 0%, #E7DDFB 100%)",
+   "textColor": "#42335C",
+   "tags": [
+    "tiếng anh",
+    "🌸",
+    "widget"
+   ]
+  },
+  {
+   "id": "cap-18-12",
+   "text": "Polaroid promises and pastel skies",
+   "category": "Tiếng Anh",
+   "emoji": "☁️",
+   "bgColor": "#D9EBFF",
+   "gradient": "linear-gradient(135deg, #ECF5FF 0%, #D9EBFF 100%)",
+   "textColor": "#2B4666",
+   "tags": [
+    "tiếng anh",
+    "☁️",
+    "photobooth"
+   ]
+  }
+ ]
+}

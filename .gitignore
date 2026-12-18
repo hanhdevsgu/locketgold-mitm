@@ -1,0 +1,37 @@
+# Private keys & personal auth/debug logs — NEVER commit
+locketgold-data/ca.key.pem
+locketgold-data/ca.der
+locketgold-data/*.jsonl
+locketgold-data/sample-*.json
+locketgold-data/rc-offerings.json
+locketgold-data/rc-product-entitlement-mapping.json
+locketgold-data/firebase-*.bin
+locketgold-data/firebase-rc-patched-last.json
+locketgold-data/profiles.json
+locketgold-data/authorized-clients.json
+locketgold-data/badge-state.json
+locketgold-data/patch-config.json
+locketgold-data/out/
+locketgold-data/tmp/
+
+# Local caches & Vercel state
+photobooth-cache/
+node_modules/
+.vercel
+LocketGold-Server.zip
+*.log
+*.err
+locketgold-err.txt
+locketgold-log.txt
+promt.txt/
+.env
+.env.*
+!.env.example
+
+.vercel
+LocketGold-Server.zip
+*.log
+*.err
+locketgold-err.txt
+locketgold-log.txt
+promt.txt

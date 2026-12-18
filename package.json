@@ -1,0 +1,18 @@
+{
+  "name": "locketgold-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LocketGold Control Panel, DoH, Mobileconfig Generator & Photobooth Studio for Vercel",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node locketgold.mjs",
+    "photobooth": "node photobooth-local.mjs",
+    "selftest": "node api/index.mjs --selftest",
+    "build:vercel": "node build-vercel.mjs",
+    "vercel-env": "node export-vercel-env.mjs",
+    "deploy": "node build-vercel.mjs && npx vercel deploy --prebuilt --prod"
+  }
+}

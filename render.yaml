@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: locketgold-mitm
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: TLS_PORT
+        value: "8443"
+      - key: LOCKETGOLD_FFMPEG_CONCURRENCY
+        value: "1"
+      - key: LOCKETGOLD_CA_PEM_B64
+        sync: false
+      - key: LOCKETGOLD_CA_KEY_B64
+        sync: false

@@ -1,0 +1,2129 @@
+{
+ "builtAt": "2026-12-17T07:25:11.822Z",
+ "count": 210,
+ "categories": [
+  "Nơ",
+  "Trái tim",
+  "Sao",
+  "Hoa",
+  "Capybara",
+  "Gấu bông",
+  "Mèo",
+  "Thỏ",
+  "Đồ ăn",
+  "Bánh kem",
+  "Trà sữa",
+  "Giấy note",
+  "Băng keo",
+  "Emoji",
+  "Hàn Quốc",
+  "Tình yêu",
+  "Meme",
+  "Giáng sinh",
+  "Tết",
+  "Sinh nhật",
+  "Graduation"
+ ],
+ "items": [
+  {
+   "id": "stk-1-1",
+   "name": "Nơ #1",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"15\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"15\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-1-2",
+   "name": "Nơ #2",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"17\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"17\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-1-3",
+   "name": "Nơ #3",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"19\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"19\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-1-4",
+   "name": "Nơ #4",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"15\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"15\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-1-5",
+   "name": "Nơ #5",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"17\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"17\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-1-6",
+   "name": "Nơ #6",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"19\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"19\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-1-7",
+   "name": "Nơ #7",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"15\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"15\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-1-8",
+   "name": "Nơ #8",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"17\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"17\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-1-9",
+   "name": "Nơ #9",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"19\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"19\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-1-10",
+   "name": "Nơ #10",
+   "category": "Nơ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <path d=\"M58 66 L34 102 L48 106 L62 72 Z\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <path d=\"M62 66 L86 102 L72 106 L58 72 Z\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"38\" cy=\"54\" rx=\"22\" ry=\"15\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"82\" cy=\"54\" rx=\"22\" ry=\"15\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"60\" cy=\"56\" r=\"11\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/></g></svg>",
+   "tags": [
+    "nơ",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-2-1",
+   "name": "Trái tim #1",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        </g></svg>",
+   "tags": [
+    "trái tim",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-2-2",
+   "name": "Trái tim #2",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        <circle cx=\"90\" cy=\"26\" r=\"6\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/></g></svg>",
+   "tags": [
+    "trái tim",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-2-3",
+   "name": "Trái tim #3",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        </g></svg>",
+   "tags": [
+    "trái tim",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-2-4",
+   "name": "Trái tim #4",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        <circle cx=\"90\" cy=\"26\" r=\"6\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/></g></svg>",
+   "tags": [
+    "trái tim",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-2-5",
+   "name": "Trái tim #5",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        </g></svg>",
+   "tags": [
+    "trái tim",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-2-6",
+   "name": "Trái tim #6",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        <circle cx=\"90\" cy=\"26\" r=\"6\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/></g></svg>",
+   "tags": [
+    "trái tim",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-2-7",
+   "name": "Trái tim #7",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        </g></svg>",
+   "tags": [
+    "trái tim",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-2-8",
+   "name": "Trái tim #8",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        <circle cx=\"90\" cy=\"26\" r=\"6\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/></g></svg>",
+   "tags": [
+    "trái tim",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-2-9",
+   "name": "Trái tim #9",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        </g></svg>",
+   "tags": [
+    "trái tim",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-2-10",
+   "name": "Trái tim #10",
+   "category": "Trái tim",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <path d=\"M60 102 C30 82 16 62 18 42 C20 26 36 20 50 28 C55 31 58 36 60 40 C62 36 65 31 70 28 C84 20 100 26 102 42 C104 62 90 82 60 102 Z\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <path d=\"M35 38 C31 41 30 47 32 52\" stroke=\"#FFFFFF\" stroke-width=\"4.5\" stroke-linecap=\"round\" fill=\"none\"/>\n        <circle cx=\"90\" cy=\"26\" r=\"6\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/></g></svg>",
+   "tags": [
+    "trái tim",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-3-1",
+   "name": "Sao #1",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-3-2",
+   "name": "Sao #2",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-3-3",
+   "name": "Sao #3",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-3-4",
+   "name": "Sao #4",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-3-5",
+   "name": "Sao #5",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-3-6",
+   "name": "Sao #6",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-3-7",
+   "name": "Sao #7",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-3-8",
+   "name": "Sao #8",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-3-9",
+   "name": "Sao #9",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-3-10",
+   "name": "Sao #10",
+   "category": "Sao",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,14 72,42 103,44 79,64 87,95 60,78 33,95 41,64 17,44 48,42\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4.5\" stroke-linejoin=\"round\"/>\n        <circle cx=\"52\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/><circle cx=\"68\" cy=\"55\" r=\"3\" fill=\"#5A3E36\"/>\n        <path d=\"M55 64 Q60 69 65 64\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "sao",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-4-1",
+   "name": "Hoa #1",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-4-2",
+   "name": "Hoa #2",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-4-3",
+   "name": "Hoa #3",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-4-4",
+   "name": "Hoa #4",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-4-5",
+   "name": "Hoa #5",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-4-6",
+   "name": "Hoa #6",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-4-7",
+   "name": "Hoa #7",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-4-8",
+   "name": "Hoa #8",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-4-9",
+   "name": "Hoa #9",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-4-10",
+   "name": "Hoa #10",
+   "category": "Hoa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"60\" cy=\"30\" r=\"16\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"88\" cy=\"50\" r=\"16\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"78\" cy=\"84\" r=\"16\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"42\" cy=\"84\" r=\"16\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"32\" cy=\"50\" r=\"16\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"60\" r=\"16\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"55\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/><circle cx=\"65\" cy=\"58\" r=\"2.3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "hoa",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-5-1",
+   "name": "Capybara #1",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-5-2",
+   "name": "Capybara #2",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-5-3",
+   "name": "Capybara #3",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-5-4",
+   "name": "Capybara #4",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-5-5",
+   "name": "Capybara #5",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-5-6",
+   "name": "Capybara #6",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-5-7",
+   "name": "Capybara #7",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-5-8",
+   "name": "Capybara #8",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-5-9",
+   "name": "Capybara #9",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-5-10",
+   "name": "Capybara #10",
+   "category": "Capybara",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"60\" cy=\"68\" rx=\"38\" ry=\"30\" fill=\"#D7B28E\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"34\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"86\" cy=\"40\" r=\"9\" fill=\"#C49A74\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"20\" ry=\"13\" fill=\"#B58660\"/>\n        <line x1=\"40\" y1=\"58\" x2=\"48\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"72\" y1=\"58\" x2=\"80\" y2=\"58\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"60\" cy=\"30\" r=\"10\" fill=\"#FFA726\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <path d=\"M59 19 L64 13\" stroke=\"#558B2F\" stroke-width=\"3.5\" stroke-linecap=\"round\"/></g></svg>",
+   "tags": [
+    "capybara",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-6-1",
+   "name": "Gấu bông #1",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-6-2",
+   "name": "Gấu bông #2",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-6-3",
+   "name": "Gấu bông #3",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-6-4",
+   "name": "Gấu bông #4",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-6-5",
+   "name": "Gấu bông #5",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-6-6",
+   "name": "Gấu bông #6",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-6-7",
+   "name": "Gấu bông #7",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-6-8",
+   "name": "Gấu bông #8",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-6-9",
+   "name": "Gấu bông #9",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-6-10",
+   "name": "Gấu bông #10",
+   "category": "Gấu bông",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"30\" cy=\"34\" r=\"13\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"90\" cy=\"34\" r=\"13\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"66\" rx=\"36\" ry=\"32\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"60\" cy=\"72\" rx=\"16\" ry=\"12\" fill=\"#FFF9EF\"/>\n        <circle cx=\"46\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"58\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <ellipse cx=\"38\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"82\" cy=\"67\" rx=\"6\" ry=\"3.5\" fill=\"#F8BBD0\"/>\n        <polygon points=\"60,67 56,72 64,72\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "gấu bông",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-7-1",
+   "name": "Mèo #1",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-7-2",
+   "name": "Mèo #2",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-7-3",
+   "name": "Mèo #3",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-7-4",
+   "name": "Mèo #4",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-7-5",
+   "name": "Mèo #5",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-7-6",
+   "name": "Mèo #6",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-7-7",
+   "name": "Mèo #7",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-7-8",
+   "name": "Mèo #8",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-7-9",
+   "name": "Mèo #9",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-7-10",
+   "name": "Mèo #10",
+   "category": "Mèo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"28,48 34,20 52,38\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <polygon points=\"92,48 86,20 68,38\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <ellipse cx=\"60\" cy=\"68\" rx=\"35\" ry=\"29\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"62\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <path d=\"M54 71 Q60 76 60 69 Q60 76 66 71\" stroke=\"#5A3E36\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>\n        <line x1=\"20\" y1=\"66\" x2=\"34\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/><line x1=\"100\" y1=\"66\" x2=\"86\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "mèo",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-8-1",
+   "name": "Thỏ #1",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFCCB6\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFCCB6\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-8-2",
+   "name": "Thỏ #2",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFE0B2\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFE0B2\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-8-3",
+   "name": "Thỏ #3",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FCE4EC\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FCE4EC\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-8-4",
+   "name": "Thỏ #4",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFD6E5\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFD6E5\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-8-5",
+   "name": "Thỏ #5",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFE58F\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFE58F\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-8-6",
+   "name": "Thỏ #6",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#F8BBD0\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#F8BBD0\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-8-7",
+   "name": "Thỏ #7",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#DCEAC8\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#DCEAC8\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-8-8",
+   "name": "Thỏ #8",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#E7DDFB\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#E7DDFB\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-8-9",
+   "name": "Thỏ #9",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#D9EBFF\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#D9EBFF\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-8-10",
+   "name": "Thỏ #10",
+   "category": "Thỏ",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"44\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"76\" cy=\"34\" rx=\"10\" ry=\"24\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <ellipse cx=\"44\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFF3D1\"/><ellipse cx=\"76\" cy=\"34\" rx=\"5\" ry=\"15\" fill=\"#FFF3D1\"/>\n        <ellipse cx=\"60\" cy=\"74\" rx=\"34\" ry=\"28\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"47\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/><circle cx=\"73\" cy=\"68\" r=\"3.5\" fill=\"#5A3E36\"/>\n        <circle cx=\"38\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/><circle cx=\"82\" cy=\"76\" r=\"5\" fill=\"#FFD6E5\"/></g></svg>",
+   "tags": [
+    "thỏ",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-9-1",
+   "name": "Đồ ăn #1",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-9-2",
+   "name": "Đồ ăn #2",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-9-3",
+   "name": "Đồ ăn #3",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-9-4",
+   "name": "Đồ ăn #4",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-9-5",
+   "name": "Đồ ăn #5",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-9-6",
+   "name": "Đồ ăn #6",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-9-7",
+   "name": "Đồ ăn #7",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-9-8",
+   "name": "Đồ ăn #8",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-9-9",
+   "name": "Đồ ăn #9",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-9-10",
+   "name": "Đồ ăn #10",
+   "category": "Đồ ăn",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <ellipse cx=\"60\" cy=\"70\" rx=\"38\" ry=\"26\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 66 Q60 42 92 66\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"48\" cy=\"64\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/>\n        <circle cx=\"60\" cy=\"74\" r=\"3\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "đồ ăn",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-10-1",
+   "name": "Bánh kem #1",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-10-2",
+   "name": "Bánh kem #2",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-10-3",
+   "name": "Bánh kem #3",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-10-4",
+   "name": "Bánh kem #4",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-10-5",
+   "name": "Bánh kem #5",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-10-6",
+   "name": "Bánh kem #6",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-10-7",
+   "name": "Bánh kem #7",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-10-8",
+   "name": "Bánh kem #8",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-10-9",
+   "name": "Bánh kem #9",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-10-10",
+   "name": "Bánh kem #10",
+   "category": "Bánh kem",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"28\" y=\"54\" width=\"64\" height=\"40\" rx=\"14\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M28 62 Q40 72 52 62 Q64 72 76 62 Q86 70 92 62 L92 54 Q92 48 60 48 Q28 48 28 54 Z\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"57\" y=\"28\" width=\"6\" height=\"20\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <ellipse cx=\"60\" cy=\"21\" rx=\"5\" ry=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "bánh kem",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-11-1",
+   "name": "Trà sữa #1",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-11-2",
+   "name": "Trà sữa #2",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-11-3",
+   "name": "Trà sữa #3",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-11-4",
+   "name": "Trà sữa #4",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-11-5",
+   "name": "Trà sữa #5",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-11-6",
+   "name": "Trà sữa #6",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-11-7",
+   "name": "Trà sữa #7",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-11-8",
+   "name": "Trà sữa #8",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-11-9",
+   "name": "Trà sữa #9",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-11-10",
+   "name": "Trà sữa #10",
+   "category": "Trà sữa",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"64\" y=\"14\" width=\"8\" height=\"30\" rx=\"3\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"3\" transform=\"rotate(10 64 14)\"/>\n        <polygon points=\"36,44 84,44 76,102 44,102\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"32\" y=\"34\" width=\"56\" height=\"12\" rx=\"6\" fill=\"#FFF9EF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"50\" cy=\"88\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"62\" cy=\"91\" r=\"4.5\" fill=\"#5A3E36\"/><circle cx=\"70\" cy=\"84\" r=\"4.5\" fill=\"#5A3E36\"/></g></svg>",
+   "tags": [
+    "trà sữa",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-12-1",
+   "name": "Giấy note #1",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#E7DDFB\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-12-2",
+   "name": "Giấy note #2",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#D9EBFF\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-12-3",
+   "name": "Giấy note #3",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#FFF3D1\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-12-4",
+   "name": "Giấy note #4",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#FFCCB6\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-12-5",
+   "name": "Giấy note #5",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#FFE0B2\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-12-6",
+   "name": "Giấy note #6",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#FCE4EC\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-12-7",
+   "name": "Giấy note #7",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#FFD6E5\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-12-8",
+   "name": "Giấy note #8",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#FFE58F\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-12-9",
+   "name": "Giấy note #9",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#F8BBD0\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-12-10",
+   "name": "Giấy note #10",
+   "category": "Giấy note",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"22\" y=\"24\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <rect x=\"40\" y=\"14\" width=\"40\" height=\"16\" rx=\"4\" fill=\"#DCEAC8\" opacity=\"0.9\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/>\n        <line x1=\"34\" y1=\"52\" x2=\"86\" y2=\"52\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <line x1=\"34\" y1=\"68\" x2=\"80\" y2=\"68\" stroke=\"#5A3E36\" stroke-width=\"2.5\" opacity=\"0.4\"/>\n        <text x=\"60\" y=\"90\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#5A3E36\">NOTE ♡</text></g></svg>",
+   "tags": [
+    "giấy note",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-13-1",
+   "name": "Băng keo #1",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#F8BBD0\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-13-2",
+   "name": "Băng keo #2",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#DCEAC8\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-13-3",
+   "name": "Băng keo #3",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#E7DDFB\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-13-4",
+   "name": "Băng keo #4",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#D9EBFF\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-13-5",
+   "name": "Băng keo #5",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#FFF3D1\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-13-6",
+   "name": "Băng keo #6",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#FFCCB6\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-13-7",
+   "name": "Băng keo #7",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#FFE0B2\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-13-8",
+   "name": "Băng keo #8",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#FCE4EC\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-13-9",
+   "name": "Băng keo #9",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#FFD6E5\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-13-10",
+   "name": "Băng keo #10",
+   "category": "Băng keo",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"14\" y=\"42\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#FFE58F\" opacity=\"0.92\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"34\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"60\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#FFF9EF\"/></g></svg>",
+   "tags": [
+    "băng keo",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-14-1",
+   "name": "Emoji #1",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-14-2",
+   "name": "Emoji #2",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-14-3",
+   "name": "Emoji #3",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-14-4",
+   "name": "Emoji #4",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-14-5",
+   "name": "Emoji #5",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-14-6",
+   "name": "Emoji #6",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-14-7",
+   "name": "Emoji #7",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-14-8",
+   "name": "Emoji #8",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-14-9",
+   "name": "Emoji #9",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-14-10",
+   "name": "Emoji #10",
+   "category": "Emoji",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <circle cx=\"46\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/><circle cx=\"74\" cy=\"54\" r=\"4\" fill=\"#5A3E36\"/>\n        <path d=\"M44 68 Q60 84 76 68\" stroke=\"#5A3E36\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n        <circle cx=\"36\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/><circle cx=\"84\" cy=\"65\" r=\"5\" fill=\"#FF9FC2\" opacity=\"0.8\"/></g></svg>",
+   "tags": [
+    "emoji",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-15-1",
+   "name": "Hàn Quốc #1",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">행복해</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-15-2",
+   "name": "Hàn Quốc #2",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">오늘</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-15-3",
+   "name": "Hàn Quốc #3",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">추억</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-15-4",
+   "name": "Hàn Quốc #4",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">우리</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-15-5",
+   "name": "Hàn Quốc #5",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">좋아해</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-15-6",
+   "name": "Hàn Quốc #6",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">100%</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-15-7",
+   "name": "Hàn Quốc #7",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">예쁘다 ♡</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-15-8",
+   "name": "Hàn Quốc #8",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">최고!</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-15-9",
+   "name": "Hàn Quốc #9",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">사랑해</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-15-10",
+   "name": "Hàn Quốc #10",
+   "category": "Hàn Quốc",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"26\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"66\" text-anchor=\"middle\" font-size=\"18\" font-weight=\"800\" fill=\"#5A3E36\">귀여워</text></g></svg>",
+   "tags": [
+    "hàn quốc",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-16-1",
+   "name": "Tình yêu #1",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">XOXO ♡</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-16-2",
+   "name": "Tình yêu #2",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">100% IU</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-16-3",
+   "name": "Tình yêu #3",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">SOULMATE</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-16-4",
+   "name": "Tình yêu #4",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">CUTIE</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-16-5",
+   "name": "Tình yêu #5",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">BE MINE</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-16-6",
+   "name": "Tình yêu #6",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">LOVE YOU</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-16-7",
+   "name": "Tình yêu #7",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">SO SWEET</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-16-8",
+   "name": "Tình yêu #8",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">FOR YOU</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-16-9",
+   "name": "Tình yêu #9",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">MY BAE</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-16-10",
+   "name": "Tình yêu #10",
+   "category": "Tình yêu",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"12\" y=\"34\" width=\"96\" height=\"52\" rx=\"18\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <text x=\"60\" y=\"65\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#5A3E36\">ONLY US</text></g></svg>",
+   "tags": [
+    "tình yêu",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-17-1",
+   "name": "Meme #1",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">REAL!!</text></g></svg>",
+   "tags": [
+    "meme",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-17-2",
+   "name": "Meme #2",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">CHILL</text></g></svg>",
+   "tags": [
+    "meme",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-17-3",
+   "name": "Meme #3",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">ĐỈNH NÓC</text></g></svg>",
+   "tags": [
+    "meme",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-17-4",
+   "name": "Meme #4",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">HAHAHA</text></g></svg>",
+   "tags": [
+    "meme",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-17-5",
+   "name": "Meme #5",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">SLAY!</text></g></svg>",
+   "tags": [
+    "meme",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-17-6",
+   "name": "Meme #6",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">10 ĐIỂM</text></g></svg>",
+   "tags": [
+    "meme",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-17-7",
+   "name": "Meme #7",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">HẾT SẨY</text></g></svg>",
+   "tags": [
+    "meme",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-17-8",
+   "name": "Meme #8",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">XỈU NGANG</text></g></svg>",
+   "tags": [
+    "meme",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-17-9",
+   "name": "Meme #9",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">QUÁ ĐỈNH</text></g></svg>",
+   "tags": [
+    "meme",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-17-10",
+   "name": "Meme #10",
+   "category": "Meme",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"16,32 104,24 108,82 14,90\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <text x=\"60\" y=\"64\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"900\" fill=\"#5A3E36\">SO CUTE</text></g></svg>",
+   "tags": [
+    "meme",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-18-1",
+   "name": "Giáng sinh #1",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-18-2",
+   "name": "Giáng sinh #2",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-18-3",
+   "name": "Giáng sinh #3",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-18-4",
+   "name": "Giáng sinh #4",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-18-5",
+   "name": "Giáng sinh #5",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-18-6",
+   "name": "Giáng sinh #6",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-18-7",
+   "name": "Giáng sinh #7",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-18-8",
+   "name": "Giáng sinh #8",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-18-9",
+   "name": "Giáng sinh #9",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-18-10",
+   "name": "Giáng sinh #10",
+   "category": "Giáng sinh",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,18 94,74 26,74\" fill=\"#81C784\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <rect x=\"52\" y=\"74\" width=\"16\" height=\"22\" rx=\"4\" fill=\"#8D6E63\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"18\" r=\"7\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <circle cx=\"52\" cy=\"52\" r=\"4\" fill=\"#FF8A80\"/><circle cx=\"70\" cy=\"60\" r=\"4\" fill=\"#FFE58F\"/></g></svg>",
+   "tags": [
+    "giáng sinh",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-19-1",
+   "name": "Tết #1",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-19-2",
+   "name": "Tết #2",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-19-3",
+   "name": "Tết #3",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-19-4",
+   "name": "Tết #4",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-19-5",
+   "name": "Tết #5",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-19-6",
+   "name": "Tết #6",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-19-7",
+   "name": "Tết #7",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-19-8",
+   "name": "Tết #8",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-19-9",
+   "name": "Tết #9",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-19-10",
+   "name": "Tết #10",
+   "category": "Tết",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <rect x=\"34\" y=\"22\" width=\"52\" height=\"76\" rx=\"12\" fill=\"#EF5350\" stroke=\"#5A3E36\" stroke-width=\"4\"/>\n        <path d=\"M34 46 Q60 62 86 46\" fill=\"none\" stroke=\"#FFE58F\" stroke-width=\"3.5\"/>\n        <circle cx=\"60\" cy=\"54\" r=\"11\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <text x=\"60\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#B71C1C\">TẾT</text></g></svg>",
+   "tags": [
+    "tết",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-20-1",
+   "name": "Sinh nhật #1",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-20-2",
+   "name": "Sinh nhật #2",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-20-3",
+   "name": "Sinh nhật #3",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-20-4",
+   "name": "Sinh nhật #4",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#F8BBD0\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-20-5",
+   "name": "Sinh nhật #5",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#DCEAC8\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-20-6",
+   "name": "Sinh nhật #6",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#E7DDFB\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-20-7",
+   "name": "Sinh nhật #7",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#D9EBFF\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-20-8",
+   "name": "Sinh nhật #8",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#FFF3D1\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#FCE4EC\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-20-9",
+   "name": "Sinh nhật #9",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#FFCCB6\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#FFD6E5\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-20-10",
+   "name": "Sinh nhật #10",
+   "category": "Sinh nhật",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,18 92,92 28,92\" fill=\"#FFE0B2\" stroke=\"#5A3E36\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n        <circle cx=\"60\" cy=\"16\" r=\"8\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"3\"/>\n        <line x1=\"42\" y1=\"62\" x2=\"78\" y2=\"62\" stroke=\"#FFF9EF\" stroke-width=\"5\"/></g></svg>",
+   "tags": [
+    "sinh nhật",
+    "v10"
+   ]
+  },
+  {
+   "id": "stk-21-1",
+   "name": "Graduation #1",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v1"
+   ]
+  },
+  {
+   "id": "stk-21-2",
+   "name": "Graduation #2",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v2"
+   ]
+  },
+  {
+   "id": "stk-21-3",
+   "name": "Graduation #3",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v3"
+   ]
+  },
+  {
+   "id": "stk-21-4",
+   "name": "Graduation #4",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v4"
+   ]
+  },
+  {
+   "id": "stk-21-5",
+   "name": "Graduation #5",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v5"
+   ]
+  },
+  {
+   "id": "stk-21-6",
+   "name": "Graduation #6",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v6"
+   ]
+  },
+  {
+   "id": "stk-21-7",
+   "name": "Graduation #7",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v7"
+   ]
+  },
+  {
+   "id": "stk-21-8",
+   "name": "Graduation #8",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(-5 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v8"
+   ]
+  },
+  {
+   "id": "stk-21-9",
+   "name": "Graduation #9",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(0 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v9"
+   ]
+  },
+  {
+   "id": "stk-21-10",
+   "name": "Graduation #10",
+   "category": "Graduation",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\"><g transform=\"rotate(5 60 60)\">\n        <polygon points=\"60,26 102,46 60,66 18,46\" fill=\"#473028\" stroke=\"#5A3E36\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>\n        <rect x=\"38\" y=\"58\" width=\"44\" height=\"20\" rx=\"6\" fill=\"#65483D\" stroke=\"#5A3E36\" stroke-width=\"3.5\"/>\n        <line x1=\"94\" y1=\"48\" x2=\"94\" y2=\"82\" stroke=\"#FFE58F\" stroke-width=\"4\"/>\n        <circle cx=\"94\" cy=\"84\" r=\"5\" fill=\"#FFE58F\" stroke=\"#5A3E36\" stroke-width=\"2.5\"/></g></svg>",
+   "tags": [
+    "graduation",
+    "v10"
+   ]
+  }
+ ]
+}

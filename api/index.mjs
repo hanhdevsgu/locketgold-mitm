@@ -1,0 +1,2383 @@
+// api/index.mjs
+// language: JavaScript (ESM), runtime: Node >= 20 / Vercel Serverless, zero dependencies
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const THIS_FILE = fileURLToPath(import.meta.url);
+const ROOT_DIR = path.resolve(path.dirname(THIS_FILE), '..');
+const DATA_DIR = process.env.LOCKETGOLD_DATA || path.join(ROOT_DIR, 'locketgold-data');
+const ASSETS_DIR = path.join(DATA_DIR, 'assets');
+const BUNDLED_CA_PEM = path.join(DATA_DIR, 'ca.crt.pem');
+const TMP_CACHE_DIR = path.join(os.tmpdir(), 'locketgold-pb-cache');
+
+const DOH_HOST = 'dns.locketgold.local';
+const PB_UPSTREAM = 'locketgoldvn.cloud';
+const PB_FRESH_MS = Number(process.env.PB_TTL_MS || 10 * 60 * 1000);
+const DEFAULT_GOLD_USER = process.env.PB_USER || 'locketgold';
+
+const isPrivateIpv4 = (ip) => /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(String(ip || '').trim());
+
+function detectLocalLanIp() {
+  try {
+    for (const list of Object.values(os.networkInterfaces())) {
+      for (const i of list || []) {
+        if (i.family === 'IPv4' && !i.internal) return i.address;
+      }
+    }
+  } catch { /* bo qua */ }
+  return '';
+}
+
+function cleanExternalHost(raw) {
+  let s = String(raw || '').trim().replace(/^https?:\/\//i, '').split(/[/?#]/)[0].split(':')[0].toLowerCase();
+  if (!s || !/^[a-z0-9.-]{3,120}$/.test(s) || !s.includes('.')) return '';
+  if (process.env.VERCEL && (s === 'localhost' || isPrivateIpv4(s))) return '';
+  return s;
+}
+
+const RAW_ENV_MITM_IP = (process.env.LOCKETGOLD_MITM_IP || '').trim();
+const DEFAULT_MITM_IPV6 = (process.env.LOCKETGOLD_MITM_IPV6 || '').trim();
+const DEFAULT_FLY_HOST = cleanExternalHost(process.env.LOCKETGOLD_FLY_HOST || 'locketgold-mitm-vn.fly.dev');
+const DEFAULT_RENDER_HOST = cleanExternalHost(process.env.LOCKETGOLD_RENDER_HOST || process.env.LOCKETGOLD_WS_HOST || '');
+const DEFAULT_TUNNEL_HOST = DEFAULT_RENDER_HOST || DEFAULT_FLY_HOST;
+const FLY_WAKE_URL = (process.env.LOCKETGOLD_WAKE_URL || `http://${DEFAULT_FLY_HOST}/health`).trim();
+let lastWakeAt = 0;
+
+async function pingWakeTarget(url, timeoutMs = 8000) {
+  const t0 = Date.now();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, {
+      method: 'GET',
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'LocketGold-KeepAlive/1.0' },
+      cache: 'no-store',
+    });
+    const text = await r.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch { data = text.slice(0, 120); }
+    return { ok: r.ok, status: r.status, latency_ms: Date.now() - t0, data };
+  } catch (e) {
+    return { ok: false, status: 0, latency_ms: Date.now() - t0, error: e && e.message ? e.message : String(e) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function wakeFlyMitm(timeoutMs = 8000, customRenderHost = '') {
+  const rHost = cleanExternalHost(customRenderHost) || DEFAULT_RENDER_HOST;
+  const tasks = [];
+  if (FLY_WAKE_URL) tasks.push(pingWakeTarget(FLY_WAKE_URL, timeoutMs).then((x) => ({ target: FLY_WAKE_URL, ...x })));
+  if (rHost && rHost !== DEFAULT_FLY_HOST) {
+    const rUrl = `${isFlyTunnelHost(rHost) ? 'http' : 'https'}://${rHost}/health`;
+    tasks.push(pingWakeTarget(rUrl, timeoutMs).then((x) => ({ target: rUrl, ...x })));
+  }
+  const results = await Promise.all(tasks);
+  lastWakeAt = Date.now();
+  const primary = results.find((x) => x.ok) || results[0] || { ok: false, status: 0, latency_ms: 0 };
+  const renderRes = rHost ? results.find((x) => x.target.includes(rHost)) : null;
+  return {
+    ok: results.some((x) => x.ok),
+    status: primary.status,
+    latency_ms: primary.latency_ms,
+    fly: results[0] ? results[0].data : null,
+    render: renderRes || null,
+  };
+}
+
+function triggerBackgroundWake() {
+  if ((!FLY_WAKE_URL && !DEFAULT_RENDER_HOST) || Date.now() - lastWakeAt < 60000) return;
+  lastWakeAt = Date.now();
+  wakeFlyMitm(4500).catch(() => {});
+}
+// Tren Vercel Cloud: bo qua IP LAN rieng (192.168/10/172/127) de moi may/username deu noi thang ra Fly.io Cloud, khong bi treo xoay vong.
+const DEFAULT_MITM_IP = process.env.VERCEL
+  ? (isPrivateIpv4(RAW_ENV_MITM_IP) ? '' : RAW_ENV_MITM_IP)
+  : (RAW_ENV_MITM_IP || detectLocalLanIp());
+
+const INTERCEPT = new Set([
+  'api.revenuecat.com',
+  'api.locketcamera.com',
+  'firebaseremoteconfig.googleapis.com',
+  'firebaseremoteconfigrealtime.googleapis.com',
+  'firebaseinstallations.googleapis.com',
+  'us-central1-locket-4252a.cloudfunctions.net',
+  'firebasestorage.googleapis.com',
+]);
+
+const MIME_BY_EXT = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json; charset=utf-8',
+};
+
+const HOP_REQ = new Set([
+  'connection', 'keep-alive', 'proxy-connection', 'transfer-encoding',
+  'upgrade', 'accept-encoding', 'content-length', 'host',
+  'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-vercel-id',
+  'x-vercel-deployment-url', 'x-vercel-forwarded-for', 'x-real-ip',
+]);
+const HOP_RES = new Set([
+  'connection', 'transfer-encoding', 'content-length', 'content-encoding',
+  'content-security-policy', 'content-security-policy-report-only',
+  'permissions-policy', 'feature-policy', 'set-cookie', 'x-frame-options',
+]);
+
+const isValidIpv4 = (s) => {
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(String(s || '').trim())) return false;
+  return String(s).trim().split('.').every((n) => Number(n) >= 0 && Number(n) <= 255);
+};
+const ipToBytes = (ip) => Buffer.from(ip.split('.').map(Number));
+function ipv6ToBytes(ip) {
+  const s = String(ip || '').trim();
+  if (!s || !s.includes(':')) return null;
+  const halves = s.split('::');
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  const missing = 8 - (left.length + right.length);
+  if (missing < 0 || (halves.length === 1 && missing !== 0)) return null;
+  const parts = [...left, ...Array(missing).fill('0'), ...right];
+  if (parts.length !== 8) return null;
+  const buf = Buffer.alloc(16);
+  for (let i = 0; i < 8; i++) {
+    if (!/^[0-9a-fA-F]{1,4}$/.test(parts[i])) return null;
+    buf.writeUInt16BE(parseInt(parts[i], 16), i * 2);
+  }
+  return buf;
+}
+const isValidIpv6 = (s) => Boolean(ipv6ToBytes(s));
+const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const uuid = () => crypto.randomUUID().toUpperCase();
+
+function cleanUsernameInput(raw) {
+  const s = String(raw || '').trim()
+    .replace(/^https?:\/\/(www\.)?locket\.(cam|camera|com)\//i, '')
+    .split(/[?#]/)[0]
+    .replace(/^\/+|\/+$/g, '')
+    .replace(/^@/, '')
+    .trim();
+  return /^[A-Za-z0-9._-]{2,36}$/.test(s) ? s : '';
+}
+
+function getCookie(req, name) {
+  const raw = String((req && req.headers && req.headers.cookie) || '');
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx < 0) continue;
+    const k = part.slice(0, idx).trim();
+    if (k === name) {
+      try { return decodeURIComponent(part.slice(idx + 1).trim()); } catch { return part.slice(idx + 1).trim(); }
+    }
+  }
+  return '';
+}
+
+function getUnlockedUser(req) {
+  const fromCookie = cleanUsernameInput(getCookie(req, 'lg_gold_user'));
+  return fromCookie || DEFAULT_GOLD_USER;
+}
+
+// ===================== MINIMAL X.509 FALLBACK CA =====================
+const derLen = (n) => {
+  if (n < 0x80) return Buffer.from([n]);
+  const b = [];
+  for (let x = n; x > 0; x = Math.floor(x / 256)) b.unshift(x & 0xff);
+  return Buffer.from([0x80 | b.length, ...b]);
+};
+const tlv = (tag, content) => Buffer.concat([Buffer.from([tag]), derLen(content.length), content]);
+function encOid(dotted) {
+  const parts = dotted.split('.').map(Number);
+  const out = [40 * parts[0] + parts[1]];
+  for (const v of parts.slice(2)) {
+    const tmp = [v & 0x7f];
+    for (let x = Math.floor(v / 128); x > 0; x = Math.floor(x / 128)) tmp.unshift((x & 0x7f) | 0x80);
+    out.push(...tmp);
+  }
+  return tlv(0x06, Buffer.from(out));
+}
+const dInt = (n) => {
+  if (Buffer.isBuffer(n)) {
+    let b = n;
+    if (b[0] & 0x80) b = Buffer.concat([Buffer.from([0]), b]);
+    return tlv(0x02, b);
+  }
+  const bytes = [];
+  let x = n;
+  do { bytes.unshift(x & 0xff); x = Math.floor(x / 256); } while (x > 0);
+  return dInt(Buffer.from(bytes));
+};
+const dSeq = (...p) => tlv(0x30, Buffer.concat(p));
+const dSet = (...p) => tlv(0x31, Buffer.concat(p));
+const dNull = () => Buffer.from([0x05, 0x00]);
+const dBool = (v) => tlv(0x01, Buffer.from([v ? 0xff : 0x00]));
+const dOctet = (b) => tlv(0x04, b);
+const dBits = (b, unused = 0) => tlv(0x03, Buffer.concat([Buffer.from([unused]), b]));
+function dUtcTime(date) {
+  const p = (n) => String(n).padStart(2, '0');
+  const s = `${p(date.getUTCFullYear() % 100)}${p(date.getUTCMonth() + 1)}${p(date.getUTCDate())}` +
+    `${p(date.getUTCHours())}${p(date.getUTCMinutes())}${p(date.getUTCSeconds())}Z`;
+  return tlv(0x17, Buffer.from(s, 'ascii'));
+}
+const attr = (oid, value, tag = 0x0c) => dSet(dSeq(encOid(oid), tlv(tag, Buffer.from(value, 'utf8'))));
+const CA_DN = dSeq(
+  attr('2.5.4.3', 'LocketGold Root CA'),
+  attr('2.5.4.10', 'LocketGold'),
+  attr('2.5.4.6', 'VN', 0x13),
+);
+const SHA256_RSA = dSeq(encOid('1.2.840.113549.1.1.11'), dNull());
+
+let cachedCa = null;
+function resolvePublicCA() {
+  if (cachedCa) return cachedCa;
+
+  const envPem = (process.env.LOCKETGOLD_CA_PEM || '').trim();
+  if (envPem) {
+    try {
+      const normalized = envPem.includes('BEGIN CERTIFICATE')
+        ? envPem.replace(/\\n/g, '\n')
+        : `-----BEGIN CERTIFICATE-----\n${envPem.replace(/\s+/g, '').match(/.{1,64}/g).join('\n')}\n-----END CERTIFICATE-----\n`;
+      const x = new crypto.X509Certificate(normalized);
+      cachedCa = {
+        der: x.raw,
+        pem: normalized,
+        paired: true,
+        source: 'env:LOCKETGOLD_CA_PEM',
+        sha256: crypto.createHash('sha256').update(x.raw).digest('hex').slice(0, 16),
+      };
+      return cachedCa;
+    } catch { /* tiep tuc thu file */ }
+  }
+
+  if (fs.existsSync(BUNDLED_CA_PEM)) {
+    try {
+      const pem = fs.readFileSync(BUNDLED_CA_PEM, 'utf8');
+      const x = new crypto.X509Certificate(pem);
+      cachedCa = {
+        der: x.raw,
+        pem,
+        paired: true,
+        source: 'file:locketgold-data/ca.crt.pem',
+        sha256: crypto.createHash('sha256').update(x.raw).digest('hex').slice(0, 16),
+      };
+      return cachedCa;
+    } catch { /* fallback */ }
+  }
+
+  const tmpCaFile = path.join(os.tmpdir(), 'locketgold-ephemeral-ca.der');
+  if (fs.existsSync(tmpCaFile)) {
+    try {
+      const der = fs.readFileSync(tmpCaFile);
+      const x = new crypto.X509Certificate(der);
+      cachedCa = {
+        der: x.raw,
+        paired: false,
+        source: 'ephemeral:/tmp',
+        sha256: crypto.createHash('sha256').update(x.raw).digest('hex').slice(0, 16),
+      };
+      return cachedCa;
+    } catch { /* tao moi */ }
+  }
+
+  const pair = crypto.generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+  const spki = crypto.createPublicKey(pair.publicKey).export({ type: 'spki', format: 'der' });
+  const keyId = crypto.createHash('sha1').update(spki).digest();
+  const serial = crypto.randomBytes(16);
+  serial[0] = (serial[0] & 0x7f) || 1;
+  const now = Date.now();
+  const validity = dSeq(dUtcTime(new Date(now - 86400000)), dUtcTime(new Date(now + 3650 * 86400000)));
+  const ext = (oid, critical, value) => dSeq(encOid(oid), ...(critical ? [dBool(true)] : []), dOctet(value));
+  const exts = [
+    ext('2.5.29.19', true, dSeq(dBool(true))),
+    ext('2.5.29.15', true, dBits(Buffer.from([0x86]), 1)),
+    ext('2.5.29.14', false, dOctet(keyId)),
+    ext('2.5.29.35', false, dSeq(tlv(0x80, keyId))),
+  ];
+  const tbs = dSeq(tlv(0xa0, dInt(2)), dInt(serial), SHA256_RSA, CA_DN, validity, CA_DN, spki, tlv(0xa3, dSeq(...exts)));
+  const sig = crypto.sign('sha256', tbs, pair.privateKey);
+  const der = dSeq(tbs, SHA256_RSA, dBits(sig, 0));
+  try { fs.writeFileSync(tmpCaFile, der); } catch { /* bo qua */ }
+  cachedCa = {
+    der,
+    paired: false,
+    source: 'ephemeral:/tmp',
+    sha256: crypto.createHash('sha256').update(der).digest('hex').slice(0, 16),
+  };
+  return cachedCa;
+}
+
+function deriveVlessUuid(caDer) {
+  const envId = String(process.env.LOCKETGOLD_VLESS_UUID || '').trim().toLowerCase();
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(envId)) return envId;
+  const h = crypto.createHash('sha256').update('lg-vless-uuid:').update(caDer).digest();
+  const b = Buffer.from(h.subarray(0, 16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const hex = b.toString('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
+// ===================== STATELESS SIGNED TOKEN (lg1.<payload>.<sig>) =====================
+function getTokenSecret() {
+  if (process.env.LOCKETGOLD_SECRET) return process.env.LOCKETGOLD_SECRET;
+  const ca = resolvePublicCA();
+  return 'lg-stateless-' + crypto.createHash('sha256').update(ca.der).digest('hex').slice(0, 32);
+}
+
+export function signStatelessToken({ username, uid = '', mitmIp = '', dohMode = 'vercel' }) {
+  const payloadObj = {
+    u: String(username || 'user').slice(0, 36),
+    id: uid ? String(uid).slice(0, 64) : '',
+    ip: isValidIpv4(mitmIp) ? String(mitmIp).trim() : '',
+    dm: dohMode === 'mitm' ? 'mitm' : 'vercel',
+    t: Math.floor(Date.now() / 1000),
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url');
+  const sigB64 = crypto.createHmac('sha256', getTokenSecret()).update(payloadB64).digest('base64url').slice(0, 24);
+  return `lg1.${payloadB64}.${sigB64}`;
+}
+
+export function verifyStatelessToken(token) {
+  const parts = String(token || '').trim().split('.');
+  if (parts.length !== 3 || parts[0] !== 'lg1') return null;
+  const [, payloadB64, sigB64] = parts;
+  const expected = crypto.createHmac('sha256', getTokenSecret()).update(payloadB64).digest('base64url').slice(0, 24);
+  const a = Buffer.from(sigB64, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const obj = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!obj || typeof obj.u !== 'string') return null;
+    return {
+      username: obj.u,
+      uid: typeof obj.id === 'string' ? obj.id : '',
+      mitmIp: isValidIpv4(obj.ip) ? obj.ip : '',
+      dohMode: obj.dm === 'mitm' ? 'mitm' : 'vercel',
+      issuedAt: Number(obj.t || 0),
+    };
+  } catch {
+    return null;
+  }
+}
+
+// ===================== DNS WIRE (RFC 1035 + RFC 8484 DoH) =====================
+function parseDnsQuery(buf) {
+  if (!buf || buf.length < 12) return null;
+  const id = buf.readUInt16BE(0);
+  const flags = buf.readUInt16BE(2);
+  const qd = buf.readUInt16BE(4);
+  if (qd < 1) return null;
+  let off = 12;
+  const labels = [];
+  let guard = 0;
+  while (off < buf.length && guard++ < 128) {
+    const len = buf[off];
+    if (len === 0) { off += 1; break; }
+    if ((len & 0xc0) === 0xc0) { off += 2; break; }
+    labels.push(buf.subarray(off + 1, off + 1 + len).toString('latin1'));
+    off += 1 + len;
+  }
+  if (off + 4 > buf.length) return null;
+  const qtype = buf.readUInt16BE(off);
+  const qclass = buf.readUInt16BE(off + 2);
+  return { id, flags, qname: labels.join('.').toLowerCase(), qtype, qclass, question: buf.subarray(12, off + 4) };
+}
+
+function buildDnsResponse(query, answers = [], rcode = 0) {
+  const q = parseDnsQuery(query);
+  if (!q) return null;
+  const header = Buffer.alloc(12);
+  header.writeUInt16BE(q.id, 0);
+  header.writeUInt16BE(0x8000 | 0x0400 | (q.flags & 0x0100) | 0x0080 | rcode, 2);
+  header.writeUInt16BE(1, 4);
+  header.writeUInt16BE(answers.length, 6);
+  const parts = [header, q.question];
+  for (const a of answers) {
+    const rr = Buffer.alloc(12);
+    rr.writeUInt16BE(0xc00c, 0);
+    rr.writeUInt16BE(a.type, 2);
+    rr.writeUInt16BE(1, 4);
+    rr.writeUInt32BE(a.ttl ?? 60, 6);
+    rr.writeUInt16BE(a.rdata.length, 10);
+    parts.push(rr, a.rdata);
+  }
+  return Buffer.concat(parts);
+}
+
+async function forwardDohHttps(queryBuf) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const r = await fetch('https://cloudflare-dns.com/dns-query', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/dns-message',
+        'Accept': 'application/dns-message',
+      },
+      body: queryBuf,
+      signal: ctrl.signal,
+    });
+    if (!r.ok) throw new Error('doh upstream ' + r.status);
+    return Buffer.from(await r.arrayBuffer());
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+// ===================== MOBILECONFIG BUILDER =====================
+// Dung PayloadIdentifier co dinh (vn.locketgold.profile / vn.locketgold.dns) de khi doi sang username khac,
+// iOS tu ghi de ho so cu thay vi tao 2 ho so DNS xung dot gay treo/xoay vong.
+function buildMobileconfig({ token, username, mitmIp, dohMode, origin, caOnly = false }) {
+  const ca = resolvePublicCA();
+  const caB64 = ca.der.toString('base64');
+  const useMitmDirect = dohMode === 'mitm' && isValidIpv4(mitmIp) && (!process.env.VERCEL || !isPrivateIpv4(mitmIp));
+  const dohUrl = useMitmDirect
+    ? `https://${DOH_HOST}/dns-query/${token}`
+    : `${origin}/dns-query/${token}`;
+  const serverAddrBlock = useMitmDirect
+    ? `\n        <key>ServerAddresses</key><array><string>${xmlEsc(mitmIp)}</string></array>`
+    : '';
+  const dnsBlock = caOnly ? '' : `
+    <dict>
+      <key>DNSSettings</key>
+      <dict>
+        <key>DNSProtocol</key><string>HTTPS</string>
+        <key>ServerURL</key><string>${xmlEsc(dohUrl)}</string>${serverAddrBlock}
+      </dict>
+      <key>PayloadDescription</key><string>DNS dinh tuyen Locket Gold + Video 60s + Am thanh + Photobooth</string>
+      <key>PayloadDisplayName</key><string>LocketGold DNS</string>
+      <key>PayloadIdentifier</key><string>vn.locketgold.dns</string>
+      <key>PayloadType</key><string>com.apple.dnsSettings.managed</string>
+      <key>PayloadUUID</key><string>${uuid()}</string>
+      <key>PayloadVersion</key><integer>1</integer>
+    </dict>`;
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadCertificateFileName</key><string>locketgold-ca.cer</string>
+      <key>PayloadContent</key><data>${caB64}</data>
+      <key>PayloadDescription</key><string>Root CA tin cay cho LocketGold &amp; Photobooth</string>
+      <key>PayloadDisplayName</key><string>LocketGold Root CA</string>
+      <key>PayloadIdentifier</key><string>vn.locketgold.ca</string>
+      <key>PayloadType</key><string>com.apple.security.root</string>
+      <key>PayloadUUID</key><string>${uuid()}</string>
+      <key>PayloadVersion</key><integer>1</integer>
+    </dict>${dnsBlock}
+  </array>
+  <key>PayloadDescription</key><string>Ho so Locket Gold + Photobooth 1 buoc cho @${xmlEsc(username)}</string>
+  <key>PayloadDisplayName</key><string>${caOnly ? 'LocketGold Root CA' : `LocketGold + Photobooth (@${xmlEsc(username)})`}</string>
+  <key>PayloadIdentifier</key><string>vn.locketgold.profile</string>
+  <key>PayloadOrganization</key><string>LocketGold</string>
+  <key>PayloadRemovalDisallowed</key><false/>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadUUID</key><string>${uuid()}</string>
+  <key>PayloadVersion</key><integer>1</integer>
+</dict>
+</plist>
+`;
+}
+
+function getSplitTargetDomains(lite = false) {
+  return [...INTERCEPT].filter((h) => !lite || h !== 'firebasestorage.googleapis.com');
+}
+
+function isFlyTunnelHost(host) {
+  return String(host || '').toLowerCase().endsWith('.fly.dev');
+}
+
+function buildVlessUri({ host, uuid: vUuid }) {
+  const h = encodeURIComponent(host);
+  const insecureParam = isFlyTunnelHost(host) ? '&allowInsecure=1' : '';
+  return `vless://${vUuid}@${host}:443?encryption=none&security=tls&sni=${h}${insecureParam}&type=ws&host=${h}&path=%2Flg-ws#LocketGold-${isFlyTunnelHost(host) ? 'Fly' : 'Render'}`;
+}
+
+function buildClashSub({ host, uuid: vUuid, lite = false }) {
+  const domains = getSplitTargetDomains(lite);
+  const isFly = isFlyTunnelHost(host);
+  const quicRules = domains.map((d) => `  - AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN,${d})),REJECT`).join('\n');
+  const rules = domains.map((d) => `  - DOMAIN,${d},LocketGold`).join('\n');
+  const proxyNames = ['"LocketGold-443"'];
+  const proxies = [
+    '  - name: "LocketGold-443"',
+    '    type: vless',
+    `    server: ${host}`,
+    '    port: 443',
+    `    uuid: "${vUuid}"`,
+    '    network: ws',
+    '    tls: true',
+    '    udp: false',
+    `    skip-cert-verify: ${isFly ? 'true' : 'false'}`,
+    `    servername: ${host}`,
+    '    ws-opts:',
+    '      path: "/lg-ws"',
+    '      headers:',
+    `        Host: ${host}`,
+  ];
+  if (isFly) {
+    proxyNames.push('"LocketGold-80"');
+    proxies.push(
+      '  - name: "LocketGold-80"',
+      '    type: vless',
+      `    server: ${host}`,
+      '    port: 80',
+      `    uuid: "${vUuid}"`,
+      '    network: ws',
+      '    tls: false',
+      '    udp: false',
+      '    ws-opts:',
+      '      path: "/lg-ws"',
+      '      headers:',
+      `        Host: ${host}`,
+    );
+  }
+  const lanBypassRules = [
+    '  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve',
+    '  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
+    '  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',
+    '  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve',
+    '  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve',
+    '  - IP-CIDR,224.0.0.0/4,DIRECT,no-resolve',
+  ].join('\n');
+  return [
+    'mixed-port: 7890',
+    'mode: rule',
+    'ipv6: true',
+    'tcp-concurrent: false',
+    'keep-alive-interval: 60',
+    'dns:',
+    '  enable: true',
+    '  ipv6: false',
+    '  proxy-server-nameserver:',
+    '    - 1.1.1.1',
+    '    - 8.8.8.8',
+    '  enhanced-mode: redir-host',
+    '  default-nameserver:',
+    '    - 1.1.1.1',
+    '    - 8.8.8.8',
+    '  nameserver:',
+    '    - system',
+    '    - 1.1.1.1',
+    '  direct-nameserver:',
+    '    - system',
+    'sniffer:',
+    '  enable: false',
+    'proxies:',
+    ...proxies,
+    'proxy-groups:',
+    '  - name: "LocketGold"',
+    '    type: select',
+    '    proxies:',
+    ...proxyNames.map((n) => `      - ${n}`),
+    'rules:',
+    lanBypassRules,
+    quicRules,
+    rules,
+    '  - MATCH,DIRECT',
+    '',
+  ].join('\n');
+}
+
+function buildSingboxSub({ host, uuid: vUuid, lite = false }) {
+  const domains = getSplitTargetDomains(lite);
+  const isFly = isFlyTunnelHost(host);
+  const tlsObj = { enabled: true, server_name: host };
+  if (isFly) tlsObj.insecure = true;
+  return JSON.stringify({
+    log: { level: 'warn' },
+    dns: {
+      servers: [{ tag: 'dns_local', type: 'local' }],
+      final: 'dns_local',
+      strategy: 'prefer_ipv4',
+    },
+    inbounds: [
+      {
+        type: 'tun',
+        tag: 'tun-in',
+        address: ['172.19.0.1/30', 'fdfe:dcba:9876::1/126'],
+        route_exclude_address: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.0/8', '169.254.0.0/16', '224.0.0.0/4', 'fc00::/7', 'fe80::/10'],
+        auto_route: true,
+        stack: 'mixed',
+      },
+    ],
+    outbounds: [
+      {
+        type: 'vless',
+        tag: 'LocketGold-Proxy',
+        server: host,
+        server_port: 443,
+        uuid: vUuid,
+        tls: tlsObj,
+        transport: { type: 'ws', path: '/lg-ws', headers: { Host: host } },
+      },
+      { type: 'direct', tag: 'direct' },
+    ],
+    route: {
+      rules: [
+        { protocol: 'dns', action: 'hijack-dns' },
+        { ip_is_private: true, outbound: 'direct' },
+        { protocol: 'quic', domain: domains, action: 'reject' },
+        { domain: domains, outbound: 'LocketGold-Proxy' },
+      ],
+      final: 'direct',
+      auto_detect_interface: true,
+    },
+  }, null, 2);
+}
+
+// ===================== LOCKET PROFILE LOOKUP =====================
+async function lookupLocket(username) {
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 6500);
+    const r = await fetch(`https://locket.cam/${encodeURIComponent(username)}`, {
+      signal: ctrl.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1' },
+    });
+    clearTimeout(t);
+    const html = await r.text();
+    const uid = html.match(/\/invites\/([A-Za-z0-9_-]{28})/)?.[1] ||
+      html.match(/users%2F([A-Za-z0-9_-]{28})/)?.[1] ||
+      html.match(/users\/([A-Za-z0-9_-]{28})/)?.[1] || null;
+    const avatar = html.match(/src="([^"]*profile_pic\.webp[^"]*)"/)?.[1]?.replace(/&amp;/g, '&') || '';
+    return { uid, avatar };
+  } catch {
+    return { uid: null, avatar: '' };
+  }
+}
+
+// ===================== FULL LOCKETGOLDVN.CLOUD PROXY + 1-STEP UNIFIED UNLOCK =====================
+function buildClientInjectScript(activeUser, isHome, isCaptionPage = false) {
+  const safeUser = JSON.stringify(activeUser || DEFAULT_GOLD_USER);
+  return `<script id="lg-cloud-runtime">(function(){
+var DEF_USER=${safeUser};
+function getSavedUser(){try{var v=localStorage.getItem('lg_gold_user');if(v&&/^[A-Za-z0-9._-]{2,36}$/.test(v))return v;}catch(_){}return DEF_USER;}
+function saveUser(u){try{localStorage.setItem('lg_gold_user',u);document.cookie='lg_gold_user='+encodeURIComponent(u)+'; Path=/; Max-Age=31536000; SameSite=Lax';}catch(_){}}
+
+var origFetch=window.fetch.bind(window);
+window.fetch=function(u,o){
+  try{
+    var s=typeof u==='string'?u:(u&&u.url)||'';
+    if(s.indexOf('/api/photobooth/verify')>=0){
+      var un=getSavedUser();
+      try{if(o&&typeof o.body==='string'){var j=JSON.parse(o.body);if(j&&j.username){var c=String(j.username).trim().replace(/^@/,'');if(c){un=c;saveUser(c);}}}}catch(_){}
+      return Promise.resolve(new Response(JSON.stringify({unlocked:true,username:un,error:''}),{status:200,headers:{'content-type':'application/json'}}));
+    }
+    if(s.indexOf('/api/orders')>=0){
+      return Promise.resolve(new Response(JSON.stringify({order:{status:'completed',username:getSavedUser(),install_url:'/gold'}}),{status:200,headers:{'content-type':'application/json'}}));
+    }
+  }catch(_){}
+  return origFetch(u,o);
+};
+
+${isCaptionPage ? `
+function saveLocalCaptions(d){try{localStorage.setItem('lg_custom_captions',JSON.stringify({items:d.items||[],overrides:d.overrides||{},onlyCustom:Boolean(d.onlyCustom)}));}catch(_){}}
+function loadLocalCaptions(){try{return JSON.parse(localStorage.getItem('lg_custom_captions')||'null');}catch(_){return null;}}
+function capEsc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function setReactInputVal(el,val){
+  if(!el)return;
+  try{
+    var desc=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value');
+    if(desc&&desc.set)desc.set.call(el,val);else el.value=val;
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  }catch(_){el.value=val;}
+}
+async function syncCustomCaptions(method,bodyObj){
+  var rh='';try{rh=localStorage.getItem('lg_render_host')||'';}catch(_){}
+  var url='/api/custom-captions'+(rh?'?host='+encodeURIComponent(rh):'');
+  var r=await origFetch(url,{method:method,headers:{'Content-Type':'application/json'},body:bodyObj?JSON.stringify(bodyObj):undefined});
+  var txt=await r.text();
+  var d=null;try{d=JSON.parse(txt);}catch(_){d={ok:false,error:'HTTP '+r.status};}
+  if(d&&d.ok)saveLocalCaptions(d);
+  return d;
+}
+function mountCaptionSyncBar(){
+  if(document.getElementById('lg-cap-sync'))return;
+  var main=document.querySelector('main');
+  if(!main)return;
+  var box=document.createElement('section');
+  box.id='lg-cap-sync';
+  box.style.cssText='max-width:80rem;margin:14px auto 0;padding:0 16px;font-family:Nunito,Quicksand,system-ui,sans-serif;';
+  box.innerHTML=
+    '<div style="background:linear-gradient(135deg,#FFF8DC 0%,#FFFDF7 60%,#E0F2FE 100%);border:2px solid rgba(101,72,61,.2);border-radius:24px;padding:16px 20px;box-shadow:0 8px 24px rgba(101,72,61,.06);color:#3D2921;">'+
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">'+
+        '<div><b style="font-size:15px;">✍️ Đẩy Caption tự chỉnh thẳng vào App Locket</b><div style="font-size:12.5px;color:#6E5348;margin-top:2px;">Tự gõ chữ, emoji &amp; màu bên dưới rồi bấm đẩy vào mục <b>Tự tạo ✨</b> của Locket — hoặc mở Studio riêng để thêm nhiều câu cùng lúc.</div></div>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">'+
+          '<a href="/my-captions" style="display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:14px;border:2px solid rgba(101,72,61,.28);background:#fff;color:#3D2921;font-weight:900;font-size:12.5px;text-decoration:none;white-space:nowrap;">✨ Studio Tự Tạo Riêng</a>'+
+          '<button id="lg-cap-push" type="button" style="height:40px;padding:0 16px;border-radius:14px;border:2px solid #3D2921;background:#10B981;color:#fff;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap;">🚀 Đẩy mẫu đang sửa vào Locket</button>'+
+        '</div>'+
+      '</div>'+
+      '<label style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.78);border:1.5px solid rgba(101,72,61,.15);font-size:12.5px;font-weight:800;cursor:pointer;">'+
+        '<input id="lg-cap-only" type="checkbox" style="width:17px;height:17px;accent-color:#10B981;">'+
+        '<span>Chỉ hiện caption tự tạo trong app Locket (ẨN 216 mẫu mặc định)</span>'+
+      '</label>'+
+      '<div id="lg-cap-status" style="margin-top:8px;font-size:12.5px;font-weight:800;"></div>'+
+      '<div id="lg-cap-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>'+
+    '</div>';
+  main.insertBefore(box,main.firstChild);
+  var statusEl=document.getElementById('lg-cap-status');
+  var listEl=document.getElementById('lg-cap-list');
+  var onlyEl=document.getElementById('lg-cap-only');
+  var itemMap={};
+  function renderList(d){
+    var items=(d&&d.items)||[];
+    if(onlyEl)onlyEl.checked=Boolean(d&&d.onlyCustom);
+    itemMap={};
+    listEl.innerHTML=items.map(function(it){
+      itemMap[it.id]=it;
+      var c1=(it.bg&&it.bg[0])||'#FFF3B8', c2=(it.bg&&it.bg[1])||c1, tc=(it.tc||'#3D2921FF').slice(0,7);
+      return '<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1.5px solid rgba(101,72,61,.2);background:linear-gradient(135deg,'+c1+','+c2+');color:'+tc+';font-size:12px;font-weight:800;">'+
+        capEsc(it.emoji||'')+' '+capEsc(it.vi||'')+
+        ' <button type="button" data-load="'+capEsc(it.id)+'" title="Nạp vào khung sửa" style="border:none;background:rgba(255,255,255,.65);border-radius:999px;padding:1px 6px;font-size:11px;cursor:pointer;">✏️</button>'+
+        ' <button type="button" data-del="'+capEsc(it.id)+'" style="border:none;background:rgba(0,0,0,.15);color:#fff;border-radius:999px;width:18px;height:18px;line-height:16px;font-size:11px;cursor:pointer;">×</button></span>';
+    }).join('');
+    listEl.querySelectorAll('[data-load]').forEach(function(b){
+      b.onclick=function(){
+        var it=itemMap[b.getAttribute('data-load')];
+        if(!it)return;
+        setReactInputVal(document.querySelector('input[placeholder*="Nội dung caption"]'),it.vi||'');
+        setReactInputVal(document.querySelector('input[placeholder*="Emoji"]'),it.emoji||'✨');
+        statusEl.innerHTML='<span style="color:#065F46">✓ Đã nạp "'+capEsc(it.vi)+'" xuống khung chỉnh bên dưới.</span>';
+      };
+    });
+    listEl.querySelectorAll('[data-del]').forEach(function(b){
+      b.onclick=async function(){
+        var id=b.getAttribute('data-del');
+        var rh='';try{rh=localStorage.getItem('lg_render_host')||'';}catch(_){}
+        var url='/api/custom-captions?id='+encodeURIComponent(id)+(rh?'&host='+encodeURIComponent(rh):'');
+        var r2=await origFetch(url,{method:'DELETE'});var d2=await r2.json();
+        if(d2&&d2.ok){saveLocalCaptions(d2);renderList(d2);statusEl.innerHTML='<span style="color:#065F46">✓ Đã xóa khỏi app Locket.</span>';}
+      };
+    });
+  }
+  if(onlyEl){
+    onlyEl.onchange=async function(){
+      statusEl.textContent='⏳ Đang cập nhật chế độ hiển thị...';
+      try{
+        var d=await syncCustomCaptions('POST',{action:'set_mode',onlyCustom:onlyEl.checked});
+        if(d&&d.ok){renderList(d);statusEl.innerHTML=d.onlyCustom?'<span style="color:#065F46">✅ Đã BẬT chỉ hiện caption tự tạo (ẩn 216 mẫu mặc định).</span>':'<span style="color:#065F46">✓ Đã TẮT chế độ ẩn 216 mẫu mặc định.</span>';}
+      }catch(e){statusEl.innerHTML='<span style="color:#DC2626">Lỗi mạng: '+capEsc(e.message)+'</span>';}
+    };
+  }
+  function readEditorValues(){
+    var txtEl=document.querySelector('input[placeholder*="Nội dung caption"]');
+    var emEl=document.querySelector('input[placeholder*="Emoji"]');
+    var colors=document.querySelectorAll('input[type="color"]');
+    var tc=((colors[0]&&colors[0].value)||'#3D2921')+'FF';
+    var bg=(colors[1]&&colors[1].value)||'#FFE58F';
+    var gradBtn=Array.from(document.querySelectorAll('button')).find(function(b){return (b.textContent||'').trim()==='Gradient';});
+    var isGrad=Boolean(gradBtn&&gradBtn.className&&gradBtn.className.indexOf('bg-babypink')>=0);
+    var emoji=((emEl&&emEl.value)||'').trim()||'✨';
+    return {text:(txtEl&&txtEl.value||'').trim(),emoji:emoji,bg:isGrad?['#FFF9EF',bg]:[bg,bg],tc:tc};
+  }
+  document.getElementById('lg-cap-push').onclick=async function(){
+    var v=readEditorValues();
+    if(!v.text){statusEl.innerHTML='<span style="color:#DC2626">Hãy nhập chữ ở ô Nội dung caption trước nhé.</span>';return;}
+    statusEl.textContent='⏳ Đang đẩy lên server Locket...';
+    try{
+      var d=await syncCustomCaptions('POST',{action:'upsert',item:v});
+      if(d&&d.ok){renderList(d);statusEl.innerHTML='<span style="color:#065F46">✅ Đã đẩy "'+capEsc(v.text)+'" vào mục Tự tạo ✨ trong app Locket! Vuốt tắt mở lại Locket để cập nhật.</span>';}
+      else statusEl.innerHTML='<span style="color:#DC2626">Lỗi đẩy: '+capEsc(d&&d.error||'Server chưa phản hồi')+'</span>';
+    }catch(e){statusEl.innerHTML='<span style="color:#DC2626">Lỗi mạng: '+capEsc(e.message)+'</span>';}
+  };
+  (async function initCapSync(){
+    try{
+      var d=await syncCustomCaptions('GET');
+      var loc=loadLocalCaptions();
+      if(d&&d.ok&&(!d.items||!d.items.length)&&!d.onlyCustom&&loc&&((loc.items&&loc.items.length)||Object.keys(loc.overrides||{}).length||loc.onlyCustom)){
+        d=await syncCustomCaptions('POST',{action:'replace_all',items:loc.items||[],overrides:loc.overrides||{},onlyCustom:Boolean(loc.onlyCustom)});
+      }
+      if(d&&d.ok)renderList(d);
+    }catch(_){}
+  })();
+}
+if(document.readyState==='complete'){setTimeout(mountCaptionSyncBar,120);}
+else{window.addEventListener('load',function(){setTimeout(mountCaptionSyncBar,120);});}
+` : ''}
+
+// Hard-navigate /gold, /my-captions va cac route dich vu ve trang native (khong de Next SPA chan router)
+document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+  if(!a)return;
+  var href=a.getAttribute('href')||'';
+  if(href==='/my-captions'||href==='/tu-tao'){
+    e.preventDefault();e.stopPropagation();
+    window.location.assign('/my-captions');
+    return;
+  }
+  if(href==='/gold'||href==='/orders'||href==='/warranty'||href==='/support'||href==='/admin'){
+    e.preventDefault();e.stopPropagation();
+    window.location.assign('/gold');
+  }
+},true);
+
+${isHome ? `
+function mountQuickUpgrade(){
+  if(document.getElementById('lg-onestep-wrap'))return;
+  var main=document.querySelector('main');
+  if(!main||!main.parentNode)return;
+  var cur=getSavedUser();
+  var wrap=document.createElement('section');
+  wrap.id='lg-onestep-wrap';
+  wrap.style.cssText='max-width:80rem;margin:18px auto 0;padding:0 16px;';
+  wrap.innerHTML=
+    '<div style="background:linear-gradient(135deg,#FFF8DC 0%,#FFFDF7 52%,#FFE8F0 100%);border:2px solid rgba(101,72,61,.18);border-radius:28px;padding:22px 24px;box-shadow:0 10px 30px rgba(101,72,61,.08);font-family:Nunito,Quicksand,system-ui,sans-serif;color:#3D2921;">'+
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">'+
+        '<div style="flex:1 1 320px;min-width:260px;">'+
+          '<div style="display:inline-flex;align-items:center;gap:6px;background:#D8F3DC;color:#1B4332;border:1.5px solid rgba(27,67,50,.18);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin-bottom:8px;">✦ MIỄN PHÍ 1 BƯỚC · GOLD + FULL PHOTOBOOTH + VIDEO 60S + ÂM THANH</div>'+
+          '<h2 style="margin:0 0 6px;font-size:22px;font-weight:900;line-height:1.25;color:#3D2921;">Nhập @username → Lên Locket Gold &amp; Mở Khóa Toàn Bộ Studio ♡</h2>'+
+          '<p style="margin:0;font-size:13.5px;font-weight:600;color:#6E5348;line-height:1.5;">1 hồ sơ duy nhất cho <b>mọi username</b>: mở Locket Gold vĩnh viễn + Huy hiệu Gold + Video 60s có âm thanh rõ nét (ai cũng nghe được) + Photobooth trong app &amp; 237 khung, 216 caption, 210 sticker, 84 widget trên web.</p>'+
+        '</div>'+
+        '<form id="lg-home-form" style="flex:1 1 340px;min-width:260px;display:flex;flex-direction:column;gap:8px;">'+
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">'+
+            '<input id="lg-home-u" type="text" placeholder="Nhập @username Locket (vd: minhthu)" value="'+(cur&&cur!=='locketgold'?cur:'')+'" autocomplete="off" style="flex:1 1 180px;height:46px;border-radius:16px;border:2px solid rgba(101,72,61,.2);background:#fff;padding:0 16px;font-size:15px;font-weight:700;color:#3D2921;outline:none;">'+
+            '<button id="lg-home-btn" type="submit" style="height:46px;padding:0 20px;border-radius:16px;border:2px solid #3D2921;background:#FFE58F;color:#3D2921;font-weight:900;font-size:14px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 #3D2921;">⇩ LÊN GOLD + PHOTOBOOTH</button>'+
+          '</div>'+
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:800;">'+
+            '<a href="/photobooth" style="text-decoration:none;background:#fff;border:1.5px solid rgba(101,72,61,.16);color:#65483D;padding:5px 11px;border-radius:999px;">📸 Photobooth (237 khung)</a>'+
+            '<a href="/caption" style="text-decoration:none;background:#fff;border:1.5px solid rgba(101,72,61,.16);color:#65483D;padding:5px 11px;border-radius:999px;">✍️ Caption (216 mẫu)</a>'+
+            '<a href="/stickers" style="text-decoration:none;background:#fff;border:1.5px solid rgba(101,72,61,.16);color:#65483D;padding:5px 11px;border-radius:999px;">🎀 Stickers (210)</a>'+
+            '<a href="/widget" style="text-decoration:none;background:#fff;border:1.5px solid rgba(101,72,61,.16);color:#65483D;padding:5px 11px;border-radius:999px;">🧩 Widget (84)</a>'+
+            '<a href="/gold" style="text-decoration:none;background:#FFD6E0;border:1.5px solid rgba(101,72,61,.18);color:#6E2339;padding:5px 11px;border-radius:999px;">📖 Hướng dẫn cài iPhone</a>'+
+          '</div>'+
+          '<div id="lg-home-out" style="font-size:13px;font-weight:700;"></div>'+
+        '</form>'+
+      '</div>'+
+    '</div>';
+  main.parentNode.insertBefore(wrap,main);
+  var form=document.getElementById('lg-home-form');
+  form.addEventListener('submit',async function(ev){
+    ev.preventDefault();
+    var inp=document.getElementById('lg-home-u');
+    var btn=document.getElementById('lg-home-btn');
+    var out=document.getElementById('lg-home-out');
+    var raw=(inp.value||'').trim().replace(/^https?:\\/\\/(www\\.)?locket\\.(cam|camera|com)\\//i,'').split(/[?#]/)[0].replace(/^\\/+|\\/+$/g,'').replace(/^@/,'');
+    if(!/^[A-Za-z0-9._-]{2,36}$/.test(raw)){out.innerHTML='<span style="color:#DC2626;">Vui lòng nhập username Locket hợp lệ (2–36 ký tự).</span>';return;}
+    btn.disabled=true;btn.textContent='Đang tạo hồ sơ @'+raw+'...';out.innerHTML='';
+    try{
+      var r=await origFetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:raw})});
+      var d=await r.json();
+      if(!d.success){out.innerHTML='<span style="color:#DC2626;">'+(d.msg||'Lỗi tạo hồ sơ')+'</span>';return;}
+      saveUser(d.username);
+      var av=d.avatar?'<img src="'+d.avatar+'" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #F59E0B;flex-shrink:0;">':'';
+      out.innerHTML='<div style="display:flex;align-items:center;gap:10px;background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:14px;padding:8px 12px;color:#065F46;flex-wrap:wrap;">'+av+
+        '<div style="flex:1;min-width:150px;">✓ Đã mở Gold + Studio cho <b>@'+d.username+'</b>'+(d.uid?' <span style="opacity:.75;font-size:11px;">(UID '+d.uid.slice(0,8)+'…)</span>':'')+'</div>'+
+        '<a href="'+d.profile_url+'" style="background:#10B981;color:#fff;text-decoration:none;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:800;">⇩ Tải lại .mobileconfig</a>'+
+        '<a href="/photobooth" style="background:#FFE58F;color:#3D2921;text-decoration:none;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:800;">✦ Mở Photobooth</a>'+
+      '</div>';
+      window.location.href=d.profile_url;
+    }catch(e){out.innerHTML='<span style="color:#DC2626;">Lỗi kết nối: '+e.message+'</span>';}
+    finally{btn.disabled=false;btn.textContent='⇩ LÊN GOLD + PHOTOBOOTH';}
+  });
+}
+if(document.readyState==='complete'){setTimeout(mountQuickUpgrade,80);}
+else{window.addEventListener('load',function(){setTimeout(mountQuickUpgrade,80);});}
+` : ''}
+})();</script>`;
+}
+
+function pbCachePaths(urlPath) {
+  const key = crypto.createHash('sha1').update(urlPath).digest('hex');
+  return {
+    bin: path.join(TMP_CACHE_DIR, key + '.bin'),
+    meta: path.join(TMP_CACHE_DIR, key + '.json'),
+  };
+}
+function pbReadCache(urlPath) {
+  try {
+    const p = pbCachePaths(urlPath);
+    return { meta: JSON.parse(fs.readFileSync(p.meta, 'utf8')), body: fs.readFileSync(p.bin) };
+  } catch {
+    return null;
+  }
+}
+function pbWriteCache(urlPath, status, headers, body) {
+  try {
+    fs.mkdirSync(TMP_CACHE_DIR, { recursive: true });
+    const p = pbCachePaths(urlPath);
+    fs.writeFileSync(p.bin, body);
+    fs.writeFileSync(p.meta, JSON.stringify({ url: urlPath, status, headers, at: Date.now() }));
+  } catch { /* bo qua */ }
+}
+
+function sanitizeStudioJson(buf) {
+  try {
+    const j = JSON.parse(buf.toString('utf8'));
+    if (j && j.settings && typeof j.settings === 'object') {
+      j.settings.price_vnd = 0;
+      j.settings.bank_id = '';
+      j.settings.bank_name = '';
+      j.settings.bank_account = '';
+      j.settings.bank_account_name = '';
+    }
+    return Buffer.from(JSON.stringify(j), 'utf8');
+  } catch {
+    return buf;
+  }
+}
+
+function pbTransformBody(buf, headers, { activeUser, isHome, pathname }) {
+  const ct = String((headers && headers['content-type']) || '');
+  if (pathname === '/api/studio' && ct.includes('application/json')) {
+    return sanitizeStudioJson(buf);
+  }
+  if (!ct.includes('text/html') && !ct.includes('text/x-component')) return buf;
+  const userEsc = activeUser || DEFAULT_GOLD_USER;
+  let text = buf.toString('utf8');
+  // Auto-unlock Photobooth + neutralise 50.000d paywall copy dong bo ca SSR HTML lan RSC payload (khong lech hydration)
+  text = text
+    .replace(/\\"initialUnlockedUser\\":null/g, `\\"initialUnlockedUser\\":\\"${userEsc}\\"`)
+    .replace(/"initialUnlockedUser":null/g, `"initialUnlockedUser":"${userEsc}"`)
+    .replace(/\\"price_vnd\\":50000/g, '\\"price_vnd\\":0')
+    .replace(/"price_vnd":50000/g, '"price_vnd":0')
+    .replace(/\\"priceVnd\\":50000/g, '\\"priceVnd\\":0')
+    .replace(/"priceVnd":50000/g, '"priceVnd":0')
+    .replace(/50\.000đ/g, '0đ')
+    .replace(/50,000đ/g, '0đ')
+    .replace(/Thanh toán một lần · Vĩnh viễn theo điều kiện dịch vụ/g, 'Miễn phí 1 bước · Gold + Full Photobooth')
+    .replace(/2\. Thanh toán QR/g, '2. Tải hồ sơ Gold')
+    .replace(/Nhập username trước · thanh toán sau/g, 'Nhập username · nhận hồ sơ Gold + mở khóa Photobooth ngay');
+  if (!ct.includes('text/html')) return Buffer.from(text, 'utf8');
+
+  // Go script chan chuot phai / F12 cua upstream de thao tac tien tren Safari/Desktop
+  text = text.replace(/<script>\(function\(\)\{var d=document,b=function\(e\)\{e\.preventDefault\(\)[\s\S]*?\}\)\(\);<\/script>/, '');
+  const inject = buildClientInjectScript(userEsc, isHome, pathname === '/caption');
+  const at = text.search(/<head[^>]*>/i);
+  const gt = at >= 0 ? text.indexOf('>', at) + 1 : -1;
+  const out = gt > 0 ? text.slice(0, gt) + inject + text.slice(gt) : inject + text;
+  return Buffer.from(out, 'utf8');
+}
+
+function pbSend(res, status, headers, body, opts = {}, extra = {}) {
+  const out = {};
+  for (const [k, v] of Object.entries(headers || {})) {
+    const lk = k.toLowerCase();
+    if (HOP_RES.has(lk) || lk === 'content-type') continue;
+    out[k] = v;
+  }
+  if (headers && headers['content-type']) out['content-type'] = headers['content-type'];
+  const ctLow = String((headers && headers['content-type']) || '').toLowerCase();
+  if (ctLow.includes('text/html') || ctLow.includes('text/x-component') || (opts && opts.pathname === '/api/studio')) {
+    out['cache-control'] = 'no-store';
+  }
+  out['permissions-policy'] = 'camera=(self), microphone=(self)';
+  const buf = pbTransformBody(body, headers || {}, opts);
+  out['content-length'] = String(buf.length);
+  Object.assign(out, extra);
+  res.writeHead(status, out);
+  res.end(buf);
+}
+
+function fetchPhotoboothUpstream(method, urlPath, reqHeaders, body) {
+  return new Promise((resolve, reject) => {
+    const headers = {};
+    for (const [k, v] of Object.entries(reqHeaders || {})) {
+      if (HOP_REQ.has(k.toLowerCase())) continue;
+      headers[k] = v;
+    }
+    headers.host = PB_UPSTREAM;
+    headers['accept-encoding'] = 'identity';
+    if (body && body.length) headers['content-length'] = String(body.length);
+
+    const up = https.request({
+      host: PB_UPSTREAM,
+      port: 443,
+      method,
+      path: urlPath,
+      headers,
+      timeout: 20000,
+    }, (ur) => {
+      const chunks = [];
+      ur.on('data', (c) => chunks.push(c));
+      ur.on('end', () => resolve({ status: ur.statusCode || 502, headers: ur.headers, body: Buffer.concat(chunks) }));
+    });
+    up.on('timeout', () => up.destroy(new Error('upstream timeout')));
+    up.on('error', reject);
+    if (body && body.length) up.write(body);
+    up.end();
+  });
+}
+
+// ===================== STATIC ASSET SERVER (/lg-assets/*) =====================
+function serveAsset(req, res, relEncoded) {
+  let rel;
+  try { rel = decodeURIComponent(relEncoded); } catch { rel = relEncoded; }
+  rel = String(rel || '').replace(/\\/g, '/').replace(/^\/+/, '');
+  if (!rel || rel.includes('..') || rel.includes('\0')) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('bad path');
+  }
+  const base = path.resolve(ASSETS_DIR);
+  const file = path.resolve(base, rel);
+  if (!file.startsWith(base + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('forbidden');
+  }
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('not found');
+  }
+  const st = fs.statSync(file);
+  const ext = path.extname(file).toLowerCase();
+  res.writeHead(200, {
+    'Content-Type': MIME_BY_EXT[ext] || 'application/octet-stream',
+    'Content-Length': String(st.size),
+    'Cache-Control': 'public, max-age=86400, s-maxage=86400',
+    'Access-Control-Allow-Origin': '*',
+  });
+  if (req.method === 'HEAD') return res.end();
+  fs.createReadStream(file).pipe(res);
+}
+
+function getAssetsSummary() {
+  try {
+    const mapFile = path.join(ASSETS_DIR, 'real', 'pb-map.json');
+    const j = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
+    return {
+      ready: true,
+      frames: Object.keys(j.frames || {}).length,
+      fourcut: Object.keys(j.fourcut || {}).length,
+      single: Object.keys(j.single || {}).length,
+      stickers: Object.keys(j.stickers || {}).length,
+    };
+  } catch {
+    return { ready: false, frames: 0, fourcut: 0, single: 0, stickers: 0 };
+  }
+}
+
+const GOLD_SHARED_CSS = `
+:root{
+  --milk:#FFFDF7;--paper:#FFF9EF;--butter:#FFE58F;--butter-soft:#FFF5CC;
+  --pink:#FFD6E0;--pink-soft:#FFF0F4;--matcha:#D8F3DC;--lavender:#EDE9FE;
+  --cocoa:#65483D;--cocoa-dark:#3D2921;--cocoa-muted:#7E6256;--border:rgba(101,72,61,.16);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--cocoa-dark);font-family:'Nunito','Quicksand',system-ui,-apple-system,sans-serif;
+  background-color:var(--paper);
+  background-image:radial-gradient(rgba(101,72,61,.09) 1px,transparent 1px);
+  background-size:20px 20px;padding-bottom:84px;
+}
+header{
+  position:sticky;top:0;z-index:40;background:rgba(255,253,247,.92);
+  backdrop-filter:blur(10px);border-bottom:1.5px solid var(--border);
+}
+.nav{max-width:1120px;margin:0 auto;height:64px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--cocoa-dark);font-weight:900;font-size:18px}
+.brand-ico{width:38px;height:38px;border-radius:14px;background:var(--butter);border:2px solid var(--border);display:grid;place-items:center;font-size:18px;box-shadow:0 3px 0 rgba(101,72,61,.14)}
+.nav-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav-links a{text-decoration:none;color:var(--cocoa);font-size:13.5px;font-weight:800;padding:7px 12px;border-radius:999px;transition:.15s}
+.nav-links a:hover{background:var(--butter-soft)}
+.nav-links a.active{background:var(--butter);color:var(--cocoa-dark);border:1.5px solid var(--cocoa-dark)}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 32px}
+.hero{
+  background:linear-gradient(135deg,#FFF8DC 0%,#FFFDF7 52%,#FFE8F0 100%);
+  border:2px solid var(--border);border-radius:30px;padding:28px 24px;
+  box-shadow:0 14px 36px rgba(101,72,61,.08);position:relative;overflow:hidden;
+}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font-size:12px;font-weight:900;border:1.5px solid rgba(101,72,61,.16);background:#fff;color:var(--cocoa-dark)}
+.pill-green{background:var(--matcha);color:#1B4332;border-color:rgba(27,67,50,.2)}
+.pill-pink{background:var(--pink);color:#6E2339;border-color:rgba(110,35,57,.2)}
+h1{font-size:clamp(26px,4.5vw,38px);font-weight:900;margin:12px 0 8px;line-height:1.18;letter-spacing:-.02em}
+.hl{display:inline-block;background:var(--butter);padding:2px 12px;border-radius:16px}
+.sub{color:var(--cocoa-muted);font-size:14.5px;font-weight:600;line-height:1.6;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.nav-links{display:none}}
+.card{background:var(--milk);border:2px solid var(--border);border-radius:24px;padding:22px;box-shadow:0 8px 24px rgba(101,72,61,.06)}
+.card h2{font-size:18px;font-weight:900;margin:0 0 8px}
+label{display:block;font-size:12.5px;font-weight:800;color:var(--cocoa);margin:12px 0 6px}
+input,select,textarea{
+  width:100%;height:48px;border-radius:16px;border:2px solid rgba(101,72,61,.2);
+  background:#fff;color:var(--cocoa-dark);padding:0 16px;font-size:15px;font-weight:700;outline:none;font-family:inherit;
+}
+textarea{height:auto;padding:12px 14px;line-height:1.5;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:#F59E0B;box-shadow:0 0 0 4px rgba(255,229,143,.5)}
+button.primary{
+  width:100%;height:52px;margin-top:14px;border-radius:18px;border:2px solid var(--cocoa-dark);
+  background:var(--butter);color:var(--cocoa-dark);font-weight:900;font-size:15px;cursor:pointer;
+  font-family:inherit;box-shadow:0 4px 0 var(--cocoa-dark);transition:transform .1s;
+}
+button.primary:active{transform:translateY(2px);box-shadow:0 2px 0 var(--cocoa-dark)}
+button.primary:disabled{opacity:.65;cursor:default}
+.dl-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin-top:12px;
+  border-radius:16px;border:2px solid #065F46;background:#10B981;color:#fff;font-weight:900;
+  font-size:14.5px;text-decoration:none;box-shadow:0 3px 0 #065F46;
+}
+.studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:16px}
+.studio-tile{
+  display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;text-decoration:none;
+  color:var(--cocoa-dark);background:#fff;border:2px solid var(--border);transition:.15s;
+}
+.studio-tile:hover{transform:translateY(-2px);border-color:var(--cocoa-dark);background:var(--butter-soft)}
+.studio-tile b{font-size:14px;font-weight:900}
+.studio-tile span{font-size:12px;color:var(--cocoa-muted);font-weight:700}
+.feat-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.feat-list li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;font-weight:700;color:var(--cocoa)}
+.steps{background:var(--butter-soft);border:1.5px dashed rgba(101,72,61,.3);border-radius:18px;padding:15px 16px;margin-top:16px;font-size:13px;line-height:1.7;color:var(--cocoa-dark);font-weight:600}
+.steps b{font-weight:900}
+.ok-box{background:#ECFDF5;border:2px solid #6EE7B7;border-radius:18px;padding:12px 14px;margin-top:12px;color:#065F46;font-weight:800;font-size:13.5px}
+.err-box{background:#FEF2F2;border:2px solid #FCA5A5;border-radius:16px;padding:10px 14px;margin-top:12px;color:#B91C1C;font-weight:800;font-size:13.5px}
+.meta-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.mtag{font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--cocoa-muted)}
+.cc-switch{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.86);border:2px solid rgba(101,72,61,.18);cursor:pointer;margin:8px 0 12px}
+.cc-preview-box{background:linear-gradient(145deg,#292524 0%,#1c1917 100%);border-radius:20px;padding:18px 14px;text-align:center;margin-bottom:12px;border:2px solid rgba(101,72,61,.25)}
+.cc-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cc-tab{flex:1 1 140px;height:40px;border-radius:14px;border:2px solid var(--border);background:#fff;color:var(--cocoa);font-weight:900;font-size:13px;cursor:pointer;font-family:inherit}
+.cc-tab.active{background:var(--butter);color:var(--cocoa-dark);border-color:var(--cocoa-dark)}
+.cc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cc-chip{height:34px;min-width:36px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(101,72,61,.2);background:#fff;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
+.cc-pal{height:32px;padding:0 11px;border-radius:999px;border:1.5px solid rgba(101,72,61,.22);font-size:11.5px;font-weight:900;cursor:pointer;font-family:inherit}
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:45;background:rgba(255,253,247,.96);
+  border-top:1.5px solid var(--border);padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+@media(max-width:820px){.bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}}
+.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--cocoa);font-size:11px;font-weight:800}
+.bottom-nav a.active{color:#B45309}
+`;
+
+function renderGoldShellHeader(activeTab) {
+  const link = (href, key, label) => `<a href="${href}"${activeTab === key ? ' class="active"' : ''}>${label}</a>`;
+  return `<header><div class="nav">
+  <a class="brand" href="/"><span class="brand-ico">💛</span><span>Locket Gold ♡</span></a>
+  <nav class="nav-links">
+    ${link('/', 'home', 'Trang chủ')}
+    ${link('/gold', 'gold', 'Locket Gold')}
+    ${link('/my-captions', 'mycap', 'Tự tạo Caption')}
+    ${link('/photobooth', 'pb', 'Photobooth')}
+    ${link('/caption', 'cap', '216 Mẫu')}
+    ${link('/stickers', 'stk', 'Stickers')}
+  </nav>
+</div></header>`;
+}
+
+function renderGoldBottomNav(activeTab) {
+  const item = (href, key, ico, label) => `<a href="${href}"${activeTab === key ? ' class="active"' : ''}><span>${ico}</span><span>${label}</span></a>`;
+  return `<nav class="bottom-nav">
+  ${item('/', 'home', '🏠', 'Trang chủ')}
+  ${item('/gold', 'gold', '💛', 'Gold')}
+  ${item('/my-captions', 'mycap', '✍️', 'Tự tạo')}
+  ${item('/photobooth', 'pb', '📸', 'Camera')}
+  ${item('/caption', 'cap', '🎨', '216 Mẫu')}
+</nav>`;
+}
+
+const CC_QUICK_EMOJIS = ['✨', '❤️', '🥺', '😭', '🥰', '🔥', '🎧', '☕', '🍜', '🌙', '📸', '🫶', '🌸', '💀', '⚡', '💯', '🎀', '💌'];
+const CC_PALETTES = [
+  { name: 'Vàng Bơ', bg1: '#FFF3B8', bg2: '#FFE58F', tc: '#3D2921' },
+  { name: 'Hồng Baby', bg1: '#FFE0EB', bg2: '#FFB6C1', tc: '#6E2339' },
+  { name: 'Matcha', bg1: '#E6F9EC', bg2: '#A7F3D0', tc: '#1B4332' },
+  { name: 'Khoai Môn', bg1: '#F3E8FF', bg2: '#DDD6FE', tc: '#3B0764' },
+  { name: 'Biển Trưa', bg1: '#E0F2FE', bg2: '#93C5FD', tc: '#1E3A8A' },
+  { name: 'Hoàng Hôn', bg1: '#FED7AA', bg2: '#FDA4AF', tc: '#7C2D12' },
+  { name: 'Đêm Khuya', bg1: '#312E81', bg2: '#1E1B4B', tc: '#FFFFFF' },
+  { name: 'Trắng Sạch', bg1: '#FFFFFF', bg2: '#F3F4F6', tc: '#111827' },
+];
+
+function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
+  const emojiChips = CC_QUICK_EMOJIS.map((em) => `<button type="button" class="cc-chip" data-em="${xmlEsc(em)}">${em}</button>`).join('');
+  const palChips = CC_PALETTES.map((p) => `<button type="button" class="cc-pal" data-pal="${xmlEsc(`${p.bg1}|${p.bg2}|${p.tc}`)}" style="background:linear-gradient(135deg,${p.bg1},${p.bg2});color:${p.tc}">${xmlEsc(p.name)}</button>`).join('');
+  const navPill = standalone
+    ? '<a class="pill" style="text-decoration:none;background:#fff" href="/gold">← Quay lại trang Locket Gold</a>'
+    : '<a class="pill" style="text-decoration:none;background:#fff" href="/my-captions">✨ Mở Studio toàn màn hình ↗</a>';
+
+  return `
+    <div class="card" id="customCapCard" style="${standalone ? '' : 'margin-top:18px;'}background:linear-gradient(135deg,#FFFDF7 0%,#FFF3C4 45%,#FFE8F0 100%)">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 style="margin:0">✍️ Studio Tự Tạo Caption Riêng (Không mặc định 216)</h2>
+        ${navPill}
+      </div>
+      <p style="margin:8px 0 10px;font-size:13px;font-weight:700;color:var(--cocoa-muted);line-height:1.55">
+        Tự tạo danh sách caption của riêng bạn với chữ, emoji và màu gradient tùy thích — đẩy thẳng vào mục <b>Tự tạo ✨</b> của app Locket. Bật công tắc bên dưới để <b>ẩn hoàn toàn 216 mẫu mặc định</b> trong app.
+      </p>
+
+      <label class="cc-switch">
+        <input id="ccOnlyCustom" type="checkbox" style="width:20px;height:20px;margin:2px 0 0;accent-color:#10B981;flex-shrink:0" onchange="toggleOnlyCustom(this.checked)">
+        <div>
+          <div style="font-size:13.5px;font-weight:900;color:var(--cocoa-dark)">Chỉ dùng caption tự thêm (ẨN 216 mẫu mặc định trong Locket)</div>
+          <div id="ccOnlyHint" style="font-size:12px;color:var(--cocoa-muted);font-weight:700;margin-top:2px">Đang tắt — app Locket hiện caption bạn tự tạo ở trên đầu + 216 mẫu có sẵn.</div>
+        </div>
+      </label>
+
+      <div class="cc-preview-box">
+        <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,.6);margin-bottom:8px">XEM TRƯỚC CAPTION TRÊN LOCKET</div>
+        <span id="ccPreviewPill" style="display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#FFF3B8,#FFE58F);color:#3D2921;font-size:14.5px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.3)">✨ Hôm nay thế nào nè?</span>
+      </div>
+
+      <div class="cc-tabs">
+        <button type="button" id="ccTabBtnSingle" class="cc-tab active" onclick="switchCcTab('single')">✏️ Thêm / Sửa 1 câu</button>
+        <button type="button" id="ccTabBtnBatch" class="cc-tab" onclick="switchCcTab('batch')">📋 Thêm nhiều câu 1 lúc</button>
+      </div>
+
+      <div id="ccTabSingle">
+        <div style="display:grid;grid-template-columns:1fr 82px;gap:8px">
+          <input id="ccText" placeholder="Ví dụ: Đang uống trà sữa nè..." maxlength="80" autocomplete="off" oninput="updateCcPreview()">
+          <input id="ccEmoji" placeholder="✨" value="✨" maxlength="10" style="text-align:center" autocomplete="off" oninput="updateCcPreview()">
+        </div>
+        <div class="cc-chips" id="ccQuickEmojis">${emojiChips}</div>
+        <div class="cc-chips" id="ccPalettes">${palChips}</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
+          <label style="margin:0;font-size:11.5px">Màu nền 1 <input id="ccBg1" type="color" value="#FFF3B8" oninput="updateCcPreview()" style="height:36px;padding:2px;margin-top:4px"></label>
+          <label style="margin:0;font-size:11.5px">Màu nền 2 <input id="ccBg2" type="color" value="#FFE58F" oninput="updateCcPreview()" style="height:36px;padding:2px;margin-top:4px"></label>
+          <label style="margin:0;font-size:11.5px">Màu chữ <input id="ccTc" type="color" value="#3D2921" oninput="updateCcPreview()" style="height:36px;padding:2px;margin-top:4px"></label>
+        </div>
+        <input type="hidden" id="ccEditId" value="">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="primary" onclick="saveCustomCap()" style="margin-top:0;flex:1 1 220px;background:#10B981;color:#fff;border-color:#065F46;box-shadow:0 3px 0 #065F46">💾 LƯU &amp; ĐẨY VÀO APP LOCKET</button>
+          <button type="button" onclick="resetCustomCapForm()" style="height:48px;padding:0 14px;border-radius:16px;border:2px solid var(--border);background:#fff;color:var(--cocoa-dark);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit">Làm mới</button>
+        </div>
+      </div>
+
+      <div id="ccTabBatch" style="display:none">
+        <textarea id="ccBatchText" rows="5" placeholder="Mỗi dòng 1 caption (tùy chọn emoji | chữ):&#10;🫶 | Đi chơi thôi nào&#10;☕ | Cà phê sáng nha&#10;Deadline dí tới nơi rồi"></textarea>
+        <div style="font-size:12px;color:var(--cocoa-muted);font-weight:700;margin-top:6px">Các dòng không có dấu <code>|</code> sẽ dùng emoji và màu bạn đang chọn ở Preview phía trên.</div>
+        <button type="button" class="primary" onclick="saveBatchCustomCaps()" style="background:#10B981;color:#fff;border-color:#065F46;box-shadow:0 3px 0 #065F46">🚀 THÊM TẤT CẢ CÁC DÒNG VÀO LOCKET</button>
+      </div>
+
+      <div id="ccMsg" style="margin-top:10px;font-size:12.5px;font-weight:800"></div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1.5px dashed rgba(101,72,61,.2)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <b style="font-size:13.5px">📌 Danh sách caption bạn đã tự tạo (<span id="ccCount">0</span>/60)</b>
+          <button type="button" onclick="clearCustomCaps()" style="border:1.5px solid rgba(185,28,28,.25);background:#FEF2F2;color:#B91C1C;border-radius:10px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit">🗑️ Xóa hết tự tạo</button>
+        </div>
+        <div id="ccList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        <div id="ccEmpty" style="font-size:12.5px;color:var(--cocoa-muted);font-weight:700">Chưa có caption tự tạo nào — nhập chữ ở trên rồi bấm Lưu để đẩy vào Locket nhé!</div>
+      </div>
+
+      <details id="ccLegacyWrap" style="margin-top:12px">
+        <summary style="cursor:pointer;font-size:12px;color:var(--cocoa-muted);font-weight:800">📦 Tùy chọn phụ: Chỉnh lại từ 216 mẫu có sẵn (chỉ dùng khi TẮT chế độ ẩn 216)...</summary>
+        <input id="ccSearch" placeholder="Tìm trong 216 mẫu (tình yêu, deadline, cafe...)" oninput="renderPresetCaps()" style="margin-top:8px">
+        <div id="ccPresets" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px;max-height:220px;overflow:auto"></div>
+      </details>
+    </div>`;
+}
+
+function renderCustomCaptionScript() {
+  return `
+let ccState={items:[],overrides:{},onlyCustom:false}, ccPresets=[], ccById={};
+function ccGetRh(){
+  const el=document.getElementById('rh');
+  const raw=(el?el.value:'')||((()=>{try{return localStorage.getItem('lg_render_host')||'';}catch(_){return '';}})())||DEFAULT_RENDER_HOST||'';
+  return String(raw).trim().replace(/^https?:\\/\\//i,'').split(/[/?#]/)[0].split(':')[0].toLowerCase();
+}
+function ccEndpoint(q){
+  const rh=ccGetRh();
+  return '/api/custom-captions'+(q||'')+(rh?((q?'&':'?')+'host='+encodeURIComponent(rh)):'');
+}
+function saveLocalCc(d){
+  try{localStorage.setItem('lg_custom_captions',JSON.stringify({items:d.items||[],overrides:d.overrides||{},onlyCustom:Boolean(d.onlyCustom)}));}catch(_){}
+}
+function loadLocalCc(){try{return JSON.parse(localStorage.getItem('lg_custom_captions')||'null');}catch(_){return null;}}
+function ccEsc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function updateCcPreview(){
+  const pill=document.getElementById('ccPreviewPill');
+  if(!pill)return;
+  const txt=(document.getElementById('ccText')?.value||'').trim()||'Hôm nay thế nào nè?';
+  const em=(document.getElementById('ccEmoji')?.value||'').trim()||'✨';
+  const bg1=document.getElementById('ccBg1')?.value||'#FFF3B8';
+  const bg2=document.getElementById('ccBg2')?.value||bg1;
+  const tc=document.getElementById('ccTc')?.value||'#3D2921';
+  pill.style.background='linear-gradient(135deg,'+bg1+','+bg2+')';
+  pill.style.color=tc;
+  pill.textContent=(em?em+' ':'')+txt;
+}
+function switchCcTab(tab){
+  const isBatch=tab==='batch';
+  document.getElementById('ccTabSingle').style.display=isBatch?'none':'block';
+  document.getElementById('ccTabBatch').style.display=isBatch?'block':'none';
+  document.getElementById('ccTabBtnSingle').classList.toggle('active',!isBatch);
+  document.getElementById('ccTabBtnBatch').classList.toggle('active',isBatch);
+}
+function resetCustomCapForm(){
+  document.getElementById('ccEditId').value='';
+  document.getElementById('ccText').value='';
+  document.getElementById('ccEmoji').value='✨';
+  document.getElementById('ccBg1').value='#FFF3B8';
+  document.getElementById('ccBg2').value='#FFE58F';
+  document.getElementById('ccTc').value='#3D2921';
+  updateCcPreview();
+}
+function editCcById(id){
+  const it=ccById[id];
+  if(!it)return;
+  switchCcTab('single');
+  document.getElementById('ccEditId').value=it.id;
+  document.getElementById('ccText').value=it.vi;
+  document.getElementById('ccEmoji').value=it.emoji||'✨';
+  document.getElementById('ccBg1').value=(it.bg1||'#FFF3B8').slice(0,7);
+  document.getElementById('ccBg2').value=(it.bg2||it.bg1||'#FFE58F').slice(0,7);
+  document.getElementById('ccTc').value=(it.tc||'#3D2921').slice(0,7);
+  updateCcPreview();
+  document.getElementById('ccText').focus();
+}
+function renderCcModeUi(){
+  const cb=document.getElementById('ccOnlyCustom');
+  const hint=document.getElementById('ccOnlyHint');
+  const legacy=document.getElementById('ccLegacyWrap');
+  const on=Boolean(ccState.onlyCustom);
+  if(cb)cb.checked=on;
+  if(hint){
+    hint.innerHTML=on
+      ? '<span style="color:#065F46">🟢 Đang BẬT — app Locket CHỈ hiện các caption bạn tự thêm + Tiêu chuẩn/Bảng màu (đã ẩn 216 mẫu mặc định).</span>'
+      : 'Đang tắt — app Locket hiện caption bạn tự tạo ở trên đầu + 216 mẫu có sẵn.';
+  }
+  if(legacy)legacy.style.opacity=on?'0.55':'1';
+}
+function renderCcList(){
+  const list=document.getElementById('ccList');
+  const empty=document.getElementById('ccEmpty');
+  const cnt=document.getElementById('ccCount');
+  if(!list)return;
+  const userItems=ccState.items||[];
+  const ovItems=Object.values(ccState.overrides||{});
+  const all=[...userItems, ...ovItems];
+  if(cnt)cnt.textContent=String(userItems.length);
+  if(empty)empty.style.display=all.length?'none':'block';
+  list.innerHTML=all.map((it)=>{
+    const c1=(it.bg&&it.bg[0])||'#FFF3B8', c2=(it.bg&&it.bg[1])||c1, tc=(it.tc||'#3D2921FF').slice(0,7);
+    ccById[it.id]={id:it.id,vi:it.vi||'',emoji:it.emoji||'✨',bg1:c1,bg2:c2,tc};
+    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1.5px solid rgba(101,72,61,.2);background:linear-gradient(135deg,'+c1+','+c2+');color:'+tc+';font-size:12px;font-weight:800;">'+
+      ccEsc(it.emoji)+' '+ccEsc(it.vi)+
+      ' <button type="button" data-cc-edit="'+ccEsc(it.id)+'" style="border:none;background:rgba(255,255,255,.65);border-radius:999px;padding:1px 6px;font-size:11px;cursor:pointer">✏️</button>'+
+      ' <button type="button" data-cc-del="'+ccEsc(it.id)+'" style="border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:999px;width:18px;height:18px;line-height:16px;font-size:11px;cursor:pointer">×</button></span>';
+  }).join('');
+  renderCcModeUi();
+}
+function renderPresetCaps(){
+  const wrap=document.getElementById('ccPresets');
+  if(!wrap)return;
+  const q=(document.getElementById('ccSearch')?.value||'').trim().toLowerCase();
+  const rows=ccPresets.filter((c)=>!q||(c.text+' '+(c.category||'')).toLowerCase().includes(q)).slice(0,60);
+  wrap.innerHTML=rows.map((c)=>{
+    const oid='caption:lg_'+c.id;
+    const ov=ccState.overrides&&ccState.overrides[oid];
+    const txt=ov?ov.vi:c.text, em=ov?ov.emoji:(c.emoji||'✨');
+    const c1=(ov&&ov.bg&&ov.bg[0])||c.bgColor||'#FFF3B8';
+    const c2=(ov&&ov.bg&&ov.bg[1])||c.bgColor||'#FFE58F';
+    const tc=((ov&&ov.tc)||c.textColor||'#3D2921').slice(0,7);
+    ccById[oid]={id:oid,vi:txt||'',emoji:em||'✨',bg1:c1,bg2:c2,tc};
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;border-radius:12px;border:1px solid rgba(101,72,61,.15);background:linear-gradient(135deg,'+c1+','+c2+');color:'+tc+';font-size:12px;font-weight:800">'+
+      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ccEsc(em)+' '+ccEsc(txt)+'</span>'+
+      '<button type="button" data-cc-edit="'+ccEsc(oid)+'" style="border:none;background:rgba(255,255,255,.75);color:#3D2921;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0">✏️ Sửa</button></div>';
+  }).join('');
+}
+document.getElementById('customCapCard')?.addEventListener('click',(ev)=>{
+  const emBtn=ev.target.closest('[data-em]');
+  if(emBtn){document.getElementById('ccEmoji').value=emBtn.getAttribute('data-em')||'✨';updateCcPreview();return;}
+  const palBtn=ev.target.closest('[data-pal]');
+  if(palBtn){
+    const parts=(palBtn.getAttribute('data-pal')||'').split('|');
+    if(parts.length===3){
+      document.getElementById('ccBg1').value=parts[0];
+      document.getElementById('ccBg2').value=parts[1];
+      document.getElementById('ccTc').value=parts[2];
+      updateCcPreview();
+    }
+    return;
+  }
+  const eb=ev.target.closest('[data-cc-edit]');
+  if(eb){editCcById(eb.getAttribute('data-cc-edit'));return;}
+  const db=ev.target.closest('[data-cc-del]');
+  if(db){delCustomCap(db.getAttribute('data-cc-del'));}
+});
+async function toggleOnlyCustom(checked){
+  const msg=document.getElementById('ccMsg');
+  msg.textContent='⏳ Đang cập nhật chế độ hiển thị...';
+  try{
+    const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'set_mode',onlyCustom:Boolean(checked)})});
+    const d=await r.json();
+    if(d&&d.ok){
+      ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();
+      if(d.onlyCustom&&!(d.items&&d.items.length)){
+        msg.innerHTML='<span style="color:#B45309">⚠️ Đang bật ẩn 216 mẫu mặc định — hãy thêm ít nhất 1 caption ở trên để hiện trong Locket nhé!</span>';
+      }else{
+        msg.innerHTML=d.onlyCustom
+          ? '<span style="color:#065F46">✅ Đã BẬT ẩn 216 mẫu mặc định! Vuốt tắt mở lại Locket để chỉ hiện caption bạn tự tạo.</span>'
+          : '<span style="color:#065F46">✓ Đã TẮT ẩn 216 mẫu (app hiện caption tự tạo + 216 mẫu sẵn).</span>';
+      }
+    }
+  }catch(e){msg.innerHTML='<span style="color:#DC2626">Lỗi mạng: '+ccEsc(e.message)+'</span>';}
+}
+async function saveCustomCap(){
+  const msg=document.getElementById('ccMsg');
+  const text=(document.getElementById('ccText').value||'').trim();
+  if(!text){msg.innerHTML='<span style="color:#DC2626">Hãy nhập nội dung caption trước nhé.</span>';return;}
+  const id=document.getElementById('ccEditId').value.trim()||undefined;
+  const item={id,text,emoji:(document.getElementById('ccEmoji').value||'').trim()||'✨',bg:[document.getElementById('ccBg1').value,document.getElementById('ccBg2').value],tc:document.getElementById('ccTc').value+'FF'};
+  msg.textContent='⏳ Đang đẩy lên Locket...';
+  try{
+    const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upsert',item,onlyCustom:Boolean(document.getElementById('ccOnlyCustom')?.checked)})});
+    const d=await r.json();
+    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();resetCustomCapForm();msg.innerHTML='<span style="color:#065F46">✅ Đã đẩy vào app Locket! Vuốt tắt mở lại app Locket là thấy ngay.</span>';}
+    else msg.innerHTML='<span style="color:#DC2626">Lỗi: '+ccEsc(d&&d.error||'không đẩy được')+'</span>';
+  }catch(e){msg.innerHTML='<span style="color:#DC2626">Lỗi mạng: '+ccEsc(e.message)+'</span>';}
+}
+async function saveBatchCustomCaps(){
+  const msg=document.getElementById('ccMsg');
+  const raw=(document.getElementById('ccBatchText')?.value||'');
+  const defEmoji=(document.getElementById('ccEmoji')?.value||'').trim()||'✨';
+  const bg=[document.getElementById('ccBg1')?.value||'#FFF3B8',document.getElementById('ccBg2')?.value||'#FFE58F'];
+  const tc=(document.getElementById('ccTc')?.value||'#3D2921')+'FF';
+  const lines=raw.split(/[\\r\\n]+/).map((s)=>s.trim()).filter(Boolean);
+  if(!lines.length){msg.innerHTML='<span style="color:#DC2626">Hãy nhập ít nhất 1 dòng caption trước nhé.</span>';return;}
+  const items=lines.slice(0,60).map((line)=>{
+    const idx=line.indexOf('|');
+    if(idx>0&&idx<=10){return {emoji:line.slice(0,idx).trim()||defEmoji,text:line.slice(idx+1).trim(),bg,tc};}
+    return {emoji:defEmoji,text:line,bg,tc};
+  }).filter((x)=>x.text);
+  msg.textContent='⏳ Đang đẩy '+items.length+' caption lên Locket...';
+  try{
+    const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'batch_upsert',items,onlyCustom:Boolean(document.getElementById('ccOnlyCustom')?.checked)})});
+    const d=await r.json();
+    if(d&&d.ok){
+      ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();
+      document.getElementById('ccBatchText').value='';
+      msg.innerHTML='<span style="color:#065F46">✅ Đã thêm '+items.length+' caption vào app Locket! Vuốt tắt mở lại Locket để nhận.</span>';
+    }else msg.innerHTML='<span style="color:#DC2626">Lỗi: '+ccEsc(d&&d.error||'không đẩy được')+'</span>';
+  }catch(e){msg.innerHTML='<span style="color:#DC2626">Lỗi mạng: '+ccEsc(e.message)+'</span>';}
+}
+async function delCustomCap(id){
+  const msg=document.getElementById('ccMsg');
+  try{
+    const r=await fetch(ccEndpoint('?id='+encodeURIComponent(id)),{method:'DELETE'});
+    const d=await r.json();
+    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();msg.innerHTML='<span style="color:#065F46">✓ Đã xóa / khôi phục.</span>';}
+  }catch(_){}
+}
+async function clearCustomCaps(){
+  if(!(ccState.items||[]).length)return;
+  const msg=document.getElementById('ccMsg');
+  try{
+    const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'clear_custom'})});
+    const d=await r.json();
+    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();msg.innerHTML='<span style="color:#065F46">✓ Đã xóa toàn bộ danh sách caption tự tạo.</span>';}
+  }catch(_){}
+}
+(async function initCustomCaps(){
+  updateCcPreview();
+  try{
+    const [rCap, rPre]=await Promise.all([
+      fetch(ccEndpoint(''),{cache:'no-store'}).then(r=>r.json()).catch(()=>null),
+      fetch('/lg-assets/real/captions.json').then(r=>r.json()).catch(()=>null),
+    ]);
+    if(rPre&&Array.isArray(rPre.captions)){ccPresets=rPre.captions;}
+    if(rCap&&rCap.ok){
+      const loc=loadLocalCc();
+      if((!rCap.items||!rCap.items.length)&&(!rCap.overrides||!Object.keys(rCap.overrides).length)&&!rCap.onlyCustom&&loc&&((loc.items&&loc.items.length)||Object.keys(loc.overrides||{}).length||loc.onlyCustom)){
+        const r2=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'replace_all',items:loc.items||[],overrides:loc.overrides||{},onlyCustom:Boolean(loc.onlyCustom)})}).then(r=>r.json()).catch(()=>null);
+        ccState=(r2&&r2.ok)?r2:rCap;
+        document.getElementById('ccMsg').innerHTML='<span style="color:#065F46">✓ Đã tự khôi phục '+((ccState.items||[]).length)+' caption tự chỉnh lên server.</span>';
+      }else{ccState=rCap;saveLocalCc(rCap);}
+    }
+    renderCcList();renderPresetCaps();
+  }catch(_){}
+})();`;
+}
+
+function renderMyCaptionsPage({ defaultRenderHost = '', defaultTunnelHost = '' }) {
+  const effectiveTunnel = defaultTunnelHost || defaultRenderHost || '';
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFE58F">
+<title>Locket Gold ♡ · Studio Tự Tạo Caption Riêng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+<style>${GOLD_SHARED_CSS}</style></head><body>
+${renderGoldShellHeader('mycap')}
+<div class="wrap">
+  <section class="hero" style="margin-bottom:18px;padding:22px">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <span class="pill pill-green">✦ Tự tạo không giới hạn · Đồng bộ thẳng vào Locket</span>
+      <span class="pill pill-pink">♡ Tùy chọn ẩn 216 mẫu mặc định</span>
+    </div>
+    <h1 style="font-size:clamp(22px,4vw,32px)">Studio <span class="hl">Tự Tạo Caption</span> Riêng Cho Locket</h1>
+    <p class="sub" style="margin-bottom:0">Tự nhập caption theo ý bạn (thêm từng câu hoặc dán hàng loạt nhiều dòng), chọn emoji &amp; màu pastel đẹp rồi đẩy thẳng lên Locket. Bật công tắc <b>Ẩn 216 mẫu mặc định</b> nếu chỉ muốn thấy đúng các câu bạn tự thêm.</p>
+  </section>
+  ${renderCustomCaptionStudioBlock({ standalone: true })}
+</div>
+${renderGoldBottomNav('mycap')}
+<script>
+const DEFAULT_RENDER_HOST=${JSON.stringify(effectiveTunnel)};
+${renderCustomCaptionScript()}
+</script></body></html>`;
+}
+
+// ===================== NATIVE PASTEL /gold PAGE (1-STEP GOLD + PHOTOBOOTH, MATCHING locketgoldvn.cloud) =====================
+function renderGoldPage({ origin, defaultMitmIp, defaultMitmIpv6, defaultRenderHost = '', defaultTunnelHost = '', ca, assets, savedUser }) {
+  const effectiveTunnel = defaultTunnelHost || defaultRenderHost || '';
+  const cloudOk = Boolean(defaultMitmIpv6 || effectiveTunnel || (defaultMitmIp && !isPrivateIpv4(defaultMitmIp)));
+  const netLabel = cloudOk
+    ? (defaultMitmIp && defaultMitmIpv6 ? 'Cloud Dual-Stack IPv4+IPv6' : (effectiveTunnel ? 'IPv4/IPv6 WSS Tunnel + DoH' : (defaultMitmIpv6 ? 'Cloud Fly.io IPv6' : 'Cloud IPv4')))
+    : 'Local MITM';
+  const prefillUser = savedUser && savedUser !== DEFAULT_GOLD_USER ? savedUser : '';
+
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFE58F">
+<title>Locket Gold ♡ · Nâng Locket Gold + Photobooth 1 Bước (Miễn Phí)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Patrick+Hand&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+<style>${GOLD_SHARED_CSS}</style></head><body>
+${renderGoldShellHeader('gold')}
+
+<div class="wrap">
+  <section class="hero">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <span class="pill pill-green">✦ Miễn phí 0đ · 1 Bước Duy Nhất</span>
+      <span class="pill pill-pink">♡ Tích hợp sẵn Photobooth + Video 60s + Âm thanh</span>
+    </div>
+    <h1>Nâng cấp <span class="hl">Locket Gold</span> &amp; Mở Khóa Full Photobooth</h1>
+    <p class="sub">Chỉ cần nhập <b>@username Locket</b> (bất kỳ tài khoản nào) — tự tải hồ sơ DNS Gold cho iPhone <b>và</b> mở khóa toàn bộ Photobooth Studio (237 khung, 24 chế độ, 22 bố cục, 42 bộ lọc), Caption (216 mẫu), Sticker (210 mẫu), Widget (84 mẫu) ngay lập tức.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Nhập @username Locket</h2>
+        <label for="u">Username hoặc link locket.cam</label>
+        <input id="u" placeholder="vd: minhthu hoặc locket.cam/minhthu" value="${xmlEsc(prefillUser)}" autocomplete="off" onkeydown="if(event.key==='Enter')go()">
+        <details style="margin-top:10px">
+          <summary style="cursor:pointer;font-size:12px;color:var(--cocoa-muted);font-weight:800">Tùy chọn nâng cao (mặc định tự động Cloud)</summary>
+          <label for="ip">IP MITM tùy chỉnh (để trống = tự động Cloud)</label>
+          <input id="ip" placeholder="Tự động dùng Cloud Fly.io" value="${xmlEsc(defaultMitmIp)}" autocomplete="off">
+          <label for="dm">Chế độ DNS</label>
+          <select id="dm">
+            <option value="vercel" selected>Cloud DoH — Tự động cho mọi username (Khuyên dùng)</option>
+            <option value="mitm">Direct MITM DoH (IP cố định)</option>
+          </select>
+        </details>
+        <button class="primary" id="b" onclick="go()">⇩ TẢI HỒ SƠ LOCKET GOLD + MỞ PHOTOBOOTH</button>
+        <div id="netDiag" class="steps" style="margin-top:12px;background:#F8FAFC;border-style:solid;border-color:rgba(101,72,61,.18)">
+          <div id="diagStatus">⏳ Đang kiểm tra mạng (IPv4/IPv6) &amp; trạng thái server MITM...</div>
+          <div id="diagDetails" style="margin-top:6px;font-size:12px;color:var(--cocoa-muted)"></div>
+          <button type="button" onclick="checkPhoneReady(true)" style="margin-top:10px;width:100%;height:40px;border-radius:12px;border:1.5px solid var(--cocoa-dark);background:#fff;color:var(--cocoa-dark);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit">🩺 KIỂM TRA MÁY ĐÃ TIN CẬY CA &amp; THÔNG GOLD CHƯA</button>
+        </div>
+        <div id="out"></div>
+        <div class="steps">
+          <b>Bước 1:</b> Mở trang này bằng <b>Safari</b> trên iPhone → nhập Username → bấm tải → chọn <b>Cho phép</b>.<br>
+          <b>Bước 2:</b> Vào <b>Cài đặt → Đã tải về hồ sơ → Cài đặt</b> (tự ghi đè hồ sơ cũ nếu đổi username).<br>
+          <b>Bước 3 (Bắt buộc):</b> Vào <b>Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng nhận</b> → gạt bật <b>LocketGold Root CA</b>.<br>
+          <b>Bước 4:</b> Tắt <b>VPN / 1.1.1.1 WARP / Chuyển tiếp bảo mật iCloud (Private Relay)</b>, vuốt tắt mở lại app <b>Locket</b>!
+          ${!defaultMitmIp && defaultMitmIpv6 ? '<br><b>Dùng trên Wi‑Fi IPv4 (Hoang Se, quán cà phê):</b> dùng khung xanh <b>Karing / sing-box</b> ngay bên dưới (chạy 100% cả Wi‑Fi IPv4 lẫn 4G/5G mà không cần đổi mạng).' : ''}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Đặc quyền mở khóa trọn bộ ♡</h2>
+        <ul class="feat-list">
+          <li>💛 <span><b>Locket Gold vĩnh viễn + Huy hiệu Gold</b> hoạt động cho mọi username khác nhau (không giới hạn 1 nick).</span></li>
+          <li>🎥 <span><b>Quay &amp; gửi video 60 giây 100% thành công</b> — tự động chuẩn hóa &amp; nén gọn dưới giới hạn Firebase Storage.</span></li>
+          <li>🔊 <span><b>Âm thanh chuẩn H.264 + AAC rõ nét</b> — tự động khuếch đại tiếng nhỏ, <b>ai cũng nghe được</b> kể cả máy chưa cài chứng chỉ.</span></li>
+          <li>📸 <span><b>Tích hợp sẵn Photobooth trong app Locket</b> (4-Cut, khung đơn, sticker) chỉ với 1 hồ sơ duy nhất.</span></li>
+          <li>✨ <span><b>Full Web Studio không giới hạn</b>: 237 khung Photobooth, 216 mẫu Caption, 210 Sticker, 84 Widget Frame.</span></li>
+          <li>🔒 <span><b>An toàn tuyệt đối</b>: chỉ dùng username công khai, không hỏi mật khẩu, không OTP, không đụng iCloud.</span></li>
+        </ul>
+        <div class="meta-tags">
+          <span class="mtag">CA: ${xmlEsc(ca.sha256)}</span>
+          <span class="mtag">Route: ${xmlEsc(netLabel)}</span>
+          <span class="mtag">In-App Assets: ${assets.frames} khung · ${assets.stickers} sticker</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="renderModeCard" style="margin-top:18px;background:linear-gradient(135deg,#F0FDF4 0%,#FFFDF7 60%,#EFF6FF 100%)">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 style="margin:0">🌐 Chạy mọi mạng Wi‑Fi IPv4 (Hoang Se, quán cà phê) &amp; 4G/5G</h2>
+        <span class="pill pill-green">100% Wi‑Fi IPv4 &amp; 4G/5G · Đã cấu hình sẵn</span>
+      </div>
+      <p style="margin:8px 0 10px;font-size:13px;font-weight:700;color:var(--cocoa-muted);line-height:1.55">
+        Dành cho mọi máy iPhone dùng trên <b>mọi Wi‑Fi IPv4</b> (như <i>Hoang Se</i>, trường học, quán cà phê) lẫn <b>4G/5G</b>. Cấu hình dùng <b>Karing</b> hoặc <b>sing-box</b>, tự chia luồng chỉ đẩy domain Locket qua tunnel (Facebook/TikTok/YouTube đi thẳng mạng gốc) và chặn QUIC UDP/443 để không trượt MITM. Mặc định trỏ sẵn về <code>${xmlEsc(effectiveTunnel || 'locketgold-mitm-vn.fly.dev')}</code> (hoặc dán domain Render riêng nếu có).
+      </p>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center">
+        <input id="rh" placeholder="Mặc định: locketgold-mitm-vn.fly.dev (hoặc dán .onrender.com)" value="${xmlEsc(effectiveTunnel)}" oninput="saveRenderHost()" autocomplete="off">
+        <button type="button" onclick="wakeRenderNow()" style="height:48px;padding:0 14px;border-radius:16px;border:2px solid var(--cocoa-dark);background:#fff;color:var(--cocoa-dark);font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit">⚡ Đánh thức Server</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;cursor:pointer">
+        <input id="rhLite" type="checkbox" style="width:18px;height:18px;margin:0;accent-color:#10B981" onchange="syncRenderLinks()">
+        <span>Chế độ tiết kiệm băng thông (bỏ trung chuyển ảnh/video Firebase, vẫn giữ full Gold + Caption + Photobooth)</span>
+      </label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px">
+        <a class="dl-btn" style="margin-top:0;background:#F59E0B;border-color:#92400E;box-shadow:0 3px 0 #92400E" href="/profile/ca.mobileconfig">1. Cài Chứng chỉ CA (Chỉ CA)</a>
+        <a id="btnKaring" class="dl-btn" style="margin-top:0" href="#" onclick="return openTunnelApp('karing')">2A. Mở Karing (1 chạm · Khuyên dùng)</a>
+        <a id="btnSingbox" class="dl-btn" style="margin-top:0;background:#3B82F6;border-color:#1E3A8A;box-shadow:0 3px 0 #1E3A8A" href="#" onclick="return openTunnelApp('singbox')">2B. Mở sing-box (1 chạm)</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+        <button type="button" onclick="copyRenderConfig('clash')" style="flex:1 1 180px;height:40px;border-radius:12px;border:1.5px solid var(--border);background:#fff;color:var(--cocoa-dark);font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit">📋 Copy Link Karing (Clash YAML)</button>
+        <button type="button" onclick="copyRenderConfig('vless')" style="flex:1 1 180px;height:40px;border-radius:12px;border:1.5px solid var(--border);background:#fff;color:var(--cocoa-dark);font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit">📋 Copy URI VLESS (cần rule chia luồng)</button>
+      </div>
+      <div id="rhMsg" style="margin-top:8px;font-size:12.5px;font-weight:800"></div>
+      <div class="steps" style="margin-top:10px;background:#fff">
+        <b>Cách dùng chuẩn chạy mọi Wi‑Fi &amp; 4G (làm 1 lần):</b><br>
+        1) Nếu từng cài hồ sơ DNS <code>.mobileconfig</code> cũ, vào <b>Cài đặt → VPN &amp; Quản lý thiết bị</b> xóa hồ sơ cũ đi (tránh xung đột DNS).<br>
+        2) Bấm nút <b>(1) Cài Chứng chỉ CA (Chỉ CA)</b> → cài đặt rồi vào <b>Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng nhận</b> bật <b>LocketGold Root CA</b>.<br>
+        3) Tải app miễn phí <b>Karing</b> trên App Store → bấm <b>(2A) Mở Karing</b> → để tab <b>Quy tắc</b>, gạt bật công tắc VPN → vuốt tắt mở lại <b>Locket</b>!<br>
+        4) <b>Tiết kiệm pin tối đa (tự bật khi mở Locket, tự tắt khi thoát):</b> mở app <b>Phím tắt (Shortcuts) → Tự động hóa → + → Ứng dụng → Locket</b>: tạo 1 mục <i>Được mở → Chạy ngay → Thiết lập VPN (Kết nối Karing)</i> và 1 mục <i>Đã đóng → Chạy ngay → Thiết lập VPN (Ngắt kết nối Karing)</i>.
+      </div>
+    </div>
+
+    ${renderCustomCaptionStudioBlock({ standalone: false })}
+
+    <div class="studio-grid">
+      <a class="studio-tile" href="/my-captions" style="background:linear-gradient(135deg,#FFF8DC,#FFE8F0);border-color:rgba(101,72,61,.32)"><b>✍️ Tự tạo Caption riêng</b><span>Thêm nhiều câu · Ẩn 216 mặc định</span></a>
+      <a class="studio-tile" href="/photobooth"><b>📸 Photobooth Studio</b><span>237 khung · 24 chế độ · 42 bộ lọc</span></a>
+      <a class="studio-tile" href="/caption"><b>🎨 216 Mẫu Caption</b><span>Bộ 216 mẫu tham khảo &amp; ảnh PNG</span></a>
+      <a class="studio-tile" href="/stickers"><b>🎀 Sticker Shop</b><span>210 mẫu sticker kawaii</span></a>
+      <a class="studio-tile" href="/widget"><b>🧩 Widget Frame</b><span>84 mẫu khung Widget</span></a>
+      <a class="studio-tile" href="/customize"><b>🖌️ Tùy chỉnh khung</b><span>Tạo khung &amp; phối màu riêng</span></a>
+    </div>
+  </section>
+</div>
+
+${renderGoldBottomNav('gold')}
+
+<script>
+const DEFAULT_RENDER_HOST=${JSON.stringify(effectiveTunnel)};
+function cleanRh(s){
+  return String(s||'').trim().replace(/^https?:\\/\\//i,'').split(/[/?#]/)[0].split(':')[0].toLowerCase();
+}
+function getRh(){
+  const el=document.getElementById('rh');
+  const v=cleanRh(el?el.value:'')||DEFAULT_RENDER_HOST;
+  if(!v)return '';
+  return v;
+}
+function saveRenderHost(){
+  const el=document.getElementById('rh');
+  const v=cleanRh(el?el.value:'');
+  try{
+    if(v) localStorage.setItem('lg_render_host',v);
+    else localStorage.removeItem('lg_render_host');
+  }catch(_){}
+  syncRenderLinks();
+}
+function isLiteMode(){ const c=document.getElementById('rhLite'); return Boolean(c && c.checked); }
+function syncRenderLinks(){
+  const rh=getRh();
+  const q=rh?('?host='+encodeURIComponent(rh)+(isLiteMode()?'&lite=1':'')):'';
+  const kEl=document.getElementById('btnKaring'), sEl=document.getElementById('btnSingbox');
+  if(!rh){
+    if(kEl) kEl.href='#';
+    if(sEl) sEl.href='#';
+    return;
+  }
+  const baseOrigin=window.location.origin;
+  const clashUrl=baseOrigin+'/sub/clash'+q;
+  const sbUrl=baseOrigin+'/sub/singbox'+q;
+  if(kEl) kEl.href='karing://install-config?url='+encodeURIComponent(clashUrl)+'&name=LocketGold';
+  if(sEl) sEl.href='sing-box://import-remote-profile?url='+encodeURIComponent(sbUrl)+'#LocketGold';
+}
+function openTunnelApp(app){
+  const rh=getRh(), msg=document.getElementById('rhMsg');
+  if(!rh){
+    if(msg) msg.innerHTML='<span style="color:#B91C1C">⚠️ Hãy dán domain Render (vd: locketgold-mitm.onrender.com) vào ô phía trên trước nhé!</span>';
+    return false;
+  }
+  syncRenderLinks();
+  if(msg) msg.innerHTML='<span style="color:#065F46">✓ Đang mở <b>'+app+'</b> để nhập cấu hình <b>'+rh+'</b>...</span>';
+  return true;
+}
+async function copyRenderConfig(kind){
+  const rh=getRh(), msg=document.getElementById('rhMsg');
+  if(!rh){
+    if(msg) msg.innerHTML='<span style="color:#B91C1C">⚠️ Hãy nhập domain Render trước khi copy!</span>';
+    return;
+  }
+  const q='?host='+encodeURIComponent(rh)+(isLiteMode()?'&lite=1':'');
+  const txt = kind==='vless'
+    ? await fetch('/sub/vless?host='+encodeURIComponent(rh)).then(r=>r.text())
+    : (window.location.origin+'/sub/clash'+q);
+  try{
+    await navigator.clipboard.writeText(txt);
+    if(msg) msg.innerHTML='<span style="color:#065F46">✓ Đã copy '+(kind==='vless'?'link VLESS cho V2Box/Streisand':'link Clash YAML cho Karing')+'!</span>';
+  }catch(_){
+    if(msg) msg.innerHTML='<span style="color:#92400E">Copy thủ công: <code>'+txt+'</code></span>';
+  }
+}
+async function wakeRenderNow(){
+  const rh=getRh(), msg=document.getElementById('rhMsg');
+  if(!rh){
+    if(msg) msg.innerHTML='<span style="color:#B91C1C">⚠️ Nhập domain Render trước rồi bấm đánh thức.</span>';
+    return;
+  }
+  if(msg) msg.innerHTML='⏳ Đang đánh thức Render (nếu mới ngủ sẽ mất ~30–50s)...';
+  const r=await fetch('/api/wake?render='+encodeURIComponent(rh),{cache:'no-store'}).then(x=>x.json()).catch(()=>({ok:false}));
+  const ok=(r.render && r.render.ok) || r.ok;
+  if(msg) msg.innerHTML=ok
+    ? '<span style="color:#065F46">✅ Render <b>'+rh+'</b> đang online!</span>'
+    : '<span style="color:#B45309">⚠️ Chưa thấy Render phản hồi — đợi ~30s rồi bấm lại.</span>';
+}
+try{
+  const savedRh=localStorage.getItem('lg_render_host');
+  const el=document.getElementById('rh');
+  if(el && !el.value && savedRh) el.value=savedRh;
+}catch(_){}
+syncRenderLinks();
+
+${renderCustomCaptionScript()}
+async function go(){
+  const raw=document.getElementById('u').value.trim();
+  const u=raw.replace(/^https?:\\/\\/(www\\.)?locket\\.(cam|camera|com)\\//i,'').split(/[?#]/)[0].replace(/^\\/+|\\/+$/g,'').replace(/^@/,'');
+  const ipEl=document.getElementById('ip');
+  const dmEl=document.getElementById('dm');
+  const ip=ipEl?ipEl.value.trim():'';
+  const dm=dmEl?dmEl.value:'vercel';
+  const b=document.getElementById('b'), out=document.getElementById('out');
+  if(!/^[A-Za-z0-9._-]{2,36}$/.test(u)){
+    out.innerHTML='<div class="err-box">Username không hợp lệ (2–36 ký tự chữ, số, ., _, -).</div>';
+    return;
+  }
+  b.disabled=true; b.textContent='Đang tạo hồ sơ cho @'+u+'...'; out.innerHTML='';
+  try{
+    const r=await fetch('/api/profile',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:u,mitm_ip:ip,doh_mode:dm})
+    });
+    const d=await r.json();
+    if(!d.success){ out.innerHTML='<div class="err-box">'+(d.msg||'Lỗi tạo hồ sơ')+'</div>'; return; }
+    try{
+      localStorage.setItem('lg_gold_user',d.username);
+      document.cookie='lg_gold_user='+encodeURIComponent(d.username)+'; Path=/; Max-Age=31536000; SameSite=Lax';
+    }catch(_){}
+    const av=d.avatar?'<img src="'+d.avatar+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #F59E0B;flex-shrink:0;">':'';
+    out.innerHTML='<div class="ok-box" style="display:flex;align-items:center;gap:12px;">'+av+
+      '<div>✓ Đã mở khóa Gold + Full Photobooth cho <b>@'+d.username+'</b>'+(d.uid?'<br><span style="font-size:11.5px;opacity:.8;">UID: '+d.uid+'</span>':'')+'</div></div>'+
+      '<a class="dl-btn" href="'+d.profile_url+'">⇩ TẢI HỒ SƠ LOCKET GOLD + PHOTOBOOTH (.mobileconfig)</a>';
+    window.location.href=d.profile_url;
+  }catch(e){ out.innerHTML='<div class="err-box">Lỗi kết nối: '+e.message+'</div>'; }
+  finally{ b.disabled=false; b.textContent='⇩ TẢI HỒ SƠ LOCKET GOLD + MỞ PHOTOBOOTH'; }
+}
+
+const HAS_SERVER_IPV4=${defaultMitmIp ? 'true' : 'false'};
+async function probeUrl(url,ms){
+  const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms);
+  try{ const r=await fetch(url,{signal:c.signal,cache:'no-store'}); return r.ok; }
+  catch(_){ return false; }
+  finally{ clearTimeout(t); }
+}
+function testMitmPingImg(){
+  return new Promise((resolve)=>{
+    const img=new Image(); let done=false;
+    const fin=(ok)=>{ if(done)return; done=true; resolve(ok); };
+    const timer=setTimeout(()=>fin(false),4500);
+    img.onload=()=>{ clearTimeout(timer); fin(img.naturalWidth===1); };
+    img.onerror=()=>{ clearTimeout(timer); fin(false); };
+    img.src='https://api.locketcamera.com/lg-assets/ping.png?t='+Date.now();
+  });
+}
+async function checkPhoneReady(interactive){
+  const stEl=document.getElementById('diagStatus'), dtEl=document.getElementById('diagDetails');
+  if(!stEl||!dtEl)return;
+  if(interactive)stEl.innerHTML='⏳ Đang đánh thức server &amp; kiểm tra đường truyền Locket...';
+  const [wakeOk, hasV6, hasV4] = await Promise.all([
+    fetch('/api/wake',{cache:'no-store'}).then(r=>r.json()).catch(()=>({ok:false})),
+    HAS_SERVER_IPV4 ? Promise.resolve(true) : probeUrl('https://api6.ipify.org?format=json',2500),
+    probeUrl('https://api4.ipify.org?format=json',2500),
+  ]);
+  const lines=[];
+  if(!HAS_SERVER_IPV4 && hasV4 && !hasV6){
+    stEl.innerHTML='<span style="color:#B45309;font-weight:900">⚠️ Mạng Wi‑Fi này chỉ có IPv4 (như Hoang Se)!</span>';
+    lines.push('• Hồ sơ DNS-over-HTTPS thuần (.mobileconfig) cần 4G/5G hoặc Wi‑Fi có IPv6.');
+    lines.push('• Để chạy mượt ngay trên Wi‑Fi này lẫn 4G/5G: kéo xuống mục <b>🌐 Chạy mọi mạng Wi‑Fi IPv4</b>, cài <b>(1) Chứng chỉ CA</b> rồi bấm <b>(2A) Mở Karing</b> (đã điền sẵn server IPv4).');
+  } else if(!wakeOk || !wakeOk.ok){
+    stEl.innerHTML='<span style="color:#B45309;font-weight:900">⚠️ Server MITM vừa ngủ / đang khởi động lại</span>';
+    lines.push('• Đã gửi lệnh đánh thức server, vui lòng bấm kiểm tra lại sau 3 giây.');
+  } else {
+    stEl.innerHTML='<span style="color:#065F46;font-weight:900">✓ Mạng &amp; Server MITM đang Online'+(HAS_SERVER_IPV4?' (IPv4 + IPv6)':' (IPv6 OK)')+'</span>';
+  }
+  if(interactive){
+    const caOk = await testMitmPingImg();
+    if(caOk){
+      stEl.innerHTML='<span style="color:#065F46;font-weight:900">✅ MÁY ĐÃ SẴN SÀNG LOCKET GOLD 100%!</span>';
+      lines.push('• Đã thông DNS-over-HTTPS + đã bật Tin cậy <b>LocketGold Root CA</b> thành công.');
+      lines.push('• Vuốt tắt hoàn toàn app <b>Locket</b> rồi mở lại để nhận Gold &amp; Photobooth.');
+    }else{
+      stEl.innerHTML='<span style="color:#B91C1C;font-weight:900">❌ Máy chưa thông MITM hoặc thiếu Tin cậy CA</span>';
+      lines.push('1) Vào <b>Cài đặt → Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng nhận</b> → bật <b>LocketGold Root CA</b>.');
+      lines.push('2) Tắt <b>VPN / 1.1.1.1 WARP</b> và tắt <b>Chuyển tiếp bảo mật iCloud (Private Relay)</b>.');
+      if(!HAS_SERVER_IPV4 && !hasV6) lines.push('3) <b>Tắt Wi‑Fi → bật 4G/5G</b> rồi bấm nút kiểm tra này lại.');
+    }
+  } else {
+    lines.push('• Bấm nút bên dưới sau khi cài hồ sơ + bật Tin cậy CA để test trực tiếp.');
+  }
+  dtEl.innerHTML=lines.join('<br>');
+}
+checkPhoneReady(false);
+</script></body></html>`;
+}
+
+// ===================== REQUEST HELPERS =====================
+async function readRawBody(req) {
+  if (Buffer.isBuffer(req.body)) return req.body;
+  if (typeof req.body === 'string') return Buffer.from(req.body, 'utf8');
+  if (req.body && typeof req.body === 'object') return Buffer.from(JSON.stringify(req.body), 'utf8');
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+function getOrigin(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+
+function resolveUrl(req) {
+  let raw = req.url || '/';
+  if (raw === '/api/index.mjs' || raw === '/api/index' || raw.startsWith('/api/index.mjs?')) {
+    const hdr = req.headers['x-vercel-original-path'] || req.headers['x-matched-path'];
+    if (hdr && hdr !== '/api/index.mjs') raw = String(hdr);
+  }
+  return new URL(raw, getOrigin(req));
+}
+
+function sendJson(res, status, obj, extraHeaders = {}) {
+  const buf = Buffer.from(JSON.stringify(obj), 'utf8');
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': String(buf.length),
+    'Cache-Control': 'no-store',
+    ...extraHeaders,
+  });
+  res.end(buf);
+}
+
+// ===================== MAIN VERCEL HANDLER =====================
+export default async function handler(req, res) {
+  try {
+    const u = resolveUrl(req);
+    const origin = getOrigin(req);
+    const pathname = u.pathname;
+    const method = (req.method || 'GET').toUpperCase();
+    const activeUser = getUnlockedUser(req);
+
+    // 1) Native 1-step Free Gold + Photobooth Installer Page (/gold) + redirect paid/admin routes
+    if ((method === 'GET' || method === 'HEAD') && (pathname === '/orders' || pathname === '/warranty' || pathname === '/support' || pathname === '/admin')) {
+      res.writeHead(302, { Location: '/gold', 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+    if ((method === 'GET' || method === 'HEAD') && (pathname === '/my-captions' || pathname === '/tu-tao')) {
+      const html = renderMyCaptionsPage({
+        defaultRenderHost: DEFAULT_RENDER_HOST,
+        defaultTunnelHost: DEFAULT_TUNNEL_HOST,
+      });
+      const buf = Buffer.from(html, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': String(buf.length),
+        'Cache-Control': 'no-store',
+      });
+      return method === 'HEAD' ? res.end() : res.end(buf);
+    }
+    if ((method === 'GET' || method === 'HEAD') && (pathname === '/gold' || pathname === '/control')) {
+      const html = renderGoldPage({
+        origin,
+        defaultMitmIp: DEFAULT_MITM_IP,
+        defaultMitmIpv6: DEFAULT_MITM_IPV6,
+        defaultRenderHost: DEFAULT_RENDER_HOST,
+        defaultTunnelHost: DEFAULT_TUNNEL_HOST,
+        ca: resolvePublicCA(),
+        assets: getAssetsSummary(),
+        savedUser: activeUser,
+      });
+      const buf = Buffer.from(html, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': String(buf.length),
+        'Cache-Control': 'no-store',
+      });
+      return method === 'HEAD' ? res.end() : res.end(buf);
+    }
+
+    // 2b) Proxy quan ly Caption tu chinh sang Fly/Render MITM (/api/custom-captions)
+    if (pathname === '/api/custom-captions') {
+      if (method === 'OPTIONS') {
+        res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
+        return res.end();
+      }
+      const targetHost = cleanExternalHost(u.searchParams.get('host')) || DEFAULT_TUNNEL_HOST;
+      if (!targetHost) return sendJson(res, 400, { ok: false, error: 'missing tunnel host' });
+      const proto = isFlyTunnelHost(targetHost) ? 'http' : 'https';
+      const targetUrl = `${proto}://${targetHost}/api/custom-captions${u.search}`;
+      const rawBody = (method === 'POST' || method === 'PUT') ? await readRawBody(req) : undefined;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const up = await fetch(targetUrl, {
+          method,
+          signal: ctrl.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: rawBody && rawBody.length ? rawBody : undefined,
+        });
+        const txt = await up.text();
+        res.writeHead(up.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(txt);
+      } catch (e) {
+        return sendJson(res, 502, { ok: false, error: 'mitm unreachable: ' + (e && e.message ? e.message : String(e)) });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // 2b) Keep-Alive / UptimeRobot Wake Endpoint (/api/wake -> danh thuc Fly.io / Render 24/7)
+    if ((method === 'GET' || method === 'HEAD') && (pathname === '/api/wake' || pathname === '/health')) {
+      const customRender = u.searchParams.get('render') || '';
+      const wake = await wakeFlyMitm(10000, customRender);
+      if (method === 'HEAD') {
+        res.writeHead(wake.ok ? 200 : 503, { 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+      return sendJson(res, wake.ok ? 200 : 503, {
+        ok: wake.ok,
+        target: FLY_WAKE_URL,
+        ...wake,
+        at: new Date().toISOString(),
+      });
+    }
+
+    // 2c) Render Free + Karing / sing-box / V2Box Split-Routing Subscription & VLESS URI
+    if ((method === 'GET' || method === 'HEAD') && (pathname === '/sub/clash' || pathname === '/sub/singbox' || pathname === '/sub/vless')) {
+      const rHost = cleanExternalHost(u.searchParams.get('host')) || DEFAULT_TUNNEL_HOST;
+      if (!rHost) {
+        return sendJson(res, 400, { ok: false, error: 'missing ?host=<server-host>' });
+      }
+      const ca = resolvePublicCA();
+      const vUuid = deriveVlessUuid(ca.der);
+      const lite = u.searchParams.get('lite') === '1' || u.searchParams.get('lite') === 'true';
+      let body = '';
+      let ct = 'text/plain; charset=utf-8';
+      const extra = { 'Cache-Control': 'no-store' };
+      if (pathname === '/sub/clash') {
+        body = buildClashSub({ host: rHost, uuid: vUuid, lite });
+        ct = 'text/yaml; charset=utf-8';
+        extra['Content-Disposition'] = 'attachment; filename="LocketGold-Karing.yaml"';
+      } else if (pathname === '/sub/singbox') {
+        body = buildSingboxSub({ host: rHost, uuid: vUuid, lite });
+        ct = 'application/json; charset=utf-8';
+        extra['Content-Disposition'] = 'attachment; filename="LocketGold-singbox.json"';
+      } else {
+        body = buildVlessUri({ host: rHost, uuid: vUuid });
+      }
+      const buf = Buffer.from(body, 'utf8');
+      res.writeHead(200, { 'Content-Type': ct, 'Content-Length': String(buf.length), ...extra });
+      return method === 'HEAD' ? res.end() : res.end(buf);
+    }
+
+    // 2) Health & Status API
+    if (method === 'GET' && pathname === '/api/status') {
+      const ca = resolvePublicCA();
+      return sendJson(res, 200, {
+        ok: true,
+        platform: process.env.VERCEL ? 'vercel' : 'node',
+        region: process.env.VERCEL_REGION || 'local',
+        origin,
+        default_mitm_ip: DEFAULT_MITM_IP || null,
+        default_mitm_ipv6: DEFAULT_MITM_IPV6 || null,
+        default_render_host: DEFAULT_RENDER_HOST || null,
+        default_tunnel_host: DEFAULT_TUNNEL_HOST || null,
+        vless_ws_path: '/lg-ws',
+        doh_endpoint: `${origin}/dns-query/<token>`,
+        ca: { paired: ca.paired, source: ca.source, sha256: ca.sha256 },
+        assets: getAssetsSummary(),
+        intercept_hosts: [...INTERCEPT],
+      });
+    }
+
+    // 3) Create stateless signed profile token + auto-unlock Web Studio cookie (1 buoc duy nhat)
+    if (method === 'POST' && pathname === '/api/profile') {
+      const raw = await readRawBody(req);
+      let body = {};
+      try { body = JSON.parse(raw.toString('utf8') || '{}'); } catch { body = {}; }
+      const username = cleanUsernameInput(body.username);
+      if (!username) {
+        return sendJson(res, 400, { success: false, msg: 'Username không hợp lệ (2–36 ký tự A-Z, 0-9, ., _, -).' });
+      }
+      const reqMitmIp = String(body.mitm_ip || '').trim();
+      const safeReqIp = (isValidIpv4(reqMitmIp) && (!process.env.VERCEL || !isPrivateIpv4(reqMitmIp))) ? reqMitmIp : '';
+      const mitmIp = safeReqIp || (isValidIpv4(DEFAULT_MITM_IP) ? DEFAULT_MITM_IP : '');
+      const dohMode = (body.doh_mode === 'mitm' && mitmIp) ? 'mitm' : 'vercel';
+      const found = await lookupLocket(username);
+      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode });
+      return sendJson(res, 200, {
+        success: true,
+        username,
+        uid: found.uid,
+        avatar: found.avatar,
+        mitm_ip: mitmIp || null,
+        mitm_ipv6: DEFAULT_MITM_IPV6 || null,
+        doh_mode: dohMode,
+        studio_unlocked: true,
+        token,
+        profile_url: `${origin}/profile/${encodeURIComponent(token)}.mobileconfig`,
+      }, {
+        'Set-Cookie': `lg_gold_user=${encodeURIComponent(username)}; Path=/; Max-Age=31536000; SameSite=Lax`,
+      });
+    }
+
+    // 3b) Direct 1-click download by username: GET /profile?u=<username>
+    if (method === 'GET' && pathname === '/profile' && u.searchParams.get('u')) {
+      const username = cleanUsernameInput(u.searchParams.get('u'));
+      if (!username) {
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('invalid username');
+      }
+      const reqIp = String(u.searchParams.get('ip') || '').trim();
+      const safeReqIp = (isValidIpv4(reqIp) && (!process.env.VERCEL || !isPrivateIpv4(reqIp))) ? reqIp : '';
+      const mitmIp = safeReqIp || (isValidIpv4(DEFAULT_MITM_IP) ? DEFAULT_MITM_IP : '');
+      const dohMode = (u.searchParams.get('dm') === 'mitm' && mitmIp) ? 'mitm' : 'vercel';
+      const found = await lookupLocket(username);
+      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode });
+      const xml = buildMobileconfig({ token, username, mitmIp, dohMode, origin });
+      const buf = Buffer.from(xml, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'application/x-apple-aspen-config; charset=utf-8',
+        'Content-Disposition': `attachment; filename="LocketGold-${username}.mobileconfig"`,
+        'Content-Length': String(buf.length),
+        'Cache-Control': 'no-store',
+        'Set-Cookie': `lg_gold_user=${encodeURIComponent(username)}; Path=/; Max-Age=31536000; SameSite=Lax`,
+      });
+      return res.end(buf);
+    }
+
+    // 4) Download .mobileconfig (full DoH+CA hoac CA-only cho Render/Karing)
+    if (method === 'GET' && pathname === '/profile/ca.mobileconfig') {
+      const xml = buildMobileconfig({ token: '', username: 'ca', mitmIp: '', dohMode: 'vercel', origin, caOnly: true });
+      const buf = Buffer.from(xml, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'application/x-apple-aspen-config; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="LocketGold-RootCA.mobileconfig"',
+        'Content-Length': String(buf.length),
+        'Cache-Control': 'no-store',
+      });
+      return res.end(buf);
+    }
+    if (method === 'GET' && pathname.startsWith('/profile/') && pathname.endsWith('.mobileconfig')) {
+      const rawToken = decodeURIComponent(pathname.slice('/profile/'.length, -'.mobileconfig'.length));
+      const parsed = verifyStatelessToken(rawToken);
+      if (!parsed) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('invalid or expired profile token');
+      }
+      const rawIp = parsed.mitmIp || DEFAULT_MITM_IP;
+      const mitmIp = (process.env.VERCEL && isPrivateIpv4(rawIp)) ? '' : rawIp;
+      const xml = buildMobileconfig({
+        token: rawToken,
+        username: parsed.username,
+        mitmIp,
+        dohMode: parsed.dohMode,
+        origin,
+        caOnly: u.searchParams.get('mode') === 'ca',
+      });
+      const buf = Buffer.from(xml, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'application/x-apple-aspen-config; charset=utf-8',
+        'Content-Disposition': `attachment; filename="LocketGold-${parsed.username}.mobileconfig"`,
+        'Content-Length': String(buf.length),
+        'Cache-Control': 'no-store',
+      });
+      return res.end(buf);
+    }
+
+    // 5) RFC 8484 DNS-over-HTTPS (/dns-query/<token> hoac /dns-query?token=...)
+    if (pathname === '/dns-query' || pathname.startsWith('/dns-query/')) {
+      const token = decodeURIComponent(pathname.split('/')[2] || u.searchParams.get('token') || '').trim();
+      let query;
+      if (method === 'POST') {
+        query = await readRawBody(req);
+      } else if (method === 'GET' && u.searchParams.get('dns')) {
+        query = Buffer.from(u.searchParams.get('dns'), 'base64url');
+      } else {
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('bad doh request');
+      }
+
+      const q = parseDnsQuery(query);
+      if (!q) {
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('invalid dns packet');
+      }
+
+      let answer;
+      if (INTERCEPT.has(q.qname)) {
+        triggerBackgroundWake();
+        const verified = verifyStatelessToken(token);
+        if (!verified) {
+          return sendJson(res, 403, { error: 'invalid token' });
+        }
+        const rawTargetIp = (verified.dohMode === 'vercel' && isValidIpv4(DEFAULT_MITM_IP) && !verified.mitmIp)
+          ? DEFAULT_MITM_IP
+          : (verified.mitmIp || DEFAULT_MITM_IP);
+        const targetIp6 = isValidIpv6(DEFAULT_MITM_IPV6) ? DEFAULT_MITM_IPV6 : '';
+        // Tren Cloud: luon bo qua IP LAN rieng (192.168/10/172/127) de moi may/username khong bao gio treo cho IP LAN
+        const targetIp = ((targetIp6 || process.env.VERCEL) && isPrivateIpv4(rawTargetIp)) ? '' : rawTargetIp;
+        if (!isValidIpv4(targetIp) && !targetIp6) {
+          return sendJson(res, 503, { error: 'mitm ip not configured' });
+        }
+        if (q.qtype === 1 && isValidIpv4(targetIp)) {
+          answer = buildDnsResponse(query, [{ type: 1, ttl: 60, rdata: ipToBytes(targetIp) }]);
+        } else if (q.qtype === 28 && targetIp6) {
+          answer = buildDnsResponse(query, [{ type: 28, ttl: 60, rdata: ipv6ToBytes(targetIp6) }]);
+        } else {
+          answer = buildDnsResponse(query, []);
+        }
+      } else {
+        try {
+          answer = await forwardDohHttps(query);
+        } catch {
+          answer = buildDnsResponse(query, [], 2);
+        }
+      }
+
+      res.writeHead(200, {
+        'Content-Type': 'application/dns-message',
+        'Content-Length': String(answer.length),
+        'Cache-Control': 'no-store',
+      });
+      return res.end(answer);
+    }
+
+    // 6) Static Frame & Sticker Assets (/lg-assets/*)
+    if ((method === 'GET' || method === 'HEAD') && pathname.startsWith('/lg-assets/')) {
+      return serveAsset(req, res, pathname.slice('/lg-assets/'.length));
+    }
+
+    // 7) Photobooth Studio Verify Unlock + Free Orders Stub
+    if (method === 'POST' && pathname === '/api/photobooth/verify') {
+      const raw = await readRawBody(req);
+      let uname = activeUser;
+      try {
+        const j = JSON.parse(raw.toString('utf8') || '{}');
+        const cleaned = cleanUsernameInput(j.username);
+        if (cleaned) uname = cleaned;
+      } catch { /* bo qua */ }
+      return sendJson(res, 200, { unlocked: true, username: uname, error: '' }, {
+        'Set-Cookie': `lg_gold_user=${encodeURIComponent(uname)}; Path=/; Max-Age=31536000; SameSite=Lax`,
+      });
+    }
+    if (pathname === '/api/orders' || pathname.startsWith('/api/orders/')) {
+      return sendJson(res, 200, {
+        order: { status: 'completed', username: activeUser, install_url: `${origin}/gold` },
+      });
+    }
+
+    // 8) Full locketgoldvn.cloud UI & Studio Proxy (/, /photobooth, /caption, /stickers, /widget, /customize, /_next/*, /frames-*, /api/studio)
+    const isHome = pathname === '/' || pathname === '/index.html';
+    const upstreamPath = isHome ? ('/' + u.search) : (pathname + u.search);
+    const sendOpts = { activeUser, isHome, pathname };
+    const body = (method === 'GET' || method === 'HEAD') ? Buffer.alloc(0) : await readRawBody(req);
+
+    if (method === 'GET' || method === 'HEAD') {
+      const cached = pbReadCache(upstreamPath);
+      if (cached && Date.now() - cached.meta.at < PB_FRESH_MS) {
+        return pbSend(res, cached.meta.status, cached.meta.headers, cached.body, sendOpts, { 'x-pb-cache': 'hit' });
+      }
+      try {
+        const up = await fetchPhotoboothUpstream(method, upstreamPath, req.headers, body);
+        if (up.status < 500) pbWriteCache(upstreamPath, up.status, up.headers, up.body);
+        return pbSend(res, up.status, up.headers, up.body, sendOpts, { 'x-pb-cache': 'miss' });
+      } catch (e) {
+        if (cached) return pbSend(res, cached.meta.status, cached.meta.headers, cached.body, sendOpts, { 'x-pb-cache': 'stale' });
+        if (isHome) {
+          const fallbackHtml = renderGoldPage({
+            origin,
+            defaultMitmIp: DEFAULT_MITM_IP,
+            defaultMitmIpv6: DEFAULT_MITM_IPV6,
+            ca: resolvePublicCA(),
+            assets: getAssetsSummary(),
+            savedUser: activeUser,
+          });
+          const fbuf = Buffer.from(fallbackHtml, 'utf8');
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(fbuf.length), 'Cache-Control': 'no-store' });
+          return method === 'HEAD' ? res.end() : res.end(fbuf);
+        }
+        res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('photobooth upstream: ' + e.message);
+      }
+    }
+
+    try {
+      const up = await fetchPhotoboothUpstream(method, upstreamPath, req.headers, body);
+      return pbSend(res, up.status, up.headers, up.body, sendOpts);
+    } catch (e) {
+      res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('photobooth upstream: ' + e.message);
+    }
+  } catch (e) {
+    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('error: ' + (e && e.message ? e.message : String(e)));
+  }
+}
+
+// ===================== CLI SELFTEST & LOCAL PREVIEW =====================
+async function runSelftest() {
+  let fail = 0;
+  const ok = (name, cond) => {
+    console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}`);
+    if (!cond) fail++;
+  };
+
+  const ca = resolvePublicCA();
+  ok('CA resolved (DER non-empty)', Buffer.isBuffer(ca.der) && ca.der.length > 200);
+
+  const tok = signStatelessToken({ username: 'other_user_99', mitmIp: '203.0.113.25', dohMode: 'vercel' });
+  const ver = verifyStatelessToken(tok);
+  ok('stateless token sign + verify', Boolean(ver && ver.username === 'other_user_99' && ver.mitmIp === '203.0.113.25' && ver.dohMode === 'vercel'));
+  ok('stateless token tamper rejected', verifyStatelessToken(tok.slice(0, -2) + 'xx') === null);
+  ok('firebasestorage intercepted in DoH', INTERCEPT.has('firebasestorage.googleapis.com'));
+  ok('firestore NOT intercepted in DoH', !INTERCEPT.has('firestore.googleapis.com'));
+
+  const srv = http.createServer((req, res) => handler(req, res));
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const port = srv.address().port;
+  const base = `http://127.0.0.1:${port}`;
+
+  try {
+    const rGold = await fetch(`${base}/gold`);
+    const goldHtml = await rGold.text();
+    ok('GET /gold native 1-step pastel UI', rGold.status === 200 && goldHtml.includes('Locket Gold') && goldHtml.includes('checkPhoneReady') && goldHtml.includes('/photobooth') && goldHtml.includes('/caption') && goldHtml.includes('/stickers') && goldHtml.includes('/widget') && goldHtml.includes('customCapCard'));
+
+    const rMyCap = await fetch(`${base}/my-captions`);
+    const myCapHtml = await rMyCap.text();
+    ok('GET /my-captions dedicated custom caption studio UI',
+      rMyCap.status === 200 && myCapHtml.includes('ccOnlyCustom') && myCapHtml.includes('ccPreviewPill') && myCapHtml.includes('ccBatchText'));
+
+    const rHome = await fetch(`${base}/`);
+    const homeHtml = await rHome.text();
+    ok('GET / full locketgoldvn.cloud UI + 1-step bar + 0d free', rHome.status === 200 && homeHtml.includes('lg-cloud-runtime') && !homeHtml.includes('50.000đ'));
+
+    const rStatus = await fetch(`${base}/api/status`);
+    const st = await rStatus.json();
+    ok('GET /api/status JSON + assets + firebasestorage', rStatus.status === 200 && st.ok === true && st.assets.ready === true && st.intercept_hosts.includes('firebasestorage.googleapis.com'));
+
+    const rProf = await fetch(`${base}/profile/${encodeURIComponent(tok)}.mobileconfig`);
+    const xml = await rProf.text();
+    ok('GET /profile/<token>.mobileconfig fixed PayloadIdentifier',
+      rProf.status === 200 && xml.includes('<string>vn.locketgold.profile</string>') && xml.includes('<string>vn.locketgold.dns</string>'));
+
+    const makeDnsQuery = (host, qtype = 1) => {
+      const q = Buffer.alloc(128);
+      q.writeUInt16BE(0x4321, 0); q.writeUInt16BE(0x0100, 2); q.writeUInt16BE(1, 4);
+      let off = 12;
+      for (const lbl of host.split('.')) {
+        q[off++] = lbl.length; q.write(lbl, off, 'ascii'); off += lbl.length;
+      }
+      q[off++] = 0; q.writeUInt16BE(qtype, off); q.writeUInt16BE(1, off + 2);
+      return q.subarray(0, off + 4);
+    };
+
+    const dnsRc = makeDnsQuery('api.revenuecat.com', 1);
+    const rDoh = await fetch(`${base}/dns-query/${encodeURIComponent(tok)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/dns-message' },
+      body: dnsRc,
+    });
+    const dohBuf = Buffer.from(await rDoh.arrayBuffer());
+    ok('POST /dns-query/<token> intercepts api.revenuecat.com -> MITM IP',
+      rDoh.status === 200 && dohBuf.readUInt16BE(6) === 1 && dohBuf.subarray(dohBuf.length - 4).join('.') === '203.0.113.25');
+
+    const dnsFs = makeDnsQuery('firebasestorage.googleapis.com', 1);
+    const rDohFs = await fetch(`${base}/dns-query/${encodeURIComponent(tok)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/dns-message' },
+      body: dnsFs,
+    });
+    const dohFsBuf = Buffer.from(await rDohFs.arrayBuffer());
+    ok('POST /dns-query/<token> intercepts firebasestorage.googleapis.com',
+      rDohFs.status === 200 && dohFsBuf.readUInt16BE(6) === 1 && dohFsBuf.subarray(dohFsBuf.length - 4).join('.') === '203.0.113.25');
+
+    const rDohBad = await fetch(`${base}/dns-query/badtoken`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/dns-message' },
+      body: dnsRc,
+    });
+    ok('POST /dns-query/badtoken returns 403', rDohBad.status === 403);
+
+    const rAsset = await fetch(`${base}/lg-assets/real/pb-map.json`);
+    const pbMap = await rAsset.json();
+    ok('GET /lg-assets/real/pb-map.json', rAsset.status === 200 && Object.keys(pbMap.frames || {}).length >= 20);
+
+    const rVerify = await fetch(`${base}/api/photobooth/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: '@other_user_99' }),
+    });
+    const vj = await rVerify.json();
+    ok('POST /api/photobooth/verify unlocks Gold for any username', rVerify.status === 200 && vj.unlocked === true && vj.username === 'other_user_99');
+
+    const rStudio = await fetch(`${base}/api/studio`);
+    const sj = await rStudio.json();
+    ok('GET /api/studio full 237+ frames with price_vnd=0', rStudio.status === 200 && sj.settings && sj.settings.price_vnd === 0 && Array.isArray(sj.vpsFrames) && sj.vpsFrames.length >= 200);
+
+    const rCaOnly = await fetch(`${base}/profile/ca.mobileconfig`);
+    const caXml = await rCaOnly.text();
+    ok('GET /profile/ca.mobileconfig contains Root CA without DoH', rCaOnly.status === 200 && caXml.includes('LocketGold Root CA') && !caXml.includes('dnsSettings'));
+
+    const rClashDef = await fetch(`${base}/sub/clash`);
+    const clashDef = await rClashDef.text();
+    ok('GET /sub/clash without ?host falls back to default tunnel host + fallback 80',
+      rClashDef.status === 200 && clashDef.includes(`server: ${DEFAULT_TUNNEL_HOST}`) && clashDef.includes('skip-cert-verify: true') && clashDef.includes('LocketGold-80') && clashDef.includes('AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN,api.locketcamera.com)),REJECT') && clashDef.includes('sniffer:\n  enable: false') && clashDef.includes('IP-CIDR,192.168.0.0/16,DIRECT,no-resolve') && clashDef.includes('enhanced-mode: redir-host') && !/default-nameserver:\n(?:\s+-[^\n]+\n)*?\s+-\s*system\b/.test(clashDef));
+
+    const rClash = await fetch(`${base}/sub/clash?host=demo.onrender.com`);
+    const clashYaml = await rClash.text();
+    ok('GET /sub/clash splits only Locket domains via Render WS (verified TLS)',
+      rClash.status === 200 && clashYaml.includes('type: vless') && clashYaml.includes('skip-cert-verify: false') && clashYaml.includes('path: "/lg-ws"') && clashYaml.includes('DOMAIN,api.revenuecat.com,LocketGold') && clashYaml.includes('MATCH,DIRECT'));
+
+    const rSb = await fetch(`${base}/sub/singbox?host=demo.onrender.com&lite=1`);
+    const sbJson = await rSb.json();
+    const sbRules = (sbJson.route && sbJson.route.rules) || [];
+    const sbRuleDomains = sbRules.find((x) => Array.isArray(x.domain) && x.outbound === 'LocketGold-Proxy')?.domain || [];
+    const sbQuicRule = sbRules.find((x) => x.protocol === 'quic' && x.action === 'reject');
+    const sbPrivRule = sbRules.find((x) => x.ip_is_private === true && x.outbound === 'direct');
+    const sbTunExclude = sbJson.inbounds?.[0]?.route_exclude_address || [];
+    ok('GET /sub/singbox valid JSON + QUIC reject + LAN bypass + lite omits firebasestorage',
+      rSb.status === 200 && sbJson.route.final === 'direct' && sbJson.dns.strategy === 'prefer_ipv4' && Boolean(sbQuicRule) && Boolean(sbPrivRule) && sbTunExclude.includes('192.168.0.0/16') && sbRuleDomains.includes('api.locketcamera.com') && !sbRuleDomains.includes('firebasestorage.googleapis.com'));
+
+    const rVless = await fetch(`${base}/sub/vless?host=demo.onrender.com`);
+    const vlessUri = await rVless.text();
+    ok('GET /sub/vless returns matching deterministic UUID', rVless.status === 200 && vlessUri.startsWith(`vless://${deriveVlessUuid(ca.der)}@demo.onrender.com:443`) && !vlessUri.includes('allowInsecure=1'));
+
+    const rVlessFly = await fetch(`${base}/sub/vless`);
+    const vlessFlyUri = await rVlessFly.text();
+    ok('GET /sub/vless defaults to Fly tunnel with allowInsecure=1', rVlessFly.status === 200 && vlessFlyUri.startsWith(`vless://${deriveVlessUuid(ca.der)}@${DEFAULT_TUNNEL_HOST}:443`) && vlessFlyUri.includes('allowInsecure=1'));
+  } finally {
+    await new Promise((r) => srv.close(r));
+  }
+
+  console.log(fail ? `\n${fail} FAILED` : '\nALL PASS');
+  process.exitCode = fail ? 1 : 0;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === THIS_FILE) {
+  if (process.argv.includes('--selftest')) {
+    runSelftest();
+  } else if (process.argv.includes('--serve')) {
+    const port = Number(process.env.PORT || 3000);
+    http.createServer((req, res) => handler(req, res)).listen(port, '0.0.0.0', () => {
+      console.log(`[vercel-preview] http://127.0.0.1:${port}`);
+    });
+  }
+}

@@ -1,0 +1,1700 @@
+{
+ "builtAt": "2026-12-17T07:25:11.836Z",
+ "count": 84,
+ "themes": [
+  "Cute",
+  "Kawaii",
+  "Pastel",
+  "Couple",
+  "Animal",
+  "Luxury",
+  "Cyber",
+  "Mascot Studio",
+  "Holiday",
+  "Vintage",
+  "Minimal",
+  "Coquette"
+ ],
+ "items": [
+  {
+   "id": "wg-1-1",
+   "name": "Cute Widget #1",
+   "theme": "Cute",
+   "mask": "rounded",
+   "bgColor": "#FFF5CE",
+   "borderColor": "#F4BD32",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5C4028",
+   "decor": "heart",
+   "pattern": "dots",
+   "badgeText": "CUTE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "cute",
+    "rounded",
+    "heart"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-1-1\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF5CE\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-1-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-1-1)\" mask=\"url(#wcut-wg-1-1)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#F4BD32\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFD6E5\" stroke=\"#5C4028\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFD6E5\" stroke=\"#5C4028\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5C4028\">CUTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-1-2",
+   "name": "Cute Widget #2",
+   "theme": "Cute",
+   "mask": "heart",
+   "bgColor": "#FFD6E5",
+   "borderColor": "#EC88AC",
+   "accentColor": "#FFF9EF",
+   "textColor": "#592D3F",
+   "decor": "bow",
+   "pattern": "gingham",
+   "badgeText": "CUTE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "cute",
+    "heart",
+    "bow"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-1-2\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\"><rect width=\"40\" height=\"40\" fill=\"#FFD6E5\"/><rect width=\"20\" height=\"40\" fill=\"#FFF9EF\" opacity=\"0.22\"/><rect width=\"40\" height=\"20\" fill=\"#FFF9EF\" opacity=\"0.22\"/></pattern><mask id=\"wcut-wg-1-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-1-2)\" mask=\"url(#wcut-wg-1-2)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#EC88AC\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#592D3F\">CUTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-1-3",
+   "name": "Cute Widget #3",
+   "theme": "Cute",
+   "mask": "circle",
+   "bgColor": "#FFF5CE",
+   "borderColor": "#F4BD32",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5C4028",
+   "decor": "heart",
+   "pattern": "dots",
+   "badgeText": "CUTE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "cute",
+    "circle",
+    "heart"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-1-3\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF5CE\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-1-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-1-3)\" mask=\"url(#wcut-wg-1-3)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#F4BD32\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFD6E5\" stroke=\"#5C4028\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFD6E5\" stroke=\"#5C4028\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5C4028\">CUTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-1-4",
+   "name": "Cute Widget #4",
+   "theme": "Cute",
+   "mask": "star",
+   "bgColor": "#FFD6E5",
+   "borderColor": "#EC88AC",
+   "accentColor": "#FFF9EF",
+   "textColor": "#592D3F",
+   "decor": "bow",
+   "pattern": "gingham",
+   "badgeText": "CUTE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "cute",
+    "star",
+    "bow"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-1-4\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\"><rect width=\"40\" height=\"40\" fill=\"#FFD6E5\"/><rect width=\"20\" height=\"40\" fill=\"#FFF9EF\" opacity=\"0.22\"/><rect width=\"40\" height=\"20\" fill=\"#FFF9EF\" opacity=\"0.22\"/></pattern><mask id=\"wcut-wg-1-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-1-4)\" mask=\"url(#wcut-wg-1-4)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#EC88AC\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#592D3F\">CUTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-1-5",
+   "name": "Cute Widget #5",
+   "theme": "Cute",
+   "mask": "rounded",
+   "bgColor": "#FFF5CE",
+   "borderColor": "#F4BD32",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5C4028",
+   "decor": "heart",
+   "pattern": "dots",
+   "badgeText": "CUTE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "cute",
+    "rounded",
+    "heart"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-1-5\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF5CE\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-1-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-1-5)\" mask=\"url(#wcut-wg-1-5)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#F4BD32\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFD6E5\" stroke=\"#5C4028\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFD6E5\" stroke=\"#5C4028\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5C4028\">CUTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-1-6",
+   "name": "Cute Widget #6",
+   "theme": "Cute",
+   "mask": "heart",
+   "bgColor": "#FFD6E5",
+   "borderColor": "#EC88AC",
+   "accentColor": "#FFF9EF",
+   "textColor": "#592D3F",
+   "decor": "bow",
+   "pattern": "gingham",
+   "badgeText": "CUTE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "cute",
+    "heart",
+    "bow"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-1-6\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\"><rect width=\"40\" height=\"40\" fill=\"#FFD6E5\"/><rect width=\"20\" height=\"40\" fill=\"#FFF9EF\" opacity=\"0.22\"/><rect width=\"40\" height=\"20\" fill=\"#FFF9EF\" opacity=\"0.22\"/></pattern><mask id=\"wcut-wg-1-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-1-6)\" mask=\"url(#wcut-wg-1-6)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#EC88AC\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#592D3F\" stroke-width=\"2.5\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#592D3F\">CUTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-1-7",
+   "name": "Cute Widget #7",
+   "theme": "Cute",
+   "mask": "rounded",
+   "bgColor": "#FFF5CE",
+   "borderColor": "#F4BD32",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5C4028",
+   "decor": "heart",
+   "pattern": "dots",
+   "badgeText": "CUTE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "cute",
+    "rounded",
+    "heart"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-1-7\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF5CE\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-1-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-1-7)\" mask=\"url(#wcut-wg-1-7)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#F4BD32\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFD6E5\" stroke=\"#5C4028\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFD6E5\" stroke=\"#5C4028\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5C4028\">CUTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-2-1",
+   "name": "Kawaii Widget #1",
+   "theme": "Kawaii",
+   "mask": "heart",
+   "bgColor": "#FFE8F1",
+   "borderColor": "#F48FB1",
+   "accentColor": "#FFE58F",
+   "textColor": "#592D3F",
+   "decor": "cat",
+   "pattern": "lace",
+   "badgeText": "KAWAII ♡",
+   "layerOrder": "below",
+   "tags": [
+    "kawaii",
+    "heart",
+    "cat"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-2-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFE8F1\" mask=\"url(#wcut-wg-2-1)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#F48FB1\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#592D3F\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#592D3F\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#592D3F\">KAWAII ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-2-2",
+   "name": "Kawaii Widget #2",
+   "theme": "Kawaii",
+   "mask": "circle",
+   "bgColor": "#E7DDFB",
+   "borderColor": "#B39DDB",
+   "accentColor": "#FFD6E5",
+   "textColor": "#42335C",
+   "decor": "star",
+   "pattern": "dots",
+   "badgeText": "KAWAII ♡",
+   "layerOrder": "above",
+   "tags": [
+    "kawaii",
+    "circle",
+    "star"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-2-2\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#E7DDFB\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-2-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-2-2)\" mask=\"url(#wcut-wg-2-2)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#B39DDB\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFD6E5\" stroke=\"#42335C\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFD6E5\" stroke=\"#42335C\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#42335C\">KAWAII ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-2-3",
+   "name": "Kawaii Widget #3",
+   "theme": "Kawaii",
+   "mask": "star",
+   "bgColor": "#FFE8F1",
+   "borderColor": "#F48FB1",
+   "accentColor": "#FFE58F",
+   "textColor": "#592D3F",
+   "decor": "cat",
+   "pattern": "lace",
+   "badgeText": "KAWAII ♡",
+   "layerOrder": "above",
+   "tags": [
+    "kawaii",
+    "star",
+    "cat"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-2-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFE8F1\" mask=\"url(#wcut-wg-2-3)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#F48FB1\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#592D3F\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#592D3F\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#592D3F\">KAWAII ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-2-4",
+   "name": "Kawaii Widget #4",
+   "theme": "Kawaii",
+   "mask": "rounded",
+   "bgColor": "#E7DDFB",
+   "borderColor": "#B39DDB",
+   "accentColor": "#FFD6E5",
+   "textColor": "#42335C",
+   "decor": "star",
+   "pattern": "dots",
+   "badgeText": "KAWAII ♡",
+   "layerOrder": "below",
+   "tags": [
+    "kawaii",
+    "rounded",
+    "star"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-2-4\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#E7DDFB\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-2-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-2-4)\" mask=\"url(#wcut-wg-2-4)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#B39DDB\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFD6E5\" stroke=\"#42335C\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFD6E5\" stroke=\"#42335C\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#42335C\">KAWAII ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-2-5",
+   "name": "Kawaii Widget #5",
+   "theme": "Kawaii",
+   "mask": "heart",
+   "bgColor": "#FFE8F1",
+   "borderColor": "#F48FB1",
+   "accentColor": "#FFE58F",
+   "textColor": "#592D3F",
+   "decor": "cat",
+   "pattern": "lace",
+   "badgeText": "KAWAII ♡",
+   "layerOrder": "above",
+   "tags": [
+    "kawaii",
+    "heart",
+    "cat"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-2-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFE8F1\" mask=\"url(#wcut-wg-2-5)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#F48FB1\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#592D3F\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#592D3F\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#592D3F\">KAWAII ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-2-6",
+   "name": "Kawaii Widget #6",
+   "theme": "Kawaii",
+   "mask": "rounded",
+   "bgColor": "#E7DDFB",
+   "borderColor": "#B39DDB",
+   "accentColor": "#FFD6E5",
+   "textColor": "#42335C",
+   "decor": "star",
+   "pattern": "dots",
+   "badgeText": "KAWAII ♡",
+   "layerOrder": "above",
+   "tags": [
+    "kawaii",
+    "rounded",
+    "star"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-2-6\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#E7DDFB\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-2-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-2-6)\" mask=\"url(#wcut-wg-2-6)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#B39DDB\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFD6E5\" stroke=\"#42335C\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFD6E5\" stroke=\"#42335C\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#42335C\">KAWAII ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-2-7",
+   "name": "Kawaii Widget #7",
+   "theme": "Kawaii",
+   "mask": "rounded",
+   "bgColor": "#FFE8F1",
+   "borderColor": "#F48FB1",
+   "accentColor": "#FFE58F",
+   "textColor": "#592D3F",
+   "decor": "cat",
+   "pattern": "lace",
+   "badgeText": "KAWAII ♡",
+   "layerOrder": "below",
+   "tags": [
+    "kawaii",
+    "rounded",
+    "cat"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-2-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFE8F1\" mask=\"url(#wcut-wg-2-7)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#F48FB1\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#592D3F\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#592D3F\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#592D3F\">KAWAII ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-3-1",
+   "name": "Pastel Widget #1",
+   "theme": "Pastel",
+   "mask": "circle",
+   "bgColor": "#D9EBFF",
+   "borderColor": "#90CAF9",
+   "accentColor": "#FFF9EF",
+   "textColor": "#2A4766",
+   "decor": "sparkle",
+   "pattern": "gradient",
+   "badgeText": "PASTEL ♡",
+   "layerOrder": "below",
+   "tags": [
+    "pastel",
+    "circle",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><linearGradient id=\"pat-wg-wg-3-1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#D9EBFF\"/><stop offset=\"100%\" stop-color=\"#FFF9EF\"/></linearGradient><mask id=\"wcut-wg-3-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-3-1)\" mask=\"url(#wcut-wg-3-1)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#90CAF9\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF9EF\" stroke=\"#2A4766\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF9EF\" stroke=\"#2A4766\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2A4766\">PASTEL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-3-2",
+   "name": "Pastel Widget #2",
+   "theme": "Pastel",
+   "mask": "star",
+   "bgColor": "#DCEAC8",
+   "borderColor": "#9DC07A",
+   "accentColor": "#FFF5CE",
+   "textColor": "#394D28",
+   "decor": "tulip",
+   "pattern": "solid",
+   "badgeText": "PASTEL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "pastel",
+    "star",
+    "tulip"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-3-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#DCEAC8\" mask=\"url(#wcut-wg-3-2)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#9DC07A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#394D28\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#394D28\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#394D28\">PASTEL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-3-3",
+   "name": "Pastel Widget #3",
+   "theme": "Pastel",
+   "mask": "rounded",
+   "bgColor": "#D9EBFF",
+   "borderColor": "#90CAF9",
+   "accentColor": "#FFF9EF",
+   "textColor": "#2A4766",
+   "decor": "sparkle",
+   "pattern": "gradient",
+   "badgeText": "PASTEL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "pastel",
+    "rounded",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><linearGradient id=\"pat-wg-wg-3-3\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#D9EBFF\"/><stop offset=\"100%\" stop-color=\"#FFF9EF\"/></linearGradient><mask id=\"wcut-wg-3-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-3-3)\" mask=\"url(#wcut-wg-3-3)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#90CAF9\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF9EF\" stroke=\"#2A4766\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF9EF\" stroke=\"#2A4766\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2A4766\">PASTEL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-3-4",
+   "name": "Pastel Widget #4",
+   "theme": "Pastel",
+   "mask": "heart",
+   "bgColor": "#DCEAC8",
+   "borderColor": "#9DC07A",
+   "accentColor": "#FFF5CE",
+   "textColor": "#394D28",
+   "decor": "tulip",
+   "pattern": "solid",
+   "badgeText": "PASTEL ♡",
+   "layerOrder": "below",
+   "tags": [
+    "pastel",
+    "heart",
+    "tulip"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-3-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#DCEAC8\" mask=\"url(#wcut-wg-3-4)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#9DC07A\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#394D28\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#394D28\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#394D28\">PASTEL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-3-5",
+   "name": "Pastel Widget #5",
+   "theme": "Pastel",
+   "mask": "rounded",
+   "bgColor": "#D9EBFF",
+   "borderColor": "#90CAF9",
+   "accentColor": "#FFF9EF",
+   "textColor": "#2A4766",
+   "decor": "sparkle",
+   "pattern": "gradient",
+   "badgeText": "PASTEL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "pastel",
+    "rounded",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><linearGradient id=\"pat-wg-wg-3-5\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#D9EBFF\"/><stop offset=\"100%\" stop-color=\"#FFF9EF\"/></linearGradient><mask id=\"wcut-wg-3-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-3-5)\" mask=\"url(#wcut-wg-3-5)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#90CAF9\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF9EF\" stroke=\"#2A4766\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF9EF\" stroke=\"#2A4766\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2A4766\">PASTEL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-3-6",
+   "name": "Pastel Widget #6",
+   "theme": "Pastel",
+   "mask": "rounded",
+   "bgColor": "#DCEAC8",
+   "borderColor": "#9DC07A",
+   "accentColor": "#FFF5CE",
+   "textColor": "#394D28",
+   "decor": "tulip",
+   "pattern": "solid",
+   "badgeText": "PASTEL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "pastel",
+    "rounded",
+    "tulip"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-3-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#DCEAC8\" mask=\"url(#wcut-wg-3-6)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#9DC07A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#394D28\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#394D28\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#394D28\">PASTEL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-3-7",
+   "name": "Pastel Widget #7",
+   "theme": "Pastel",
+   "mask": "heart",
+   "bgColor": "#D9EBFF",
+   "borderColor": "#90CAF9",
+   "accentColor": "#FFF9EF",
+   "textColor": "#2A4766",
+   "decor": "sparkle",
+   "pattern": "gradient",
+   "badgeText": "PASTEL ♡",
+   "layerOrder": "below",
+   "tags": [
+    "pastel",
+    "heart",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><linearGradient id=\"pat-wg-wg-3-7\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#D9EBFF\"/><stop offset=\"100%\" stop-color=\"#FFF9EF\"/></linearGradient><mask id=\"wcut-wg-3-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-3-7)\" mask=\"url(#wcut-wg-3-7)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#90CAF9\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF9EF\" stroke=\"#2A4766\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF9EF\" stroke=\"#2A4766\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2A4766\">PASTEL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-4-1",
+   "name": "Couple Widget #1",
+   "theme": "Couple",
+   "mask": "star",
+   "bgColor": "#FFE6EF",
+   "borderColor": "#E91E63",
+   "accentColor": "#FFE58F",
+   "textColor": "#61253B",
+   "decor": "heart",
+   "pattern": "solid",
+   "badgeText": "COUPLE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "couple",
+    "star",
+    "heart"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-4-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFE6EF\" mask=\"url(#wcut-wg-4-1)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#E91E63\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFE58F\" stroke=\"#61253B\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFE58F\" stroke=\"#61253B\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#61253B\">COUPLE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-4-2",
+   "name": "Couple Widget #2",
+   "theme": "Couple",
+   "mask": "rounded",
+   "bgColor": "#FFF4EC",
+   "borderColor": "#E5989B",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5E3A3E",
+   "decor": "stamp",
+   "pattern": "torn",
+   "badgeText": "COUPLE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "couple",
+    "rounded",
+    "stamp"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-4-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFF4EC\" mask=\"url(#wcut-wg-4-2)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#E5989B\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFD6E5\" stroke=\"#5E3A3E\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFD6E5\" stroke=\"#5E3A3E\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5E3A3E\">COUPLE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-4-3",
+   "name": "Couple Widget #3",
+   "theme": "Couple",
+   "mask": "heart",
+   "bgColor": "#FFE6EF",
+   "borderColor": "#E91E63",
+   "accentColor": "#FFE58F",
+   "textColor": "#61253B",
+   "decor": "heart",
+   "pattern": "solid",
+   "badgeText": "COUPLE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "couple",
+    "heart",
+    "heart"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-4-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFE6EF\" mask=\"url(#wcut-wg-4-3)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#E91E63\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFE58F\" stroke=\"#61253B\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFE58F\" stroke=\"#61253B\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#61253B\">COUPLE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-4-4",
+   "name": "Couple Widget #4",
+   "theme": "Couple",
+   "mask": "rounded",
+   "bgColor": "#FFF4EC",
+   "borderColor": "#E5989B",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5E3A3E",
+   "decor": "stamp",
+   "pattern": "torn",
+   "badgeText": "COUPLE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "couple",
+    "rounded",
+    "stamp"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-4-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFF4EC\" mask=\"url(#wcut-wg-4-4)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#E5989B\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFD6E5\" stroke=\"#5E3A3E\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFD6E5\" stroke=\"#5E3A3E\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5E3A3E\">COUPLE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-4-5",
+   "name": "Couple Widget #5",
+   "theme": "Couple",
+   "mask": "rounded",
+   "bgColor": "#FFE6EF",
+   "borderColor": "#E91E63",
+   "accentColor": "#FFE58F",
+   "textColor": "#61253B",
+   "decor": "heart",
+   "pattern": "solid",
+   "badgeText": "COUPLE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "couple",
+    "rounded",
+    "heart"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-4-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFE6EF\" mask=\"url(#wcut-wg-4-5)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#E91E63\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFE58F\" stroke=\"#61253B\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFE58F\" stroke=\"#61253B\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#61253B\">COUPLE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-4-6",
+   "name": "Couple Widget #6",
+   "theme": "Couple",
+   "mask": "heart",
+   "bgColor": "#FFF4EC",
+   "borderColor": "#E5989B",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5E3A3E",
+   "decor": "stamp",
+   "pattern": "torn",
+   "badgeText": "COUPLE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "couple",
+    "heart",
+    "stamp"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-4-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFF4EC\" mask=\"url(#wcut-wg-4-6)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#E5989B\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFD6E5\" stroke=\"#5E3A3E\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFD6E5\" stroke=\"#5E3A3E\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5E3A3E\">COUPLE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-4-7",
+   "name": "Couple Widget #7",
+   "theme": "Couple",
+   "mask": "circle",
+   "bgColor": "#FFE6EF",
+   "borderColor": "#E91E63",
+   "accentColor": "#FFE58F",
+   "textColor": "#61253B",
+   "decor": "heart",
+   "pattern": "solid",
+   "badgeText": "COUPLE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "couple",
+    "circle",
+    "heart"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-4-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFE6EF\" mask=\"url(#wcut-wg-4-7)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#E91E63\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFE58F\" stroke=\"#61253B\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><path d=\"M0 14 C-14 4 -18 -8 -10 -14 C-4 -18 0 -12 0 -9 C0 -12 4 -18 10 -14 C18 -8 14 4 0 14 Z\" fill=\"#FFE58F\" stroke=\"#61253B\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#61253B\">COUPLE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-5-1",
+   "name": "Animal Widget #1",
+   "theme": "Animal",
+   "mask": "rounded",
+   "bgColor": "#F6E7D4",
+   "borderColor": "#B58660",
+   "accentColor": "#FFE58F",
+   "textColor": "#4E3421",
+   "decor": "capybara",
+   "pattern": "gingham",
+   "badgeText": "ANIMAL ♡",
+   "layerOrder": "below",
+   "tags": [
+    "animal",
+    "rounded",
+    "capybara"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-5-1\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\"><rect width=\"40\" height=\"40\" fill=\"#F6E7D4\"/><rect width=\"20\" height=\"40\" fill=\"#FFE58F\" opacity=\"0.22\"/><rect width=\"40\" height=\"20\" fill=\"#FFE58F\" opacity=\"0.22\"/></pattern><mask id=\"wcut-wg-5-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-5-1)\" mask=\"url(#wcut-wg-5-1)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#B58660\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"0\" cy=\"2\" rx=\"18\" ry=\"13\" fill=\"#D7B28E\" stroke=\"#4E3421\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"-14\" r=\"5\" fill=\"#FFA726\" stroke=\"#4E3421\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"0\" x2=\"-3\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/><line x1=\"3\" y1=\"0\" x2=\"8\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"0\" cy=\"2\" rx=\"18\" ry=\"13\" fill=\"#D7B28E\" stroke=\"#4E3421\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"-14\" r=\"5\" fill=\"#FFA726\" stroke=\"#4E3421\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"0\" x2=\"-3\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/><line x1=\"3\" y1=\"0\" x2=\"8\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4E3421\">ANIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-5-2",
+   "name": "Animal Widget #2",
+   "theme": "Animal",
+   "mask": "heart",
+   "bgColor": "#FFF3D1",
+   "borderColor": "#E6B86A",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5C402B",
+   "decor": "bear",
+   "pattern": "dots",
+   "badgeText": "ANIMAL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "animal",
+    "heart",
+    "bear"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-5-2\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF3D1\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-5-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-5-2)\" mask=\"url(#wcut-wg-5-2)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#E6B86A\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5C402B\">ANIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-5-3",
+   "name": "Animal Widget #3",
+   "theme": "Animal",
+   "mask": "rounded",
+   "bgColor": "#F6E7D4",
+   "borderColor": "#B58660",
+   "accentColor": "#FFE58F",
+   "textColor": "#4E3421",
+   "decor": "capybara",
+   "pattern": "gingham",
+   "badgeText": "ANIMAL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "animal",
+    "rounded",
+    "capybara"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-5-3\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\"><rect width=\"40\" height=\"40\" fill=\"#F6E7D4\"/><rect width=\"20\" height=\"40\" fill=\"#FFE58F\" opacity=\"0.22\"/><rect width=\"40\" height=\"20\" fill=\"#FFE58F\" opacity=\"0.22\"/></pattern><mask id=\"wcut-wg-5-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-5-3)\" mask=\"url(#wcut-wg-5-3)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#B58660\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"0\" cy=\"2\" rx=\"18\" ry=\"13\" fill=\"#D7B28E\" stroke=\"#4E3421\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"-14\" r=\"5\" fill=\"#FFA726\" stroke=\"#4E3421\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"0\" x2=\"-3\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/><line x1=\"3\" y1=\"0\" x2=\"8\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"0\" cy=\"2\" rx=\"18\" ry=\"13\" fill=\"#D7B28E\" stroke=\"#4E3421\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"-14\" r=\"5\" fill=\"#FFA726\" stroke=\"#4E3421\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"0\" x2=\"-3\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/><line x1=\"3\" y1=\"0\" x2=\"8\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4E3421\">ANIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-5-4",
+   "name": "Animal Widget #4",
+   "theme": "Animal",
+   "mask": "rounded",
+   "bgColor": "#FFF3D1",
+   "borderColor": "#E6B86A",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5C402B",
+   "decor": "bear",
+   "pattern": "dots",
+   "badgeText": "ANIMAL ♡",
+   "layerOrder": "below",
+   "tags": [
+    "animal",
+    "rounded",
+    "bear"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-5-4\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF3D1\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-5-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-5-4)\" mask=\"url(#wcut-wg-5-4)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#E6B86A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5C402B\">ANIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-5-5",
+   "name": "Animal Widget #5",
+   "theme": "Animal",
+   "mask": "heart",
+   "bgColor": "#F6E7D4",
+   "borderColor": "#B58660",
+   "accentColor": "#FFE58F",
+   "textColor": "#4E3421",
+   "decor": "capybara",
+   "pattern": "gingham",
+   "badgeText": "ANIMAL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "animal",
+    "heart",
+    "capybara"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-5-5\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\"><rect width=\"40\" height=\"40\" fill=\"#F6E7D4\"/><rect width=\"20\" height=\"40\" fill=\"#FFE58F\" opacity=\"0.22\"/><rect width=\"40\" height=\"20\" fill=\"#FFE58F\" opacity=\"0.22\"/></pattern><mask id=\"wcut-wg-5-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-5-5)\" mask=\"url(#wcut-wg-5-5)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#B58660\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"0\" cy=\"2\" rx=\"18\" ry=\"13\" fill=\"#D7B28E\" stroke=\"#4E3421\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"-14\" r=\"5\" fill=\"#FFA726\" stroke=\"#4E3421\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"0\" x2=\"-3\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/><line x1=\"3\" y1=\"0\" x2=\"8\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"0\" cy=\"2\" rx=\"18\" ry=\"13\" fill=\"#D7B28E\" stroke=\"#4E3421\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"-14\" r=\"5\" fill=\"#FFA726\" stroke=\"#4E3421\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"0\" x2=\"-3\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/><line x1=\"3\" y1=\"0\" x2=\"8\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4E3421\">ANIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-5-6",
+   "name": "Animal Widget #6",
+   "theme": "Animal",
+   "mask": "circle",
+   "bgColor": "#FFF3D1",
+   "borderColor": "#E6B86A",
+   "accentColor": "#FFD6E5",
+   "textColor": "#5C402B",
+   "decor": "bear",
+   "pattern": "dots",
+   "badgeText": "ANIMAL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "animal",
+    "circle",
+    "bear"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-5-6\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF3D1\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFD6E5\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-5-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-5-6)\" mask=\"url(#wcut-wg-5-6)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#E6B86A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#5C402B\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#5C402B\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5C402B\">ANIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-5-7",
+   "name": "Animal Widget #7",
+   "theme": "Animal",
+   "mask": "star",
+   "bgColor": "#F6E7D4",
+   "borderColor": "#B58660",
+   "accentColor": "#FFE58F",
+   "textColor": "#4E3421",
+   "decor": "capybara",
+   "pattern": "gingham",
+   "badgeText": "ANIMAL ♡",
+   "layerOrder": "below",
+   "tags": [
+    "animal",
+    "star",
+    "capybara"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-5-7\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\"><rect width=\"40\" height=\"40\" fill=\"#F6E7D4\"/><rect width=\"20\" height=\"40\" fill=\"#FFE58F\" opacity=\"0.22\"/><rect width=\"40\" height=\"20\" fill=\"#FFE58F\" opacity=\"0.22\"/></pattern><mask id=\"wcut-wg-5-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-5-7)\" mask=\"url(#wcut-wg-5-7)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#B58660\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"0\" cy=\"2\" rx=\"18\" ry=\"13\" fill=\"#D7B28E\" stroke=\"#4E3421\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"-14\" r=\"5\" fill=\"#FFA726\" stroke=\"#4E3421\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"0\" x2=\"-3\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/><line x1=\"3\" y1=\"0\" x2=\"8\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"0\" cy=\"2\" rx=\"18\" ry=\"13\" fill=\"#D7B28E\" stroke=\"#4E3421\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"-14\" r=\"5\" fill=\"#FFA726\" stroke=\"#4E3421\" stroke-width=\"2\"/><line x1=\"-8\" y1=\"0\" x2=\"-3\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/><line x1=\"3\" y1=\"0\" x2=\"8\" y2=\"0\" stroke=\"#4E3421\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4E3421\">ANIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-6-1",
+   "name": "Luxury Widget #1",
+   "theme": "Luxury",
+   "mask": "heart",
+   "bgColor": "#1C1A19",
+   "borderColor": "#D4AF37",
+   "accentColor": "#FFF5CE",
+   "textColor": "#FFF9EF",
+   "decor": "stamp",
+   "pattern": "solid",
+   "badgeText": "LUXURY ♡",
+   "layerOrder": "below",
+   "tags": [
+    "luxury",
+    "heart",
+    "stamp"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-6-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#1C1A19\" mask=\"url(#wcut-wg-6-1)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#D4AF37\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#FFF9EF\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#FFF9EF\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#FFF9EF\">LUXURY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-6-2",
+   "name": "Luxury Widget #2",
+   "theme": "Luxury",
+   "mask": "rounded",
+   "bgColor": "#FFFFFF",
+   "borderColor": "#C9A84C",
+   "accentColor": "#FFF2C8",
+   "textColor": "#473028",
+   "decor": "sparkle",
+   "pattern": "stripes",
+   "badgeText": "LUXURY ♡",
+   "layerOrder": "above",
+   "tags": [
+    "luxury",
+    "rounded",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-6-2\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(25)\"><rect width=\"28\" height=\"28\" fill=\"#FFFFFF\"/><rect width=\"10\" height=\"28\" fill=\"#FFF2C8\" opacity=\"0.3\"/></pattern><mask id=\"wcut-wg-6-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-6-2)\" mask=\"url(#wcut-wg-6-2)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#C9A84C\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF2C8\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF2C8\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">LUXURY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-6-3",
+   "name": "Luxury Widget #3",
+   "theme": "Luxury",
+   "mask": "rounded",
+   "bgColor": "#1C1A19",
+   "borderColor": "#D4AF37",
+   "accentColor": "#FFF5CE",
+   "textColor": "#FFF9EF",
+   "decor": "stamp",
+   "pattern": "solid",
+   "badgeText": "LUXURY ♡",
+   "layerOrder": "above",
+   "tags": [
+    "luxury",
+    "rounded",
+    "stamp"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-6-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#1C1A19\" mask=\"url(#wcut-wg-6-3)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#D4AF37\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#FFF9EF\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#FFF9EF\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#FFF9EF\">LUXURY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-6-4",
+   "name": "Luxury Widget #4",
+   "theme": "Luxury",
+   "mask": "heart",
+   "bgColor": "#FFFFFF",
+   "borderColor": "#C9A84C",
+   "accentColor": "#FFF2C8",
+   "textColor": "#473028",
+   "decor": "sparkle",
+   "pattern": "stripes",
+   "badgeText": "LUXURY ♡",
+   "layerOrder": "below",
+   "tags": [
+    "luxury",
+    "heart",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-6-4\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(25)\"><rect width=\"28\" height=\"28\" fill=\"#FFFFFF\"/><rect width=\"10\" height=\"28\" fill=\"#FFF2C8\" opacity=\"0.3\"/></pattern><mask id=\"wcut-wg-6-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-6-4)\" mask=\"url(#wcut-wg-6-4)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#C9A84C\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF2C8\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF2C8\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">LUXURY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-6-5",
+   "name": "Luxury Widget #5",
+   "theme": "Luxury",
+   "mask": "circle",
+   "bgColor": "#1C1A19",
+   "borderColor": "#D4AF37",
+   "accentColor": "#FFF5CE",
+   "textColor": "#FFF9EF",
+   "decor": "stamp",
+   "pattern": "solid",
+   "badgeText": "LUXURY ♡",
+   "layerOrder": "above",
+   "tags": [
+    "luxury",
+    "circle",
+    "stamp"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-6-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#1C1A19\" mask=\"url(#wcut-wg-6-5)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#D4AF37\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#FFF9EF\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#FFF9EF\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#FFF9EF\">LUXURY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-6-6",
+   "name": "Luxury Widget #6",
+   "theme": "Luxury",
+   "mask": "star",
+   "bgColor": "#FFFFFF",
+   "borderColor": "#C9A84C",
+   "accentColor": "#FFF2C8",
+   "textColor": "#473028",
+   "decor": "sparkle",
+   "pattern": "stripes",
+   "badgeText": "LUXURY ♡",
+   "layerOrder": "above",
+   "tags": [
+    "luxury",
+    "star",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-6-6\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(25)\"><rect width=\"28\" height=\"28\" fill=\"#FFFFFF\"/><rect width=\"10\" height=\"28\" fill=\"#FFF2C8\" opacity=\"0.3\"/></pattern><mask id=\"wcut-wg-6-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-6-6)\" mask=\"url(#wcut-wg-6-6)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#C9A84C\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF2C8\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF2C8\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">LUXURY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-6-7",
+   "name": "Luxury Widget #7",
+   "theme": "Luxury",
+   "mask": "rounded",
+   "bgColor": "#1C1A19",
+   "borderColor": "#D4AF37",
+   "accentColor": "#FFF5CE",
+   "textColor": "#FFF9EF",
+   "decor": "stamp",
+   "pattern": "solid",
+   "badgeText": "LUXURY ♡",
+   "layerOrder": "below",
+   "tags": [
+    "luxury",
+    "rounded",
+    "stamp"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-6-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#1C1A19\" mask=\"url(#wcut-wg-6-7)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#D4AF37\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#FFF9EF\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFF5CE\" stroke=\"#FFF9EF\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#FFF9EF\">LUXURY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-7-1",
+   "name": "Cyber Widget #1",
+   "theme": "Cyber",
+   "mask": "rounded",
+   "bgColor": "#E7DDFB",
+   "borderColor": "#7E57C2",
+   "accentColor": "#80DEEA",
+   "textColor": "#2B1E47",
+   "decor": "chrome",
+   "pattern": "window",
+   "badgeText": "CYBER ♡",
+   "layerOrder": "below",
+   "tags": [
+    "cyber",
+    "rounded",
+    "chrome"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-7-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#E7DDFB\" mask=\"url(#wcut-wg-7-1)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#7E57C2\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#80DEEA\" stroke=\"#2B1E47\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#80DEEA\" stroke=\"#2B1E47\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2B1E47\">CYBER ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-7-2",
+   "name": "Cyber Widget #2",
+   "theme": "Cyber",
+   "mask": "rounded",
+   "bgColor": "#FCE4EC",
+   "borderColor": "#EC407A",
+   "accentColor": "#B3E5FC",
+   "textColor": "#4A1E33",
+   "decor": "star",
+   "pattern": "y2k",
+   "badgeText": "CYBER ♡",
+   "layerOrder": "above",
+   "tags": [
+    "cyber",
+    "rounded",
+    "star"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-7-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FCE4EC\" mask=\"url(#wcut-wg-7-2)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#EC407A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#B3E5FC\" stroke=\"#4A1E33\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#B3E5FC\" stroke=\"#4A1E33\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4A1E33\">CYBER ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-7-3",
+   "name": "Cyber Widget #3",
+   "theme": "Cyber",
+   "mask": "heart",
+   "bgColor": "#E7DDFB",
+   "borderColor": "#7E57C2",
+   "accentColor": "#80DEEA",
+   "textColor": "#2B1E47",
+   "decor": "chrome",
+   "pattern": "window",
+   "badgeText": "CYBER ♡",
+   "layerOrder": "above",
+   "tags": [
+    "cyber",
+    "heart",
+    "chrome"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-7-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#E7DDFB\" mask=\"url(#wcut-wg-7-3)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#7E57C2\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#80DEEA\" stroke=\"#2B1E47\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#80DEEA\" stroke=\"#2B1E47\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2B1E47\">CYBER ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-7-4",
+   "name": "Cyber Widget #4",
+   "theme": "Cyber",
+   "mask": "circle",
+   "bgColor": "#FCE4EC",
+   "borderColor": "#EC407A",
+   "accentColor": "#B3E5FC",
+   "textColor": "#4A1E33",
+   "decor": "star",
+   "pattern": "y2k",
+   "badgeText": "CYBER ♡",
+   "layerOrder": "below",
+   "tags": [
+    "cyber",
+    "circle",
+    "star"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-7-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FCE4EC\" mask=\"url(#wcut-wg-7-4)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#EC407A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#B3E5FC\" stroke=\"#4A1E33\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#B3E5FC\" stroke=\"#4A1E33\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4A1E33\">CYBER ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-7-5",
+   "name": "Cyber Widget #5",
+   "theme": "Cyber",
+   "mask": "star",
+   "bgColor": "#E7DDFB",
+   "borderColor": "#7E57C2",
+   "accentColor": "#80DEEA",
+   "textColor": "#2B1E47",
+   "decor": "chrome",
+   "pattern": "window",
+   "badgeText": "CYBER ♡",
+   "layerOrder": "above",
+   "tags": [
+    "cyber",
+    "star",
+    "chrome"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-7-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#E7DDFB\" mask=\"url(#wcut-wg-7-5)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#7E57C2\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#80DEEA\" stroke=\"#2B1E47\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#80DEEA\" stroke=\"#2B1E47\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2B1E47\">CYBER ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-7-6",
+   "name": "Cyber Widget #6",
+   "theme": "Cyber",
+   "mask": "rounded",
+   "bgColor": "#FCE4EC",
+   "borderColor": "#EC407A",
+   "accentColor": "#B3E5FC",
+   "textColor": "#4A1E33",
+   "decor": "star",
+   "pattern": "y2k",
+   "badgeText": "CYBER ♡",
+   "layerOrder": "above",
+   "tags": [
+    "cyber",
+    "rounded",
+    "star"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-7-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FCE4EC\" mask=\"url(#wcut-wg-7-6)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#EC407A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#B3E5FC\" stroke=\"#4A1E33\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#B3E5FC\" stroke=\"#4A1E33\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4A1E33\">CYBER ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-7-7",
+   "name": "Cyber Widget #7",
+   "theme": "Cyber",
+   "mask": "heart",
+   "bgColor": "#E7DDFB",
+   "borderColor": "#7E57C2",
+   "accentColor": "#80DEEA",
+   "textColor": "#2B1E47",
+   "decor": "chrome",
+   "pattern": "window",
+   "badgeText": "CYBER ♡",
+   "layerOrder": "below",
+   "tags": [
+    "cyber",
+    "heart",
+    "chrome"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-7-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#E7DDFB\" mask=\"url(#wcut-wg-7-7)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#7E57C2\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#80DEEA\" stroke=\"#2B1E47\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#80DEEA\" stroke=\"#2B1E47\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2B1E47\">CYBER ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-8-1",
+   "name": "Mascot Studio Widget #1",
+   "theme": "Mascot Studio",
+   "mask": "rounded",
+   "bgColor": "#FFE58F",
+   "borderColor": "#65483D",
+   "accentColor": "#FFD6E5",
+   "textColor": "#473028",
+   "decor": "bear",
+   "pattern": "grid",
+   "badgeText": "MASCOT STUDIO ♡",
+   "layerOrder": "below",
+   "tags": [
+    "mascot studio",
+    "rounded",
+    "bear"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-8-1\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\"><rect width=\"28\" height=\"28\" fill=\"#FFE58F\"/><path d=\"M 28 0 L 0 0 0 28\" fill=\"none\" stroke=\"#65483D\" stroke-width=\"1.2\" opacity=\"0.45\"/></pattern><mask id=\"wcut-wg-8-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-8-1)\" mask=\"url(#wcut-wg-8-1)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#65483D\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">MASCOT STUDIO ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-8-2",
+   "name": "Mascot Studio Widget #2",
+   "theme": "Mascot Studio",
+   "mask": "heart",
+   "bgColor": "#FFF9EF",
+   "borderColor": "#F4BD32",
+   "accentColor": "#F8BBD0",
+   "textColor": "#65483D",
+   "decor": "camera",
+   "pattern": "dots",
+   "badgeText": "MASCOT STUDIO ♡",
+   "layerOrder": "above",
+   "tags": [
+    "mascot studio",
+    "heart",
+    "camera"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-8-2\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF9EF\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#F8BBD0\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-8-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-8-2)\" mask=\"url(#wcut-wg-8-2)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#F4BD32\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">MASCOT STUDIO ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-8-3",
+   "name": "Mascot Studio Widget #3",
+   "theme": "Mascot Studio",
+   "mask": "circle",
+   "bgColor": "#FFE58F",
+   "borderColor": "#65483D",
+   "accentColor": "#FFD6E5",
+   "textColor": "#473028",
+   "decor": "bear",
+   "pattern": "grid",
+   "badgeText": "MASCOT STUDIO ♡",
+   "layerOrder": "above",
+   "tags": [
+    "mascot studio",
+    "circle",
+    "bear"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-8-3\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\"><rect width=\"28\" height=\"28\" fill=\"#FFE58F\"/><path d=\"M 28 0 L 0 0 0 28\" fill=\"none\" stroke=\"#65483D\" stroke-width=\"1.2\" opacity=\"0.45\"/></pattern><mask id=\"wcut-wg-8-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-8-3)\" mask=\"url(#wcut-wg-8-3)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#65483D\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">MASCOT STUDIO ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-8-4",
+   "name": "Mascot Studio Widget #4",
+   "theme": "Mascot Studio",
+   "mask": "star",
+   "bgColor": "#FFF9EF",
+   "borderColor": "#F4BD32",
+   "accentColor": "#F8BBD0",
+   "textColor": "#65483D",
+   "decor": "camera",
+   "pattern": "dots",
+   "badgeText": "MASCOT STUDIO ♡",
+   "layerOrder": "below",
+   "tags": [
+    "mascot studio",
+    "star",
+    "camera"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-8-4\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF9EF\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#F8BBD0\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-8-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-8-4)\" mask=\"url(#wcut-wg-8-4)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#F4BD32\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">MASCOT STUDIO ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-8-5",
+   "name": "Mascot Studio Widget #5",
+   "theme": "Mascot Studio",
+   "mask": "rounded",
+   "bgColor": "#FFE58F",
+   "borderColor": "#65483D",
+   "accentColor": "#FFD6E5",
+   "textColor": "#473028",
+   "decor": "bear",
+   "pattern": "grid",
+   "badgeText": "MASCOT STUDIO ♡",
+   "layerOrder": "above",
+   "tags": [
+    "mascot studio",
+    "rounded",
+    "bear"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-8-5\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\"><rect width=\"28\" height=\"28\" fill=\"#FFE58F\"/><path d=\"M 28 0 L 0 0 0 28\" fill=\"none\" stroke=\"#65483D\" stroke-width=\"1.2\" opacity=\"0.45\"/></pattern><mask id=\"wcut-wg-8-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-8-5)\" mask=\"url(#wcut-wg-8-5)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#65483D\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">MASCOT STUDIO ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-8-6",
+   "name": "Mascot Studio Widget #6",
+   "theme": "Mascot Studio",
+   "mask": "heart",
+   "bgColor": "#FFF9EF",
+   "borderColor": "#F4BD32",
+   "accentColor": "#F8BBD0",
+   "textColor": "#65483D",
+   "decor": "camera",
+   "pattern": "dots",
+   "badgeText": "MASCOT STUDIO ♡",
+   "layerOrder": "above",
+   "tags": [
+    "mascot studio",
+    "heart",
+    "camera"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-8-6\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF9EF\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#F8BBD0\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-8-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-8-6)\" mask=\"url(#wcut-wg-8-6)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#F4BD32\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">MASCOT STUDIO ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-8-7",
+   "name": "Mascot Studio Widget #7",
+   "theme": "Mascot Studio",
+   "mask": "rounded",
+   "bgColor": "#FFE58F",
+   "borderColor": "#65483D",
+   "accentColor": "#FFD6E5",
+   "textColor": "#473028",
+   "decor": "bear",
+   "pattern": "grid",
+   "badgeText": "MASCOT STUDIO ♡",
+   "layerOrder": "below",
+   "tags": [
+    "mascot studio",
+    "rounded",
+    "bear"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-8-7\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\"><rect width=\"28\" height=\"28\" fill=\"#FFE58F\"/><path d=\"M 28 0 L 0 0 0 28\" fill=\"none\" stroke=\"#65483D\" stroke-width=\"1.2\" opacity=\"0.45\"/></pattern><mask id=\"wcut-wg-8-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-8-7)\" mask=\"url(#wcut-wg-8-7)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#65483D\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"-13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"13\" cy=\"-12\" r=\"7\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"16\" fill=\"#FFD6E5\" stroke=\"#473028\" stroke-width=\"2.5\"/><circle cx=\"-5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/><circle cx=\"5\" cy=\"-2\" r=\"2\" fill=\"#473028\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">MASCOT STUDIO ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-9-1",
+   "name": "Holiday Widget #1",
+   "theme": "Holiday",
+   "mask": "heart",
+   "bgColor": "#FFE5E0",
+   "borderColor": "#E57373",
+   "accentColor": "#FFE58F",
+   "textColor": "#6B2420",
+   "decor": "cherry",
+   "pattern": "stripes",
+   "badgeText": "HOLIDAY ♡",
+   "layerOrder": "below",
+   "tags": [
+    "holiday",
+    "heart",
+    "cherry"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-9-1\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(25)\"><rect width=\"28\" height=\"28\" fill=\"#FFE5E0\"/><rect width=\"10\" height=\"28\" fill=\"#FFE58F\" opacity=\"0.3\"/></pattern><mask id=\"wcut-wg-9-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-9-1)\" mask=\"url(#wcut-wg-9-1)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#E57373\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#6B2420\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#6B2420\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#6B2420\">HOLIDAY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-9-2",
+   "name": "Holiday Widget #2",
+   "theme": "Holiday",
+   "mask": "circle",
+   "bgColor": "#E4F3E8",
+   "borderColor": "#66BB6A",
+   "accentColor": "#FFCDD2",
+   "textColor": "#254E2D",
+   "decor": "star",
+   "pattern": "dots",
+   "badgeText": "HOLIDAY ♡",
+   "layerOrder": "above",
+   "tags": [
+    "holiday",
+    "circle",
+    "star"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-9-2\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#E4F3E8\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFCDD2\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-9-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-9-2)\" mask=\"url(#wcut-wg-9-2)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#66BB6A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFCDD2\" stroke=\"#254E2D\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFCDD2\" stroke=\"#254E2D\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#254E2D\">HOLIDAY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-9-3",
+   "name": "Holiday Widget #3",
+   "theme": "Holiday",
+   "mask": "star",
+   "bgColor": "#FFE5E0",
+   "borderColor": "#E57373",
+   "accentColor": "#FFE58F",
+   "textColor": "#6B2420",
+   "decor": "cherry",
+   "pattern": "stripes",
+   "badgeText": "HOLIDAY ♡",
+   "layerOrder": "above",
+   "tags": [
+    "holiday",
+    "star",
+    "cherry"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-9-3\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(25)\"><rect width=\"28\" height=\"28\" fill=\"#FFE5E0\"/><rect width=\"10\" height=\"28\" fill=\"#FFE58F\" opacity=\"0.3\"/></pattern><mask id=\"wcut-wg-9-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-9-3)\" mask=\"url(#wcut-wg-9-3)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#E57373\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#6B2420\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#6B2420\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#6B2420\">HOLIDAY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-9-4",
+   "name": "Holiday Widget #4",
+   "theme": "Holiday",
+   "mask": "rounded",
+   "bgColor": "#E4F3E8",
+   "borderColor": "#66BB6A",
+   "accentColor": "#FFCDD2",
+   "textColor": "#254E2D",
+   "decor": "star",
+   "pattern": "dots",
+   "badgeText": "HOLIDAY ♡",
+   "layerOrder": "below",
+   "tags": [
+    "holiday",
+    "rounded",
+    "star"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-9-4\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#E4F3E8\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFCDD2\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-9-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-9-4)\" mask=\"url(#wcut-wg-9-4)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#66BB6A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFCDD2\" stroke=\"#254E2D\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFCDD2\" stroke=\"#254E2D\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#254E2D\">HOLIDAY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-9-5",
+   "name": "Holiday Widget #5",
+   "theme": "Holiday",
+   "mask": "heart",
+   "bgColor": "#FFE5E0",
+   "borderColor": "#E57373",
+   "accentColor": "#FFE58F",
+   "textColor": "#6B2420",
+   "decor": "cherry",
+   "pattern": "stripes",
+   "badgeText": "HOLIDAY ♡",
+   "layerOrder": "above",
+   "tags": [
+    "holiday",
+    "heart",
+    "cherry"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-9-5\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(25)\"><rect width=\"28\" height=\"28\" fill=\"#FFE5E0\"/><rect width=\"10\" height=\"28\" fill=\"#FFE58F\" opacity=\"0.3\"/></pattern><mask id=\"wcut-wg-9-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-9-5)\" mask=\"url(#wcut-wg-9-5)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#E57373\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#6B2420\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#6B2420\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#6B2420\">HOLIDAY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-9-6",
+   "name": "Holiday Widget #6",
+   "theme": "Holiday",
+   "mask": "rounded",
+   "bgColor": "#E4F3E8",
+   "borderColor": "#66BB6A",
+   "accentColor": "#FFCDD2",
+   "textColor": "#254E2D",
+   "decor": "star",
+   "pattern": "dots",
+   "badgeText": "HOLIDAY ♡",
+   "layerOrder": "above",
+   "tags": [
+    "holiday",
+    "rounded",
+    "star"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-9-6\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#E4F3E8\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFCDD2\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-9-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-9-6)\" mask=\"url(#wcut-wg-9-6)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#66BB6A\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFCDD2\" stroke=\"#254E2D\" stroke-width=\"2.2\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><polygon points=\"0,-18 5,-6 18,-5 8,4 11,17 0,10 -11,17 -8,4 -18,-5 -5,-6\" fill=\"#FFCDD2\" stroke=\"#254E2D\" stroke-width=\"2.2\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#254E2D\">HOLIDAY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-9-7",
+   "name": "Holiday Widget #7",
+   "theme": "Holiday",
+   "mask": "rounded",
+   "bgColor": "#FFE5E0",
+   "borderColor": "#E57373",
+   "accentColor": "#FFE58F",
+   "textColor": "#6B2420",
+   "decor": "cherry",
+   "pattern": "stripes",
+   "badgeText": "HOLIDAY ♡",
+   "layerOrder": "below",
+   "tags": [
+    "holiday",
+    "rounded",
+    "cherry"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-9-7\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(25)\"><rect width=\"28\" height=\"28\" fill=\"#FFE5E0\"/><rect width=\"10\" height=\"28\" fill=\"#FFE58F\" opacity=\"0.3\"/></pattern><mask id=\"wcut-wg-9-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-9-7)\" mask=\"url(#wcut-wg-9-7)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#E57373\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#6B2420\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#6B2420\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#6B2420\">HOLIDAY ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-10-1",
+   "name": "Vintage Widget #1",
+   "theme": "Vintage",
+   "mask": "circle",
+   "bgColor": "#F4EAD5",
+   "borderColor": "#A68963",
+   "accentColor": "#65483D",
+   "textColor": "#4A3628",
+   "decor": "film-mark",
+   "pattern": "film",
+   "badgeText": "VINTAGE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "vintage",
+    "circle",
+    "film-mark"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-10-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#F4EAD5\" mask=\"url(#wcut-wg-10-1)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#A68963\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#65483D\" stroke=\"#4A3628\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#65483D\" stroke=\"#4A3628\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4A3628\">VINTAGE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-10-2",
+   "name": "Vintage Widget #2",
+   "theme": "Vintage",
+   "mask": "star",
+   "bgColor": "#EDEAE4",
+   "borderColor": "#7B746C",
+   "accentColor": "#3E3A36",
+   "textColor": "#2B2927",
+   "decor": "camera",
+   "pattern": "news",
+   "badgeText": "VINTAGE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "vintage",
+    "star",
+    "camera"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-10-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#EDEAE4\" mask=\"url(#wcut-wg-10-2)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#7B746C\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#3E3A36\" stroke=\"#2B2927\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#3E3A36\" stroke=\"#2B2927\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2B2927\">VINTAGE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-10-3",
+   "name": "Vintage Widget #3",
+   "theme": "Vintage",
+   "mask": "rounded",
+   "bgColor": "#F4EAD5",
+   "borderColor": "#A68963",
+   "accentColor": "#65483D",
+   "textColor": "#4A3628",
+   "decor": "film-mark",
+   "pattern": "film",
+   "badgeText": "VINTAGE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "vintage",
+    "rounded",
+    "film-mark"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-10-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#F4EAD5\" mask=\"url(#wcut-wg-10-3)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#A68963\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#65483D\" stroke=\"#4A3628\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#65483D\" stroke=\"#4A3628\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4A3628\">VINTAGE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-10-4",
+   "name": "Vintage Widget #4",
+   "theme": "Vintage",
+   "mask": "heart",
+   "bgColor": "#EDEAE4",
+   "borderColor": "#7B746C",
+   "accentColor": "#3E3A36",
+   "textColor": "#2B2927",
+   "decor": "camera",
+   "pattern": "news",
+   "badgeText": "VINTAGE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "vintage",
+    "heart",
+    "camera"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-10-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#EDEAE4\" mask=\"url(#wcut-wg-10-4)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#7B746C\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#3E3A36\" stroke=\"#2B2927\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#3E3A36\" stroke=\"#2B2927\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2B2927\">VINTAGE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-10-5",
+   "name": "Vintage Widget #5",
+   "theme": "Vintage",
+   "mask": "rounded",
+   "bgColor": "#F4EAD5",
+   "borderColor": "#A68963",
+   "accentColor": "#65483D",
+   "textColor": "#4A3628",
+   "decor": "film-mark",
+   "pattern": "film",
+   "badgeText": "VINTAGE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "vintage",
+    "rounded",
+    "film-mark"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-10-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#F4EAD5\" mask=\"url(#wcut-wg-10-5)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#A68963\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#65483D\" stroke=\"#4A3628\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#65483D\" stroke=\"#4A3628\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4A3628\">VINTAGE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-10-6",
+   "name": "Vintage Widget #6",
+   "theme": "Vintage",
+   "mask": "rounded",
+   "bgColor": "#EDEAE4",
+   "borderColor": "#7B746C",
+   "accentColor": "#3E3A36",
+   "textColor": "#2B2927",
+   "decor": "camera",
+   "pattern": "news",
+   "badgeText": "VINTAGE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "vintage",
+    "rounded",
+    "camera"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-10-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#EDEAE4\" mask=\"url(#wcut-wg-10-6)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#7B746C\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#3E3A36\" stroke=\"#2B2927\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#3E3A36\" stroke=\"#2B2927\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#2B2927\">VINTAGE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-10-7",
+   "name": "Vintage Widget #7",
+   "theme": "Vintage",
+   "mask": "heart",
+   "bgColor": "#F4EAD5",
+   "borderColor": "#A68963",
+   "accentColor": "#65483D",
+   "textColor": "#4A3628",
+   "decor": "film-mark",
+   "pattern": "film",
+   "badgeText": "VINTAGE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "vintage",
+    "heart",
+    "film-mark"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-10-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#F4EAD5\" mask=\"url(#wcut-wg-10-7)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#A68963\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#65483D\" stroke=\"#4A3628\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#65483D\" stroke=\"#4A3628\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#4A3628\">VINTAGE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-11-1",
+   "name": "Minimal Widget #1",
+   "theme": "Minimal",
+   "mask": "star",
+   "bgColor": "#FFF9EF",
+   "borderColor": "#E0D2C3",
+   "accentColor": "#FFE58F",
+   "textColor": "#65483D",
+   "decor": "sparkle",
+   "pattern": "solid",
+   "badgeText": "MINIMAL ♡",
+   "layerOrder": "below",
+   "tags": [
+    "minimal",
+    "star",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-11-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFF9EF\" mask=\"url(#wcut-wg-11-1)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#E0D2C3\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">MINIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-11-2",
+   "name": "Minimal Widget #2",
+   "theme": "Minimal",
+   "mask": "rounded",
+   "bgColor": "#FFFFFF",
+   "borderColor": "#DCD5CE",
+   "accentColor": "#F8BBD0",
+   "textColor": "#473028",
+   "decor": "washi",
+   "pattern": "grid",
+   "badgeText": "MINIMAL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "minimal",
+    "rounded",
+    "washi"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-11-2\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\"><rect width=\"28\" height=\"28\" fill=\"#FFFFFF\"/><path d=\"M 28 0 L 0 0 0 28\" fill=\"none\" stroke=\"#DCD5CE\" stroke-width=\"1.2\" opacity=\"0.45\"/></pattern><mask id=\"wcut-wg-11-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-11-2)\" mask=\"url(#wcut-wg-11-2)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#DCD5CE\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">MINIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-11-3",
+   "name": "Minimal Widget #3",
+   "theme": "Minimal",
+   "mask": "heart",
+   "bgColor": "#FFF9EF",
+   "borderColor": "#E0D2C3",
+   "accentColor": "#FFE58F",
+   "textColor": "#65483D",
+   "decor": "sparkle",
+   "pattern": "solid",
+   "badgeText": "MINIMAL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "minimal",
+    "heart",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-11-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFF9EF\" mask=\"url(#wcut-wg-11-3)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#E0D2C3\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">MINIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-11-4",
+   "name": "Minimal Widget #4",
+   "theme": "Minimal",
+   "mask": "rounded",
+   "bgColor": "#FFFFFF",
+   "borderColor": "#DCD5CE",
+   "accentColor": "#F8BBD0",
+   "textColor": "#473028",
+   "decor": "washi",
+   "pattern": "grid",
+   "badgeText": "MINIMAL ♡",
+   "layerOrder": "below",
+   "tags": [
+    "minimal",
+    "rounded",
+    "washi"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-11-4\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\"><rect width=\"28\" height=\"28\" fill=\"#FFFFFF\"/><path d=\"M 28 0 L 0 0 0 28\" fill=\"none\" stroke=\"#DCD5CE\" stroke-width=\"1.2\" opacity=\"0.45\"/></pattern><mask id=\"wcut-wg-11-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-11-4)\" mask=\"url(#wcut-wg-11-4)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#DCD5CE\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">MINIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-11-5",
+   "name": "Minimal Widget #5",
+   "theme": "Minimal",
+   "mask": "rounded",
+   "bgColor": "#FFF9EF",
+   "borderColor": "#E0D2C3",
+   "accentColor": "#FFE58F",
+   "textColor": "#65483D",
+   "decor": "sparkle",
+   "pattern": "solid",
+   "badgeText": "MINIMAL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "minimal",
+    "rounded",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-11-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFF9EF\" mask=\"url(#wcut-wg-11-5)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#E0D2C3\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">MINIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-11-6",
+   "name": "Minimal Widget #6",
+   "theme": "Minimal",
+   "mask": "heart",
+   "bgColor": "#FFFFFF",
+   "borderColor": "#DCD5CE",
+   "accentColor": "#F8BBD0",
+   "textColor": "#473028",
+   "decor": "washi",
+   "pattern": "grid",
+   "badgeText": "MINIMAL ♡",
+   "layerOrder": "above",
+   "tags": [
+    "minimal",
+    "heart",
+    "washi"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-11-6\" width=\"28\" height=\"28\" patternUnits=\"userSpaceOnUse\"><rect width=\"28\" height=\"28\" fill=\"#FFFFFF\"/><path d=\"M 28 0 L 0 0 0 28\" fill=\"none\" stroke=\"#DCD5CE\" stroke-width=\"1.2\" opacity=\"0.45\"/></pattern><mask id=\"wcut-wg-11-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-11-6)\" mask=\"url(#wcut-wg-11-6)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#DCD5CE\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#F8BBD0\" stroke=\"#473028\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#473028\">MINIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-11-7",
+   "name": "Minimal Widget #7",
+   "theme": "Minimal",
+   "mask": "circle",
+   "bgColor": "#FFF9EF",
+   "borderColor": "#E0D2C3",
+   "accentColor": "#FFE58F",
+   "textColor": "#65483D",
+   "decor": "sparkle",
+   "pattern": "solid",
+   "badgeText": "MINIMAL ♡",
+   "layerOrder": "below",
+   "tags": [
+    "minimal",
+    "circle",
+    "sparkle"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-11-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFF9EF\" mask=\"url(#wcut-wg-11-7)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#E0D2C3\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">MINIMAL ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-12-1",
+   "name": "Coquette Widget #1",
+   "theme": "Coquette",
+   "mask": "rounded",
+   "bgColor": "#FFD6E5",
+   "borderColor": "#F06292",
+   "accentColor": "#FFF9EF",
+   "textColor": "#5E2A3D",
+   "decor": "bow",
+   "pattern": "lace",
+   "badgeText": "COQUETTE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "coquette",
+    "rounded",
+    "bow"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-12-1\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFD6E5\" mask=\"url(#wcut-wg-12-1)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#F06292\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5E2A3D\">COQUETTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-12-2",
+   "name": "Coquette Widget #2",
+   "theme": "Coquette",
+   "mask": "heart",
+   "bgColor": "#FFF4F8",
+   "borderColor": "#F48FB1",
+   "accentColor": "#FFE58F",
+   "textColor": "#65483D",
+   "decor": "cherry",
+   "pattern": "dots",
+   "badgeText": "COQUETTE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "coquette",
+    "heart",
+    "cherry"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-12-2\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF4F8\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFE58F\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-12-2\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-12-2)\" mask=\"url(#wcut-wg-12-2)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#F48FB1\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">COQUETTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-12-3",
+   "name": "Coquette Widget #3",
+   "theme": "Coquette",
+   "mask": "rounded",
+   "bgColor": "#FFD6E5",
+   "borderColor": "#F06292",
+   "accentColor": "#FFF9EF",
+   "textColor": "#5E2A3D",
+   "decor": "bow",
+   "pattern": "lace",
+   "badgeText": "COQUETTE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "coquette",
+    "rounded",
+    "bow"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-12-3\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFD6E5\" mask=\"url(#wcut-wg-12-3)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#F06292\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5E2A3D\">COQUETTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-12-4",
+   "name": "Coquette Widget #4",
+   "theme": "Coquette",
+   "mask": "rounded",
+   "bgColor": "#FFF4F8",
+   "borderColor": "#F48FB1",
+   "accentColor": "#FFE58F",
+   "textColor": "#65483D",
+   "decor": "cherry",
+   "pattern": "dots",
+   "badgeText": "COQUETTE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "coquette",
+    "rounded",
+    "cherry"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-12-4\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF4F8\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFE58F\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-12-4\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-12-4)\" mask=\"url(#wcut-wg-12-4)\"/>\n    <rect x=\"66.0\" y=\"66.0\" width=\"468.0\" height=\"432.0\" rx=\"36\" fill=\"none\" stroke=\"#F48FB1\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">COQUETTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-12-5",
+   "name": "Coquette Widget #5",
+   "theme": "Coquette",
+   "mask": "heart",
+   "bgColor": "#FFD6E5",
+   "borderColor": "#F06292",
+   "accentColor": "#FFF9EF",
+   "textColor": "#5E2A3D",
+   "decor": "bow",
+   "pattern": "lace",
+   "badgeText": "COQUETTE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "coquette",
+    "heart",
+    "bow"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-12-5\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\"/></g></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFD6E5\" mask=\"url(#wcut-wg-12-5)\"/>\n    <g transform=\"translate(66 66) scale(4.68 4.5473684210526315)\"><path d=\"M50 88 C20 68 6 48 8 28 C10 12 26 6 40 14 C45 17 48 22 50 26 C52 22 55 17 60 14 C74 6 90 12 92 28 C94 48 80 68 50 88 Z\" fill=\"none\" stroke=\"#F06292\" stroke-width=\"7\"/></g>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5E2A3D\">COQUETTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-12-6",
+   "name": "Coquette Widget #6",
+   "theme": "Coquette",
+   "mask": "circle",
+   "bgColor": "#FFF4F8",
+   "borderColor": "#F48FB1",
+   "accentColor": "#FFE58F",
+   "textColor": "#65483D",
+   "decor": "cherry",
+   "pattern": "dots",
+   "badgeText": "COQUETTE ♡",
+   "layerOrder": "above",
+   "tags": [
+    "coquette",
+    "circle",
+    "cherry"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><pattern id=\"pat-wg-wg-12-6\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><rect width=\"32\" height=\"32\" fill=\"#FFF4F8\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#FFE58F\" opacity=\"0.55\"/></pattern><mask id=\"wcut-wg-12-6\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><circle cx=\"300\" cy=\"282\" r=\"216\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"url(#pat-wg-wg-12-6)\" mask=\"url(#wcut-wg-12-6)\"/>\n    <circle cx=\"300\" cy=\"282\" r=\"216\" fill=\"none\" stroke=\"#F48FB1\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#FFE58F\" stroke=\"#65483D\" stroke-width=\"2.2\"/><circle cx=\"-4\" cy=\"-3\" r=\"3\" fill=\"#FFF9EF\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#65483D\">COQUETTE ♡</text>\n  </svg>"
+  },
+  {
+   "id": "wg-12-7",
+   "name": "Coquette Widget #7",
+   "theme": "Coquette",
+   "mask": "star",
+   "bgColor": "#FFD6E5",
+   "borderColor": "#F06292",
+   "accentColor": "#FFF9EF",
+   "textColor": "#5E2A3D",
+   "decor": "bow",
+   "pattern": "lace",
+   "badgeText": "COQUETTE ♡",
+   "layerOrder": "below",
+   "tags": [
+    "coquette",
+    "star",
+    "bow"
+   ],
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 600\">\n    <defs><mask id=\"wcut-wg-12-7\"><rect width=\"600\" height=\"600\" fill=\"white\"/><g fill=\"black\"><polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\"/></g></mask></defs>\n    <rect width=\"600\" height=\"600\" rx=\"48\" fill=\"#FFD6E5\" mask=\"url(#wcut-wg-12-7)\"/>\n    <polygon points=\"300.0,66.0 366.0,198.1 522.5,215.3 406.8,314.0 437.5,456.7 300.0,385.7 162.5,456.7 193.2,314.0 77.5,215.3 234.0,198.1\" fill=\"none\" stroke=\"#F06292\" stroke-width=\"7\"/>\n    <g transform=\"translate(66 62) scale(1.35)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/></g>\n    <g transform=\"translate(534 544) scale(1.25)\"><ellipse cx=\"-14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><ellipse cx=\"14\" cy=\"0\" rx=\"13\" ry=\"9\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/><circle cx=\"0\" cy=\"0\" r=\"6\" fill=\"#FFF9EF\" stroke=\"#5E2A3D\" stroke-width=\"2.5\"/></g>\n    <text x=\"300\" y=\"570\" text-anchor=\"middle\" font-family=\"Nunito, sans-serif\" font-size=\"22\" font-weight=\"800\" fill=\"#5E2A3D\">COQUETTE ♡</text>\n  </svg>"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+# Exclude private CA key, runtime logs, local Windows-only scripts & caches from Vercel bundle
+locketgold-data/ca.key.pem
+locketgold-data/ca.der
+locketgold-data/*.jsonl
+locketgold-data/sample-*.json
+locketgold-data/rc-*.json
+locketgold-data/firebase-*
+locketgold-data/profiles.json
+locketgold-data/authorized-clients.json
+locketgold-data/badge-state.json
+locketgold-data/patch-config.json
+locketgold-data/out/
+locketgold-data/tmp/
+photobooth-cache/
+node_modules/
+*.bat
+*.ps1
+.env
+.env.*
