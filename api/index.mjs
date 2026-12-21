@@ -1147,6 +1147,8 @@ button.primary:disabled{opacity:.65;cursor:default}
 .cc-tab{flex:1 1 140px;height:40px;border-radius:14px;border:2px solid var(--border);background:#fff;color:var(--cocoa);font-weight:900;font-size:13px;cursor:pointer;font-family:inherit}
 .cc-tab.active{background:var(--butter);color:var(--cocoa-dark);border-color:var(--cocoa-dark)}
 .cc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cc-pill-fx-sparkle{background-image:radial-gradient(circle at 14% 28%,rgba(255,255,255,.95) 0 1.6px,transparent 2px),radial-gradient(circle at 31% 74%,rgba(255,255,255,.85) 0 1.2px,transparent 1.7px),radial-gradient(circle at 56% 20%,rgba(255,255,255,.95) 0 2px,transparent 2.5px),radial-gradient(circle at 76% 78%,rgba(255,255,255,.95) 0 1.8px,transparent 2.3px),radial-gradient(circle at 88% 30%,rgba(255,255,255,.9) 0 1.4px,transparent 1.9px),linear-gradient(135deg,var(--b1,#9333EA),var(--b2,#C026D3))!important}
+.cc-pill-fx-snow{background-image:radial-gradient(circle at 15% 24%,rgba(255,255,255,.92) 0 1.8px,transparent 2.4px),radial-gradient(circle at 42% 76%,rgba(255,255,255,.85) 0 1.4px,transparent 2px),radial-gradient(circle at 68% 22%,rgba(255,255,255,.92) 0 1.8px,transparent 2.4px),radial-gradient(circle at 85% 68%,rgba(255,255,255,.85) 0 1.5px,transparent 2.1px),linear-gradient(135deg,var(--b1,#DC2626),var(--b2,#15803D))!important}
 .cc-chip{height:34px;min-width:36px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(101,72,61,.2);background:#fff;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
 .cc-pal{height:32px;padding:0 11px;border-radius:999px;border:1.5px solid rgba(101,72,61,.22);font-size:11.5px;font-weight:900;cursor:pointer;font-family:inherit}
 .bottom-nav{
@@ -1187,15 +1189,18 @@ function renderGoldBottomNav(activeTab) {
 const CC_QUICK_EMOJIS = [
   '✨', '❤️', '💗', '💖', '🫶', '🥺', '😭', '🥰', '😍', '😘', '🥹', '😎', '🤪', '😴', '🫠', '💀',
   '🔥', '⚡', '💯', '🪩', '🎧', '🎶', '📸', '🎀', '💌', '🌸', '🌷', '🍀', '☀️', '🌙', '⭐', '🌧️',
-  '☕', '🧋', '🍜', '🍰', '🍓', '🍑', '🎮', '📚', '🛵', '🕶️', '♐', '♈', '♉', '♊', '♋', '♌',
-  '♍', '♎', '♏', '♑', '♒', '♓',
+  '☕', '🧋', '🍜', '🍰', '🍓', '🍑', '🎮', '📚', '🛵', '🕶️', '🎄', '🎅', '❄️', '⛄', '🎁', '🧧', '🎆', '🎂',
+  '♐', '♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♑', '♒', '♓',
 ];
 const CC_PALETTES = [
-  { name: 'Vàng Bơ', bg1: '#FFF3B8', bg2: '#FFE58F', tc: '#3D2921' },
-  { name: 'Hồng Baby', bg1: '#FFE0EB', bg2: '#FFB6C1', tc: '#6E2339' },
-  { name: 'Dâu Sữa', bg1: '#FFD6E7', bg2: '#FF85A1', tc: '#5C0B24' },
-  { name: 'Tím Nhân Mã', bg1: '#9333EA', bg2: '#C026D3', tc: '#FFFFFF' },
-  { name: 'Đỏ Đam Mê', bg1: '#EF4444', bg2: '#DC2626', tc: '#FFFFFF' },
+  { name: 'Vàng Bơ', bg1: '#FFF3B8', bg2: '#FFE58F', tc: '#3D2921', fx: '' },
+  { name: 'Hồng Baby', bg1: '#FFE0EB', bg2: '#FFB6C1', tc: '#6E2339', fx: '' },
+  { name: 'Dâu Sữa', bg1: '#FFD6E7', bg2: '#FF85A1', tc: '#5C0B24', fx: '' },
+  { name: '✦ Tím Nhân Mã', bg1: '#9333EA', bg2: '#C026D3', tc: '#FFFFFF', fx: 'sparkle' },
+  { name: '❄️ Noel Đỏ Xanh', bg1: '#DC2626', bg2: '#15803D', tc: '#FFFFFF', fx: 'snow' },
+  { name: '❄️ Tuyết Băng Giá', bg1: '#0284C7', bg2: '#38BDF8', tc: '#FFFFFF', fx: 'snow' },
+  { name: '✦ Vàng Tết', bg1: '#DC2626', bg2: '#F59E0B', tc: '#FFFFFF', fx: 'sparkle' },
+  { name: 'Đỏ Đam Mê', bg1: '#EF4444', bg2: '#DC2626', tc: '#FFFFFF', fx: '' },
   { name: 'Cam Đào', bg1: '#FFEDD5', bg2: '#FDBA74', tc: '#7C2D12' },
   { name: 'Hoàng Hôn', bg1: '#FED7AA', bg2: '#FDA4AF', tc: '#7C2D12' },
   { name: 'Matcha', bg1: '#E6F9EC', bg2: '#A7F3D0', tc: '#1B4332' },
@@ -1210,8 +1215,13 @@ const CC_PALETTES = [
   { name: 'Trắng Sạch', bg1: '#FFFFFF', bg2: '#E5E7EB', tc: '#111827' },
 ];
 const CC_QUICK_TEMPLATES = [
-  { emoji: '♐', text: 'Mùa Nhân Mã', bg1: '#9333EA', bg2: '#C026D3', tc: '#FFFFFF' },
-  { emoji: '🪩', text: 'Quẩy thôi!', bg1: '#A8EDEA', bg2: '#D9FF70', tc: '#1E293B' },
+  { emoji: '♐', text: 'Mùa Nhân Mã', bg1: '#9333EA', bg2: '#C026D3', tc: '#FFFFFF', fx: 'sparkle' },
+  { emoji: '🎄', text: 'Merry Christmas', bg1: '#DC2626', bg2: '#15803D', tc: '#FFFFFF', fx: 'snow' },
+  { emoji: '❄️', text: 'Noel ấm áp nha', bg1: '#0284C7', bg2: '#38BDF8', tc: '#FFFFFF', fx: 'snow' },
+  { emoji: '🎁', text: 'Noel này có cậu', bg1: '#B91C1C', bg2: '#F43F5E', tc: '#FFFFFF', fx: 'snow' },
+  { emoji: '🎆', text: 'Chúc Mừng Năm Mới', bg1: '#DC2626', bg2: '#F59E0B', tc: '#FFFFFF', fx: 'sparkle' },
+  { emoji: '🎂', text: 'Happy Birthday!', bg1: '#EC4899', bg2: '#8B5CF6', tc: '#FFFFFF', fx: 'sparkle' },
+  { emoji: '🪩', text: 'Quẩy thôi!', bg1: '#A8EDEA', bg2: '#D9FF70', tc: '#1E293B', fx: '' },
   { emoji: '🕶️', text: 'OOTD', bg1: '#FFFFFF', bg2: '#E5E7EB', tc: '#111827' },
   { emoji: '🥰', text: 'Nhớ quá trờiii', bg1: '#EF4444', bg2: '#DC2626', tc: '#FFFFFF' },
   { emoji: '🎧', text: 'Đang chill nhẹ', bg1: '#A8EDEA', bg2: '#FED6E3', tc: '#3A2E2B' },
@@ -1231,8 +1241,8 @@ const CC_QUICK_TEMPLATES = [
 
 function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
   const emojiChips = CC_QUICK_EMOJIS.map((em) => `<button type="button" class="cc-chip" data-em="${xmlEsc(em)}">${em}</button>`).join('');
-  const palChips = CC_PALETTES.map((p) => `<button type="button" class="cc-pal" data-pal="${xmlEsc(`${p.bg1}|${p.bg2}|${p.tc}`)}" style="background:linear-gradient(135deg,${p.bg1},${p.bg2});color:${p.tc}">${xmlEsc(p.name)}</button>`).join('');
-  const tplChips = CC_QUICK_TEMPLATES.map((t) => `<button type="button" class="cc-pal" data-tpl="${xmlEsc(`${t.emoji}|${t.text}|${t.bg1}|${t.bg2}|${t.tc}`)}" style="background:linear-gradient(135deg,${t.bg1},${t.bg2});color:${t.tc}">${xmlEsc(t.emoji)} ${xmlEsc(t.text)}</button>`).join('');
+  const palChips = CC_PALETTES.map((p) => `<button type="button" class="cc-pal${p.fx ? ' cc-pill-fx-' + p.fx : ''}" data-pal="${xmlEsc(`${p.bg1}|${p.bg2}|${p.tc}|${p.fx || ''}`)}" style="--b1:${p.bg1};--b2:${p.bg2};background:linear-gradient(135deg,${p.bg1},${p.bg2});color:${p.tc}">${xmlEsc(p.name)}</button>`).join('');
+  const tplChips = CC_QUICK_TEMPLATES.map((t) => `<button type="button" class="cc-pal${t.fx ? ' cc-pill-fx-' + t.fx : ''}" data-tpl="${xmlEsc(`${t.emoji}|${t.text}|${t.bg1}|${t.bg2}|${t.tc}|${t.fx || ''}`)}" style="--b1:${t.bg1};--b2:${t.bg2};background:linear-gradient(135deg,${t.bg1},${t.bg2});color:${t.tc}">${xmlEsc(t.emoji)} ${xmlEsc(t.text)}</button>`).join('');
   const navPill = standalone
     ? '<a class="pill" style="text-decoration:none;background:#fff" href="/gold">← Quay lại trang Locket Gold</a>'
     : '<a class="pill" style="text-decoration:none;background:#fff" href="/my-captions">✨ Mở Studio toàn màn hình ↗</a>';
@@ -1315,7 +1325,7 @@ function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
 
 function renderCustomCaptionScript() {
   return `
-let ccState={items:[],overrides:{},hiddenIds:[],onlyCustom:false}, ccPresets=[], ccById={};
+let ccState={items:[],overrides:{},hiddenIds:[],onlyCustom:false}, ccPresets=[], ccById={}, ccPreviewFx='';
 function ccGetRh(){
   const el=document.getElementById('rh');
   let stored='';try{stored=localStorage.getItem('lg_render_host')||'';}catch(_){}
@@ -1340,8 +1350,11 @@ function updateCcPreview(){
   const bg1=document.getElementById('ccBg1')?.value||'#FFF3B8';
   const bg2=document.getElementById('ccBg2')?.value||bg1;
   const tc=document.getElementById('ccTc')?.value||'#3D2921';
+  pill.style.setProperty('--b1',bg1);
+  pill.style.setProperty('--b2',bg2);
   pill.style.background='linear-gradient(135deg,'+bg1+','+bg2+')';
   pill.style.color=tc;
+  pill.className=ccPreviewFx?('cc-pill-fx-'+ccPreviewFx):'';
   pill.textContent=(em?em+' ':'')+txt;
 }
 function switchCcTab(tab){
@@ -1458,10 +1471,11 @@ document.getElementById('customCapCard')?.addEventListener('click',(ev)=>{
   const palBtn=ev.target.closest('[data-pal]');
   if(palBtn){
     const parts=(palBtn.getAttribute('data-pal')||'').split('|');
-    if(parts.length===3){
+    if(parts.length>=3){
       document.getElementById('ccBg1').value=parts[0];
       document.getElementById('ccBg2').value=parts[1];
       document.getElementById('ccTc').value=parts[2];
+      ccPreviewFx=parts[3]||'';
       updateCcPreview();
     }
     return;
@@ -1469,12 +1483,13 @@ document.getElementById('customCapCard')?.addEventListener('click',(ev)=>{
   const tplBtn=ev.target.closest('[data-tpl]');
   if(tplBtn){
     const parts=(tplBtn.getAttribute('data-tpl')||'').split('|');
-    if(parts.length===5){
+    if(parts.length>=5){
       document.getElementById('ccEmoji').value=parts[0];
       document.getElementById('ccText').value=parts[1];
       document.getElementById('ccBg1').value=parts[2];
       document.getElementById('ccBg2').value=parts[3];
       document.getElementById('ccTc').value=parts[4];
+      ccPreviewFx=parts[5]||'';
       updateCcPreview();
     }
     return;
