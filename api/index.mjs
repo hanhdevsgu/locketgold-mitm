@@ -250,7 +250,7 @@ function renderAdminDashboardPage() {
   <div class="card">
     <h2>📱 Máy &amp; Tài khoản đã kết nối (<span id="uCount">0</span>)</h2>
     <div style="overflow:auto">
-      <table><thead><tr><th>Username</th><th>UID</th><th>IP</th><th>Nguồn</th><th>Lượt</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <table><thead><tr><th>Username</th><th>UID</th><th>IP</th><th>Nguồn</th><th>Lượt</th><th>Hoạt động</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
       <tbody id="uBody"></tbody></table>
     </div>
   </div>
@@ -264,6 +264,15 @@ function renderAdminDashboardPage() {
 </div>
 <script>
 const esc=(s)=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function fmtAgo(iso){
+  const t=Date.parse(iso||'');
+  if(!t)return {online:false,label:'Chưa rõ'};
+  const sec=Math.max(0,Math.floor((Date.now()-t)/1000));
+  if(sec<300)return {online:true,label:'🟢 Online ('+(sec<60?sec+'s':Math.floor(sec/60)+'p')+' trước)'};
+  if(sec<3600)return {online:false,label:'⚪ Offline ('+Math.floor(sec/60)+'p trước)'};
+  if(sec<86400)return {online:false,label:'⚪ Offline ('+Math.floor(sec/3600)+'h trước)'};
+  return {online:false,label:'⚪ Offline ('+Math.floor(sec/86400)+' ngày trước)'};
+}
 async function loadData(){
   const msg=document.getElementById('msg');
   try{
@@ -274,15 +283,19 @@ async function loadData(){
     const users=(d.users||[]).filter(u=>!u.revoked), rev=d.revoked||[];
     document.getElementById('uCount').textContent=String(users.length);
     document.getElementById('rCount').textContent=String(rev.length);
-    document.getElementById('uBody').innerHTML=users.length?users.map(u=>'<tr>'+
+    document.getElementById('uBody').innerHTML=users.length?users.map(u=>{
+      const st=fmtAgo(u.lastSeen);
+      return '<tr>'+
       '<td><b>'+(u.username?'@'+esc(u.username):'—')+'</b></td>'+
       '<td style="font-family:monospace;font-size:11.5px">'+esc(u.uid||'—')+'</td>'+
       '<td style="font-family:monospace">'+esc(u.ip||'—')+'</td>'+
       '<td>'+esc(u.source||'—')+'</td>'+
       '<td>'+esc(u.hits||0)+'</td>'+
+      '<td style="font-size:12px">'+esc(st.label)+'</td>'+
       '<td><span class="badge b-ok">Đang dùng Gold</span></td>'+
       '<td><button class="btn-red" data-rev-uid="'+esc(u.uid||'')+'" data-rev-user="'+esc(u.username||'')+'" data-rev-ip="'+esc(u.ip||'')+'">🗑️ Xóa</button></td>'+
-      '</tr>').join(''):'<tr><td colspan="7" style="color:#94A3B8">Chưa có tài khoản nào đang kết nối.</td></tr>';
+      '</tr>';
+    }).join(''):'<tr><td colspan="8" style="color:#94A3B8">Chưa có tài khoản nào đang kết nối.</td></tr>';
     document.getElementById('rBody').innerHTML=rev.length?rev.map(x=>'<tr>'+
       '<td><b>'+(x.username?'@'+esc(x.username):'—')+'</b></td>'+
       '<td style="font-family:monospace;font-size:11.5px">'+esc(x.uid||'—')+'</td>'+
