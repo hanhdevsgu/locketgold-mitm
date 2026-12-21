@@ -273,14 +273,19 @@ function fmtAgo(iso){
   if(sec<86400)return {online:false,label:'⚪ Offline ('+Math.floor(sec/3600)+'h trước)'};
   return {online:false,label:'⚪ Offline ('+Math.floor(sec/86400)+' ngày trước)'};
 }
-async function loadData(){
+let lastAdminHash='';
+async function loadData(isAuto=false){
   const msg=document.getElementById('msg');
   try{
     const r=await fetch('/api/admin/users',{cache:'no-store'});
     if(r.status===401){location.reload();return;}
-    const d=await r.json();
-    if(!d||!d.ok){msg.innerHTML='<span style="color:#F87171">'+(esc(d&&d.error||'Lỗi tải dữ liệu'))+'</span>';return;}
+    const txt=await r.text();
+    let d=null;try{d=JSON.parse(txt);}catch(_){d=null;}
+    if(!d||!d.ok){if(!isAuto)msg.innerHTML='<span style="color:#F87171">'+(esc(d&&d.error||'Lỗi tải dữ liệu'))+'</span>';return;}
     const users=(d.users||[]).filter(u=>!u.revoked), rev=d.revoked||[];
+    const sig=JSON.stringify({users:users.map(u=>[u.key,u.uid,u.username,u.ip,u.hits,u.lastSeen]),rev});
+    if(isAuto&&sig===lastAdminHash)return;
+    lastAdminHash=sig;
     document.getElementById('uCount').textContent=String(users.length);
     document.getElementById('rCount').textContent=String(rev.length);
     document.getElementById('uBody').innerHTML=users.length?users.map(u=>{
@@ -339,6 +344,7 @@ async function restoreItem(obj){
 }
 async function logout(){await fetch('/api/admin/logout',{method:'POST'});location.reload();}
 loadData();
+setInterval(function(){if(!document.hidden)loadData(true);},4000);
 </script></body></html>`;
 }
 const DEFAULT_RENDER_HOST = cleanExternalHost(process.env.LOCKETGOLD_RENDER_HOST || process.env.LOCKETGOLD_WS_HOST || '');
