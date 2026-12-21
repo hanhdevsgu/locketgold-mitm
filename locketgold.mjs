@@ -1441,7 +1441,7 @@ function effectiveStudioCaptionSeeds() {
   if (customCaptions.onlyCustom) return out;
   for (const s of loadStudioCaptionSeeds()) {
     const ov = customCaptions.overrides[s.id];
-    const merged = ov ? { ...s, vi: ov.vi, en: ov.en, emoji: ov.emoji, bg: ov.bg, tc: ov.tc } : s;
+    const merged = ov ? { ...s, vi: ov.vi, en: ov.en, emoji: ov.emoji, bg: ov.bg, tc: ov.tc, category: 'Tự tạo ✨' } : s;
     if (seen.has(merged.id)) continue;
     seen.add(merged.id);
     out.push(merged);
@@ -1451,6 +1451,7 @@ function effectiveStudioCaptionSeeds() {
 
 function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templateSample = null, categoryList = null) {
   let sortBase = Number.isFinite(startSortOrder) ? startSortOrder : 0;
+  let userSortBase = -1000;
   const usesDataPayload = Boolean(templateSample && 'data' in templateSample && !('caption' in templateSample));
   const usesPlainId = Boolean(templateSample && 'id' in templateSample && !('overlay_id' in templateSample));
   const catKnown = new Set(Array.isArray(categoryList) ? categoryList.map((c) => c && c.id).filter(Boolean) : []);
@@ -1458,6 +1459,8 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
   for (const s of effectiveStudioCaptionSeeds()) {
     if (haveIds.has(s.id)) continue;
     haveIds.add(s.id);
+    const isUserCustom = String(s.id || '').startsWith('caption:lg_u_') || Boolean(customCaptions.overrides[s.id]);
+    const itemSort = isUserCustom ? userSortBase++ : sortBase++;
     const captionBody = {
       background: { colors: s.bg },
       icon: { data: s.emoji, type: 'emoji' },
@@ -1488,7 +1491,7 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
         [usesPlainId ? 'id' : 'overlay_id']: s.id,
         overlay_type: 'caption',
         category: catId,
-        sort_order: sortBase++,
+        sort_order: itemSort,
       };
       if (usesPlainId) item.overlay_id = s.id;
       out.push(item);
@@ -1496,7 +1499,7 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
       const item = {
         [usesPlainId ? 'id' : 'overlay_id']: s.id,
         source: 'remote',
-        sort_order: sortBase++,
+        sort_order: itemSort,
         caption: { ...captionBody, localized_text: { vi: s.vi, en: s.en } },
       };
       if (usesPlainId) item.overlay_id = s.id;
@@ -1554,7 +1557,7 @@ function mergeStudioOverlayList(list, templateSample = null, categoryList = null
   const presetItems = [];
   for (const x of extraItems) {
     const id = String((x && (x.overlay_id || x.id)) || '');
-    if (id.startsWith('caption:lg_u_')) userItems.push(x);
+    if (id.startsWith('caption:lg_u_') || customCaptions.overrides[id]) userItems.push(x);
     else presetItems.push(x);
   }
   if (userItems.length) list.unshift(...userItems);

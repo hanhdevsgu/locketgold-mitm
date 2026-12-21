@@ -703,6 +703,7 @@ function setReactInputVal(el,val){
 }
 async function syncCustomCaptions(method,bodyObj){
   var rh='';try{rh=localStorage.getItem('lg_render_host')||'';}catch(_){}
+  if(rh==='locketgold-mitm-vn.fly.dev'&&DEFAULT_RENDER_HOST)rh='';
   var url='/api/custom-captions'+(rh?'?host='+encodeURIComponent(rh):'');
   var r=await origFetch(url,{method:method,headers:{'Content-Type':'application/json'},body:bodyObj?JSON.stringify(bodyObj):undefined});
   var txt=await r.text();
@@ -779,8 +780,8 @@ function mountCaptionSyncBar(){
     };
   }
   function readEditorValues(){
-    var txtEl=document.querySelector('input[placeholder*="Nội dung caption"]');
-    var emEl=document.querySelector('input[placeholder*="Emoji"]');
+    var txtEl=document.querySelector('input[placeholder*="Nội dung caption"], input[placeholder*="caption" i], textarea[placeholder*="caption" i], main input[type="text"]');
+    var emEl=document.querySelector('input[placeholder*="Emoji" i]');
     var colors=document.querySelectorAll('input[type="color"]');
     var tc=((colors[0]&&colors[0].value)||'#3D2921')+'FF';
     var bg=(colors[1]&&colors[1].value)||'#FFE58F';
@@ -812,6 +813,7 @@ function mountCaptionSyncBar(){
 }
 if(document.readyState==='complete'){setTimeout(mountCaptionSyncBar,120);}
 else{window.addEventListener('load',function(){setTimeout(mountCaptionSyncBar,120);});}
+setInterval(function(){if(location.pathname==='/caption'&&!document.getElementById('lg-cap-sync')&&document.querySelector('main'))mountCaptionSyncBar();},600);
 ` : ''}
 
 // Hard-navigate /gold, /my-captions va cac route dich vu ve trang native (khong de Next SPA chan router)
@@ -1278,8 +1280,10 @@ function renderCustomCaptionScript() {
 let ccState={items:[],overrides:{},onlyCustom:false}, ccPresets=[], ccById={};
 function ccGetRh(){
   const el=document.getElementById('rh');
-  const raw=(el?el.value:'')||((()=>{try{return localStorage.getItem('lg_render_host')||'';}catch(_){return '';}})())||DEFAULT_RENDER_HOST||'';
-  return String(raw).trim().replace(/^https?:\\/\\//i,'').split(/[/?#]/)[0].split(':')[0].toLowerCase();
+  let stored='';try{stored=localStorage.getItem('lg_render_host')||'';}catch(_){}
+  if(stored==='locketgold-mitm-vn.fly.dev'&&DEFAULT_RENDER_HOST)stored='';
+  const raw=(el?el.value:'')||stored||DEFAULT_RENDER_HOST||'';
+  return String(raw).trim().replace(/^https?:\/\//i,'').split(/[/?#]/)[0].split(':')[0].toLowerCase();
 }
 function ccEndpoint(q){
   const rh=ccGetRh();
@@ -1421,41 +1425,49 @@ async function toggleOnlyCustom(checked){
 }
 async function saveCustomCap(){
   const msg=document.getElementById('ccMsg');
+  const btn=document.querySelector('#ccTabSingle button.primary');
   const text=(document.getElementById('ccText').value||'').trim();
   if(!text){msg.innerHTML='<span style="color:#DC2626">Hãy nhập nội dung caption trước nhé.</span>';return;}
   const id=document.getElementById('ccEditId').value.trim()||undefined;
   const item={id,text,emoji:(document.getElementById('ccEmoji').value||'').trim()||'✨',bg:[document.getElementById('ccBg1').value,document.getElementById('ccBg2').value],tc:document.getElementById('ccTc').value+'FF'};
-  msg.textContent='⏳ Đang đẩy lên Locket...';
+  msg.innerHTML='<span style="color:#92400E">⏳ Đang đẩy lên server Locket...</span>';
+  if(btn)btn.disabled=true;
   try{
     const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'upsert',item,onlyCustom:Boolean(document.getElementById('ccOnlyCustom')?.checked)})});
-    const d=await r.json();
+    const txt=await r.text();
+    let d=null;try{d=JSON.parse(txt);}catch(_){d={ok:false,error:'HTTP '+r.status};}
     if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();resetCustomCapForm();msg.innerHTML='<span style="color:#065F46">✅ Đã đẩy vào app Locket! Vuốt tắt mở lại app Locket là thấy ngay.</span>';}
     else msg.innerHTML='<span style="color:#DC2626">Lỗi: '+ccEsc(d&&d.error||'không đẩy được')+'</span>';
   }catch(e){msg.innerHTML='<span style="color:#DC2626">Lỗi mạng: '+ccEsc(e.message)+'</span>';}
+  finally{if(btn)btn.disabled=false;}
 }
 async function saveBatchCustomCaps(){
   const msg=document.getElementById('ccMsg');
+  const btn=document.querySelector('#ccTabBatch button.primary');
   const raw=(document.getElementById('ccBatchText')?.value||'');
   const defEmoji=(document.getElementById('ccEmoji')?.value||'').trim()||'✨';
   const bg=[document.getElementById('ccBg1')?.value||'#FFF3B8',document.getElementById('ccBg2')?.value||'#FFE58F'];
   const tc=(document.getElementById('ccTc')?.value||'#3D2921')+'FF';
-  const lines=raw.split(/[\\r\\n]+/).map((s)=>s.trim()).filter(Boolean);
+  const lines=raw.split(/[\r\n]+/).map((s)=>s.trim()).filter(Boolean);
   if(!lines.length){msg.innerHTML='<span style="color:#DC2626">Hãy nhập ít nhất 1 dòng caption trước nhé.</span>';return;}
   const items=lines.slice(0,60).map((line)=>{
     const idx=line.indexOf('|');
     if(idx>0&&idx<=10){return {emoji:line.slice(0,idx).trim()||defEmoji,text:line.slice(idx+1).trim(),bg,tc};}
     return {emoji:defEmoji,text:line,bg,tc};
   }).filter((x)=>x.text);
-  msg.textContent='⏳ Đang đẩy '+items.length+' caption lên Locket...';
+  msg.innerHTML='<span style="color:#92400E">⏳ Đang đẩy '+items.length+' caption lên Locket...</span>';
+  if(btn)btn.disabled=true;
   try{
     const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'batch_upsert',items,onlyCustom:Boolean(document.getElementById('ccOnlyCustom')?.checked)})});
-    const d=await r.json();
+    const txt=await r.text();
+    let d=null;try{d=JSON.parse(txt);}catch(_){d={ok:false,error:'HTTP '+r.status};}
     if(d&&d.ok){
       ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();
       document.getElementById('ccBatchText').value='';
       msg.innerHTML='<span style="color:#065F46">✅ Đã thêm '+items.length+' caption vào app Locket! Vuốt tắt mở lại Locket để nhận.</span>';
     }else msg.innerHTML='<span style="color:#DC2626">Lỗi: '+ccEsc(d&&d.error||'không đẩy được')+'</span>';
   }catch(e){msg.innerHTML='<span style="color:#DC2626">Lỗi mạng: '+ccEsc(e.message)+'</span>';}
+  finally{if(btn)btn.disabled=false;}
 }
 async function delCustomCap(id){
   const msg=document.getElementById('ccMsg');
@@ -1913,7 +1925,7 @@ export default async function handler(req, res) {
       return method === 'HEAD' ? res.end() : res.end(buf);
     }
 
-    // 2b) Proxy quan ly Caption tu chinh sang Fly/Render MITM (/api/custom-captions)
+    // 2b) Proxy quan ly Caption tu chinh sang Render + dong bo Fly MITM (/api/custom-captions)
     if (pathname === '/api/custom-captions') {
       if (method === 'OPTIONS') {
         res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
@@ -1921,25 +1933,49 @@ export default async function handler(req, res) {
       }
       const targetHost = cleanExternalHost(u.searchParams.get('host')) || DEFAULT_TUNNEL_HOST;
       if (!targetHost) return sendJson(res, 400, { ok: false, error: 'missing tunnel host' });
-      const proto = isFlyTunnelHost(targetHost) ? 'http' : 'https';
-      const targetUrl = `${proto}://${targetHost}/api/custom-captions${u.search}`;
       const rawBody = (method === 'POST' || method === 'PUT') ? await readRawBody(req) : undefined;
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const callHost = async (h, timeoutMs = 8000) => {
+        const proto = isFlyTunnelHost(h) ? 'http' : 'https';
+        const targetUrl = `${proto}://${h}/api/custom-captions${u.search}`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const up = await fetch(targetUrl, {
+            method,
+            signal: ctrl.signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: rawBody && rawBody.length ? rawBody : undefined,
+          });
+          return { status: up.status, txt: await up.text() };
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+      const hosts = [targetHost];
+      if (DEFAULT_RENDER_HOST && !hosts.includes(DEFAULT_RENDER_HOST)) hosts.push(DEFAULT_RENDER_HOST);
+      if (DEFAULT_FLY_HOST && !hosts.includes(DEFAULT_FLY_HOST)) hosts.push(DEFAULT_FLY_HOST);
       try {
-        const up = await fetch(targetUrl, {
-          method,
-          signal: ctrl.signal,
-          headers: { 'Content-Type': 'application/json' },
-          body: rawBody && rawBody.length ? rawBody : undefined,
-        });
-        const txt = await up.text();
-        res.writeHead(up.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-        return res.end(txt);
+        if (method === 'GET') {
+          let lastErr = null;
+          for (const h of hosts) {
+            try {
+              const r = await callHost(h, 8000);
+              res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+              return res.end(r.txt);
+            } catch (e) { lastErr = e; }
+          }
+          throw lastErr || new Error('no host reachable');
+        }
+        const results = await Promise.allSettled(hosts.map((h, i) => callHost(h, i === 0 ? 8000 : 5000)));
+        const firstOk = results.find((r) => r.status === 'fulfilled' && r.value.status < 500) || results.find((r) => r.status === 'fulfilled');
+        if (firstOk) {
+          res.writeHead(firstOk.value.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          return res.end(firstOk.value.txt);
+        }
+        const firstErr = results.find((r) => r.status === 'rejected')?.reason;
+        throw firstErr || new Error('all mitm hosts unreachable');
       } catch (e) {
         return sendJson(res, 502, { ok: false, error: 'mitm unreachable: ' + (e && e.message ? e.message : String(e)) });
-      } finally {
-        clearTimeout(timer);
       }
     }
 
