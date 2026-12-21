@@ -5030,6 +5030,28 @@ function startWeb(webPort) {
           res.writeHead(200, admHeaders);
           return res.end(JSON.stringify({ ok: true, removed, revoked: [...revokedUsers.values()] }));
         }
+        if (req.method === 'POST' && u.pathname === '/api/admin/delete-user') {
+          let body = {};
+          try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
+          const cleanKey = String(body.key || '').trim();
+          const cleanUid = String(body.uid || '').trim();
+          const cleanU = String(body.username || '').trim().replace(/^@/, '').toLowerCase();
+          const cleanIp = String(body.ip || '').replace(/^::ffff:/, '').trim();
+          let deleted = 0;
+          for (const [k, uItem] of [...trackedUsers.entries()]) {
+            if ((cleanKey && k === cleanKey)
+                || (cleanUid && uItem.uid === cleanUid)
+                || (cleanU && uItem.username === cleanU)
+                || (cleanIp && uItem.ip === cleanIp)) {
+              trackedUsers.delete(k);
+              deleted++;
+            }
+          }
+          restoreTarget(body);
+          if (deleted) scheduleGistSave();
+          res.writeHead(200, admHeaders);
+          return res.end(JSON.stringify({ ok: true, deleted, revoked: [...revokedUsers.values()] }));
+        }
         if (req.method === 'POST' && u.pathname === '/api/admin/revoked-replace') {
           let body = {};
           try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }

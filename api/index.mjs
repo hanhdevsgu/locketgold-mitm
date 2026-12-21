@@ -298,7 +298,7 @@ async function loadData(isAuto=false){
       '<td>'+esc(u.hits||0)+'</td>'+
       '<td style="font-size:12px">'+esc(st.label)+'</td>'+
       '<td><span class="badge b-ok">Đang dùng Gold</span></td>'+
-      '<td><button class="btn-red" data-rev-uid="'+esc(u.uid||'')+'" data-rev-user="'+esc(u.username||'')+'" data-rev-ip="'+esc(u.ip||'')+'">🗑️ Xóa</button></td>'+
+      '<td><div class="row" style="gap:6px"><button class="btn-red" data-rev-uid="'+esc(u.uid||'')+'" data-rev-user="'+esc(u.username||'')+'" data-rev-ip="'+esc(u.ip||'')+'">🔒 Khóa</button><button class="btn-ghost" data-del-key="'+esc(u.key||'')+'" data-del-uid="'+esc(u.uid||'')+'" data-del-user="'+esc(u.username||'')+'" data-del-ip="'+esc(u.ip||'')+'">🗑️ Xóa</button></div></td>'+
       '</tr>';
     }).join(''):'<tr><td colspan="8" style="color:#94A3B8">Chưa có tài khoản nào đang kết nối.</td></tr>';
     document.getElementById('rBody').innerHTML=rev.length?rev.map(x=>'<tr>'+
@@ -307,15 +307,17 @@ async function loadData(isAuto=false){
       '<td style="font-family:monospace">'+esc(x.ip||'—')+'</td>'+
       '<td>'+esc(x.reason||'')+'</td>'+
       '<td style="font-size:11.5px">'+esc((x.revokedAt||'').replace('T',' ').slice(0,19))+'</td>'+
-      '<td><button class="btn-green" data-rest-id="'+esc(x.id||'')+'">↩️ Khôi phục</button></td>'+
-      '</tr>').join(''):'<tr><td colspan="6" style="color:#94A3B8">Chưa có tài khoản nào bị vô hiệu hóa.</td></tr>';
-  }catch(e){msg.innerHTML='<span style="color:#F87171">Lỗi: '+esc(e.message)+'</span>';}
+      '<td><div class="row" style="gap:6px"><button class="btn-green" data-rest-id="'+esc(x.id||'')+'">🔓 Mở lại</button><button class="btn-ghost" data-del-uid="'+esc(x.uid||'')+'" data-del-user="'+esc(x.username||'')+'" data-del-ip="'+esc(x.ip||'')+'" data-del-id="'+esc(x.id||'')+'">🗑️ Xóa</button></div></td>'+
+      '</tr>').join(''):'<tr><td colspan="6" style="color:#94A3B8">Chưa có tài khoản nào bị khóa.</td></tr>';
+  }catch(e){if(!isAuto)msg.innerHTML='<span style="color:#F87171">Lỗi: '+esc(e.message)+'</span>';}
 }
 document.addEventListener('click',function(ev){
   const rb=ev.target&&ev.target.closest?ev.target.closest('[data-rev-uid],[data-rev-user],[data-rev-ip]'):null;
   if(rb){revokeItem({uid:rb.getAttribute('data-rev-uid')||'',username:rb.getAttribute('data-rev-user')||'',ip:rb.getAttribute('data-rev-ip')||''});return;}
   const rsb=ev.target&&ev.target.closest?ev.target.closest('[data-rest-id]'):null;
-  if(rsb){restoreItem({id:rsb.getAttribute('data-rest-id')||''});}
+  if(rsb){restoreItem({id:rsb.getAttribute('data-rest-id')||''});return;}
+  const db=ev.target&&ev.target.closest?ev.target.closest('[data-del-key],[data-del-uid],[data-del-user],[data-del-ip],[data-del-id]'):null;
+  if(db){deleteUserItem({key:db.getAttribute('data-del-key')||'',id:db.getAttribute('data-del-id')||'',uid:db.getAttribute('data-del-uid')||'',username:db.getAttribute('data-del-user')||'',ip:db.getAttribute('data-del-ip')||''});}
 });
 async function revokeItem(obj){
   const msg=document.getElementById('msg');
@@ -340,7 +342,13 @@ async function restoreItem(obj){
   const msg=document.getElementById('msg');
   const r=await fetch('/api/admin/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
   const d=await r.json();
-  if(d&&d.ok){msg.innerHTML='<span style="color:#34D399">✓ Đã mở lại Locket Gold.</span>';loadData();}
+  if(d&&d.ok){msg.innerHTML='<span style="color:#34D399">🔓 Đã mở lại Locket Gold.</span>';loadData();}
+}
+async function deleteUserItem(obj){
+  const msg=document.getElementById('msg');
+  const r=await fetch('/api/admin/delete-user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
+  const d=await r.json();
+  if(d&&d.ok){msg.innerHTML='<span style="color:#34D399">🗑️ Đã xóa sạch khỏi danh sách (nếu vào lại sẽ sạch như mới).</span>';loadData();}
 }
 async function logout(){await fetch('/api/admin/logout',{method:'POST'});location.reload();}
 loadData();
@@ -2366,7 +2374,7 @@ export default async function handler(req, res) {
         }
         return sendJson(res, 502, { ok: false, error: 'MITM server unreachable' });
       }
-      if ((pathname === '/api/admin/revoke' || pathname === '/api/admin/restore') && method === 'POST') {
+      if ((pathname === '/api/admin/revoke' || pathname === '/api/admin/restore' || pathname === '/api/admin/delete-user') && method === 'POST') {
         const raw = await readRawBody(req);
         let body = {};
         try { body = JSON.parse(raw.toString('utf8') || '{}'); } catch { body = {}; }
@@ -2376,7 +2384,7 @@ export default async function handler(req, res) {
             if (found && found.uid) body.uid = found.uid;
           } catch { /* bo qua */ }
         }
-        const sub = pathname === '/api/admin/revoke' ? '/api/admin/revoke' : '/api/admin/restore';
+        const sub = pathname === '/api/admin/revoke' ? '/api/admin/revoke' : (pathname === '/api/admin/delete-user' ? '/api/admin/delete-user' : '/api/admin/restore');
         const primary = await callMitmAdmin(hosts[0], 'POST', sub, body, 8000);
         if (primary.status === 200 && primary.json && Array.isArray(primary.json.revoked)) {
           vercelRevokedCache.list = primary.json.revoked;
