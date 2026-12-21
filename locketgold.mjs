@@ -1364,7 +1364,7 @@ function normalizeCaptionHex(hexStr, fallback = '#FFF3B8') {
 
 const CUSTOM_CAPTIONS_FILE = path.join(DATA_DIR, 'custom-captions.json');
 const SERVER_BOOT_ID = crypto.randomBytes(6).toString('hex');
-let customCaptions = { items: [], overrides: {}, onlyCustom: false };
+let customCaptions = { items: [], overrides: {}, hiddenIds: [], onlyCustom: false };
 
 function sanitizeCustomCaption(raw, fallbackId = null) {
   if (!raw || typeof raw !== 'object') return null;
@@ -1403,7 +1403,12 @@ function loadCustomCaptions() {
       const clean = sanitizeCustomCaption(v, k);
       if (clean) nextOverrides[k] = clean;
     }
-    customCaptions = { items: nextItems, overrides: nextOverrides, onlyCustom: Boolean(raw?.onlyCustom) };
+    const nextHidden = [];
+    for (const hid of (Array.isArray(raw?.hiddenIds) ? raw.hiddenIds : [])) {
+      const s = String(hid || '').trim();
+      if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(s) && !nextHidden.includes(s)) nextHidden.push(s);
+    }
+    customCaptions = { items: nextItems, overrides: nextOverrides, hiddenIds: nextHidden, onlyCustom: Boolean(raw?.onlyCustom) };
   } catch { /* bo qua */ }
 }
 loadCustomCaptions();
@@ -1416,6 +1421,7 @@ function customCaptionsResponseObj() {
     onlyCustom: Boolean(customCaptions.onlyCustom),
     items: customCaptions.items,
     overrides: customCaptions.overrides,
+    hiddenIds: Array.isArray(customCaptions.hiddenIds) ? customCaptions.hiddenIds : [],
   };
 }
 function saveCustomCaptions() {
@@ -1432,6 +1438,7 @@ function saveCustomCaptions() {
 
 function effectiveStudioCaptionSeeds() {
   const seen = new Set();
+  const hidden = new Set(Array.isArray(customCaptions.hiddenIds) ? customCaptions.hiddenIds : []);
   const out = [];
   for (const c of customCaptions.items) {
     if (!c || seen.has(c.id)) continue;
@@ -1440,6 +1447,7 @@ function effectiveStudioCaptionSeeds() {
   }
   if (customCaptions.onlyCustom) return out;
   for (const s of loadStudioCaptionSeeds()) {
+    if (hidden.has(s.id)) continue;
     const ov = customCaptions.overrides[s.id];
     const merged = ov ? { ...s, vi: ov.vi, en: ov.en, emoji: ov.emoji, bg: ov.bg, tc: ov.tc, category: 'Tự tạo ✨' } : s;
     if (seen.has(merged.id)) continue;
@@ -1532,6 +1540,13 @@ function applyCustomOverridesToList(list) {
 
 function mergeStudioOverlayList(list, templateSample = null, categoryList = null) {
   if (!Array.isArray(list)) return 0;
+  const hidden = new Set(Array.isArray(customCaptions.hiddenIds) ? customCaptions.hiddenIds : []);
+  if (hidden.size > 0) {
+    for (let i = list.length - 1; i >= 0; i--) {
+      const id = String(list[i]?.overlay_id || list[i]?.id || '');
+      if (id && hidden.has(id)) list.splice(i, 1);
+    }
+  }
   if (customCaptions.onlyCustom && customCaptions.items.length > 0) {
     for (let i = list.length - 1; i >= 0; i--) {
       const it = list[i];
@@ -4680,12 +4695,31 @@ function startWeb(webPort) {
               const clean = sanitizeCustomCaption(v, k);
               if (clean) nextOv[k] = clean;
             }
-            customCaptions = { items: nextItems, overrides: nextOv, onlyCustom: Boolean(body.onlyCustom) };
+            const nextHidden = [];
+            for (const hid of (Array.isArray(body.hiddenIds) ? body.hiddenIds : [])) {
+              const s = String(hid || '').trim();
+              if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(s) && !nextHidden.includes(s)) nextHidden.push(s);
+            }
+            customCaptions = { items: nextItems, overrides: nextOv, hiddenIds: nextHidden, onlyCustom: Boolean(body.onlyCustom) };
           } else if (action === 'set_mode') {
             customCaptions.onlyCustom = Boolean(body.onlyCustom);
           } else if (action === 'clear_custom') {
             customCaptions.items = [];
-            if (body.all) customCaptions.overrides = {};
+            if (body.all) { customCaptions.overrides = {}; customCaptions.hiddenIds = []; }
+          } else if (action === 'hide_preset') {
+            const hid = String(body.id || '').trim();
+            if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(hid)) {
+              if (!Array.isArray(customCaptions.hiddenIds)) customCaptions.hiddenIds = [];
+              if (!customCaptions.hiddenIds.includes(hid)) customCaptions.hiddenIds.push(hid);
+              delete customCaptions.overrides[hid];
+            }
+          } else if (action === 'unhide_preset') {
+            const hid = String(body.id || '').trim();
+            if (Array.isArray(customCaptions.hiddenIds)) {
+              customCaptions.hiddenIds = customCaptions.hiddenIds.filter((x) => x !== hid);
+            }
+          } else if (action === 'unhide_all') {
+            customCaptions.hiddenIds = [];
           } else if (action === 'batch_upsert') {
             const rows = Array.isArray(body.items) ? body.items : [];
             const cleaned = [];
@@ -4740,9 +4774,14 @@ function startWeb(webPort) {
         }
         if (req.method === 'DELETE') {
           const delId = String(u.searchParams.get('id') || '').trim();
+          const hidePreset = u.searchParams.get('hide') === '1';
           if (delId) {
             customCaptions.items = customCaptions.items.filter((x) => x.id !== delId);
             delete customCaptions.overrides[delId];
+            if (hidePreset && !delId.startsWith('caption:lg_u_')) {
+              if (!Array.isArray(customCaptions.hiddenIds)) customCaptions.hiddenIds = [];
+              if (!customCaptions.hiddenIds.includes(delId)) customCaptions.hiddenIds.push(delId);
+            }
             saveCustomCaptions();
           }
           res.writeHead(200, corsHeaders);

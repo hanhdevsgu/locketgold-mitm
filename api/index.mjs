@@ -1260,7 +1260,10 @@ function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
 
       <div style="margin-top:14px;padding-top:12px;border-top:1.5px dashed rgba(101,72,61,.2)">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <b style="font-size:13.5px">📌 Danh sách caption bạn đã tự tạo (<span id="ccCount">0</span>/60)</b>
+          <div>
+            <b style="font-size:13.5px">📌 Danh sách caption bạn đã tự tạo (<span id="ccCount">0</span>/60)</b>
+            <div style="font-size:12px;color:#065F46;font-weight:800;margin-top:2px">Tổng trên app Locket: <span id="ccTotalCount">216</span> mẫu <span id="ccTotalBreak" style="color:var(--cocoa-muted);font-weight:700">(216 mặc định + 0 tự tạo)</span></div>
+          </div>
           <button type="button" onclick="clearCustomCaps()" style="border:1.5px solid rgba(185,28,28,.25);background:#FEF2F2;color:#B91C1C;border-radius:10px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit">🗑️ Xóa hết tự tạo</button>
         </div>
         <div id="ccList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
@@ -1268,16 +1271,19 @@ function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
       </div>
 
       <details id="ccLegacyWrap" style="margin-top:12px">
-        <summary style="cursor:pointer;font-size:12px;color:var(--cocoa-muted);font-weight:800">📦 Tùy chọn phụ: Chỉnh lại từ 216 mẫu có sẵn (chỉ dùng khi TẮT chế độ ẩn 216)...</summary>
-        <input id="ccSearch" placeholder="Tìm trong 216 mẫu (tình yêu, deadline, cafe...)" oninput="renderPresetCaps()" style="margin-top:8px">
-        <div id="ccPresets" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px;max-height:220px;overflow:auto"></div>
+        <summary style="cursor:pointer;font-size:12px;color:var(--cocoa-muted);font-weight:800">📦 Quản lý 216 mẫu có sẵn (Sửa hoặc Xóa bớt từng mẫu)...</summary>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+          <input id="ccSearch" placeholder="Tìm trong 216 mẫu (tình yêu, deadline, cafe...)" oninput="renderPresetCaps()" style="flex:1 1 200px;margin-top:0">
+          <button type="button" id="ccUnhideAllBtn" onclick="unhideAllPresets()" style="display:none;height:38px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(6,95,70,.3);background:#ECFDF5;color:#065F46;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">↩️ Khôi phục mẫu đã xóa (<span id="ccHiddenCount">0</span>)</button>
+        </div>
+        <div id="ccPresets" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin-top:8px;max-height:260px;overflow:auto"></div>
       </details>
     </div>`;
 }
 
 function renderCustomCaptionScript() {
   return `
-let ccState={items:[],overrides:{},onlyCustom:false}, ccPresets=[], ccById={};
+let ccState={items:[],overrides:{},hiddenIds:[],onlyCustom:false}, ccPresets=[], ccById={};
 function ccGetRh(){
   const el=document.getElementById('rh');
   let stored='';try{stored=localStorage.getItem('lg_render_host')||'';}catch(_){}
@@ -1290,7 +1296,7 @@ function ccEndpoint(q){
   return '/api/custom-captions'+(q||'')+(rh?((q?'&':'?')+'host='+encodeURIComponent(rh)):'');
 }
 function saveLocalCc(d){
-  try{localStorage.setItem('lg_custom_captions',JSON.stringify({items:d.items||[],overrides:d.overrides||{},onlyCustom:Boolean(d.onlyCustom)}));}catch(_){}
+  try{localStorage.setItem('lg_custom_captions',JSON.stringify({items:d.items||[],overrides:d.overrides||{},hiddenIds:d.hiddenIds||[],onlyCustom:Boolean(d.onlyCustom)}));}catch(_){}
 }
 function loadLocalCc(){try{return JSON.parse(localStorage.getItem('lg_custom_captions')||'null');}catch(_){return null;}}
 function ccEsc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
@@ -1352,38 +1358,55 @@ function renderCcList(){
   const list=document.getElementById('ccList');
   const empty=document.getElementById('ccEmpty');
   const cnt=document.getElementById('ccCount');
+  const totalEl=document.getElementById('ccTotalCount');
+  const breakEl=document.getElementById('ccTotalBreak');
   if(!list)return;
   const userItems=ccState.items||[];
   const ovItems=Object.values(ccState.overrides||{});
+  const hiddenSet=new Set(ccState.hiddenIds||[]);
+  const baseCount=ccState.onlyCustom?0:Math.max(0,(ccPresets.length||216)-hiddenSet.size);
+  const totalLocket=baseCount+userItems.length;
+  if(totalEl)totalEl.textContent=String(totalLocket);
+  if(breakEl)breakEl.textContent=ccState.onlyCustom?'(chỉ hiện tự tạo, đã ẩn 216 mặc định)':'('+baseCount+' mặc định + '+userItems.length+' tự tạo'+(ovItems.length?', đã sửa '+ovItems.length:'')+')';
+  const unhideBtn=document.getElementById('ccUnhideAllBtn');
+  const hiddenCnt=document.getElementById('ccHiddenCount');
+  if(hiddenCnt)hiddenCnt.textContent=String(hiddenSet.size);
+  if(unhideBtn)unhideBtn.style.display=hiddenSet.size?'inline-flex':'none';
   const all=[...userItems, ...ovItems];
   if(cnt)cnt.textContent=String(userItems.length);
   if(empty)empty.style.display=all.length?'none':'block';
   list.innerHTML=all.map((it)=>{
     const c1=(it.bg&&it.bg[0])||'#FFF3B8', c2=(it.bg&&it.bg[1])||c1, tc=(it.tc||'#3D2921FF').slice(0,7);
     ccById[it.id]={id:it.id,vi:it.vi||'',emoji:it.emoji||'✨',bg1:c1,bg2:c2,tc};
-    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1.5px solid rgba(101,72,61,.2);background:linear-gradient(135deg,'+c1+','+c2+');color:'+tc+';font-size:12px;font-weight:800;">'+
+    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1.5px solid rgba(101,72,61,.2);background:linear-gradient(135deg,'+c1+','+c2+');color:'+tc+';font-size:12px;font-weight:800;">'+
       ccEsc(it.emoji)+' '+ccEsc(it.vi)+
-      ' <button type="button" data-cc-edit="'+ccEsc(it.id)+'" style="border:none;background:rgba(255,255,255,.65);border-radius:999px;padding:1px 6px;font-size:11px;cursor:pointer">✏️</button>'+
-      ' <button type="button" data-cc-del="'+ccEsc(it.id)+'" style="border:none;background:rgba(0,0,0,.18);color:#fff;border-radius:999px;width:18px;height:18px;line-height:16px;font-size:11px;cursor:pointer">×</button></span>';
+      ' <button type="button" data-cc-edit="'+ccEsc(it.id)+'" style="border:none;background:rgba(255,255,255,.8);color:#3D2921;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer">✏️ Sửa</button>'+
+      ' <button type="button" data-cc-del="'+ccEsc(it.id)+'" style="border:none;background:rgba(185,28,28,.85);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer">🗑️ Xóa</button></span>';
   }).join('');
   renderCcModeUi();
 }
 function renderPresetCaps(){
   const wrap=document.getElementById('ccPresets');
   if(!wrap)return;
+  const hiddenSet=new Set(ccState.hiddenIds||[]);
   const q=(document.getElementById('ccSearch')?.value||'').trim().toLowerCase();
   const rows=ccPresets.filter((c)=>!q||(c.text+' '+(c.category||'')).toLowerCase().includes(q)).slice(0,60);
   wrap.innerHTML=rows.map((c)=>{
     const oid='caption:lg_'+c.id;
+    const isHidden=hiddenSet.has(oid);
     const ov=ccState.overrides&&ccState.overrides[oid];
     const txt=ov?ov.vi:c.text, em=ov?ov.emoji:(c.emoji||'✨');
     const c1=(ov&&ov.bg&&ov.bg[0])||c.bgColor||'#FFF3B8';
     const c2=(ov&&ov.bg&&ov.bg[1])||c.bgColor||'#FFE58F';
     const tc=((ov&&ov.tc)||c.textColor||'#3D2921').slice(0,7);
     ccById[oid]={id:oid,vi:txt||'',emoji:em||'✨',bg1:c1,bg2:c2,tc};
-    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;border-radius:12px;border:1px solid rgba(101,72,61,.15);background:linear-gradient(135deg,'+c1+','+c2+');color:'+tc+';font-size:12px;font-weight:800">'+
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 9px;border-radius:12px;border:1px solid rgba(101,72,61,.15);background:linear-gradient(135deg,'+c1+','+c2+');color:'+tc+';font-size:12px;font-weight:800;'+(isHidden?'opacity:.45;text-decoration:line-through;':'')+'">'+
       '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ccEsc(em)+' '+ccEsc(txt)+'</span>'+
-      '<button type="button" data-cc-edit="'+ccEsc(oid)+'" style="border:none;background:rgba(255,255,255,.75);color:#3D2921;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0">✏️ Sửa</button></div>';
+      '<div style="display:flex;gap:4px;flex-shrink:0">'+
+        (isHidden
+          ? '<button type="button" data-cc-unhide="'+ccEsc(oid)+'" style="border:none;background:#ECFDF5;color:#065F46;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer">↩️ Khôi phục</button>'
+          : '<button type="button" data-cc-edit="'+ccEsc(oid)+'" style="border:none;background:rgba(255,255,255,.8);color:#3D2921;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">✏️</button><button type="button" data-cc-hide="'+ccEsc(oid)+'" style="border:none;background:rgba(185,28,28,.85);color:#fff;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">🗑️</button>')+
+      '</div></div>';
   }).join('');
 }
 document.getElementById('customCapCard')?.addEventListener('click',(ev)=>{
@@ -1403,7 +1426,11 @@ document.getElementById('customCapCard')?.addEventListener('click',(ev)=>{
   const eb=ev.target.closest('[data-cc-edit]');
   if(eb){editCcById(eb.getAttribute('data-cc-edit'));return;}
   const db=ev.target.closest('[data-cc-del]');
-  if(db){delCustomCap(db.getAttribute('data-cc-del'));}
+  if(db){delCustomCap(db.getAttribute('data-cc-del'));return;}
+  const hb=ev.target.closest('[data-cc-hide]');
+  if(hb){toggleHidePreset(hb.getAttribute('data-cc-hide'),true);return;}
+  const uhb=ev.target.closest('[data-cc-unhide]');
+  if(uhb){toggleHidePreset(uhb.getAttribute('data-cc-unhide'),false);}
 });
 async function toggleOnlyCustom(checked){
   const msg=document.getElementById('ccMsg');
@@ -1474,7 +1501,24 @@ async function delCustomCap(id){
   try{
     const r=await fetch(ccEndpoint('?id='+encodeURIComponent(id)),{method:'DELETE'});
     const d=await r.json();
-    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();msg.innerHTML='<span style="color:#065F46">✓ Đã xóa / khôi phục.</span>';}
+    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();msg.innerHTML='<span style="color:#065F46">✓ Đã xóa khỏi danh sách Locket.</span>';}
+  }catch(_){}
+}
+async function toggleHidePreset(id,hide){
+  const msg=document.getElementById('ccMsg');
+  msg.textContent=hide?'⏳ Đang xóa mẫu khỏi Locket...':'⏳ Đang khôi phục mẫu...';
+  try{
+    const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:hide?'hide_preset':'unhide_preset',id})});
+    const d=await r.json();
+    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();msg.innerHTML=hide?'<span style="color:#065F46">✓ Đã xóa mẫu này khỏi app Locket (tổng còn '+document.getElementById('ccTotalCount').textContent+' mẫu).</span>':'<span style="color:#065F46">✓ Đã khôi phục mẫu này vào app Locket.</span>';}
+  }catch(e){msg.innerHTML='<span style="color:#DC2626">Lỗi mạng: '+ccEsc(e.message)+'</span>';}
+}
+async function unhideAllPresets(){
+  const msg=document.getElementById('ccMsg');
+  try{
+    const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unhide_all'})});
+    const d=await r.json();
+    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();msg.innerHTML='<span style="color:#065F46">✓ Đã khôi phục đủ 216 mẫu mặc định.</span>';}
   }catch(_){}
 }
 async function clearCustomCaps(){
