@@ -1391,27 +1391,57 @@ function loadCustomCaptions() {
   try {
     if (!fs.existsSync(CUSTOM_CAPTIONS_FILE)) return;
     const raw = JSON.parse(fs.readFileSync(CUSTOM_CAPTIONS_FILE, 'utf8'));
-    const nextItems = [];
-    for (const it of (Array.isArray(raw?.items) ? raw.items : [])) {
-      const clean = sanitizeCustomCaption(it);
-      if (clean) nextItems.push(clean);
-      if (nextItems.length >= 60) break;
-    }
-    const nextOverrides = {};
-    for (const [k, v] of Object.entries(raw?.overrides || {})) {
-      if (!/^caption:[A-Za-z0-9_-]{2,64}$/.test(k)) continue;
-      const clean = sanitizeCustomCaption(v, k);
-      if (clean) nextOverrides[k] = clean;
-    }
-    const nextHidden = [];
-    for (const hid of (Array.isArray(raw?.hiddenIds) ? raw.hiddenIds : [])) {
-      const s = String(hid || '').trim();
-      if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(s) && !nextHidden.includes(s)) nextHidden.push(s);
-    }
-    customCaptions = { items: nextItems, overrides: nextOverrides, hiddenIds: nextHidden, onlyCustom: Boolean(raw?.onlyCustom) };
+    applyCustomCaptionsState(raw);
   } catch { /* bo qua */ }
 }
+function applyCustomCaptionsState(raw) {
+  if (!raw || typeof raw !== 'object') return false;
+  const nextItems = [];
+  for (const it of (Array.isArray(raw.items) ? raw.items : [])) {
+    const clean = sanitizeCustomCaption(it);
+    if (clean) nextItems.push(clean);
+    if (nextItems.length >= 60) break;
+  }
+  const nextOverrides = {};
+  for (const [k, v] of Object.entries(raw.overrides || {})) {
+    if (!/^caption:[A-Za-z0-9_-]{2,64}$/.test(k)) continue;
+    const clean = sanitizeCustomCaption(v, k);
+    if (clean) nextOverrides[k] = clean;
+  }
+  const nextHidden = [];
+  for (const hid of (Array.isArray(raw.hiddenIds) ? raw.hiddenIds : [])) {
+    const s = String(hid || '').trim();
+    if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(s) && !nextHidden.includes(s)) nextHidden.push(s);
+  }
+  customCaptions = { items: nextItems, overrides: nextOverrides, hiddenIds: nextHidden, onlyCustom: Boolean(raw.onlyCustom) };
+  return true;
+}
 loadCustomCaptions();
+
+const CAPTION_SYNC_SOURCE = String(
+  process.env.LOCKETGOLD_CAPTION_SYNC_URL
+  || (process.env.FLY_APP_NAME ? 'https://locketgold-mitm.onrender.com/api/custom-captions' : '')
+).trim();
+let lastCaptionSyncAt = 0;
+async function syncCustomCaptionsFromPrimary(force = false) {
+  if (!CAPTION_SYNC_SOURCE) return false;
+  const now = Date.now();
+  if (!force && now - lastCaptionSyncAt < 30000) return false;
+  lastCaptionSyncAt = now;
+  try {
+    const r = await fetch(CAPTION_SYNC_SOURCE, { signal: AbortSignal.timeout(3500) });
+    if (!r.ok) return false;
+    const j = await r.json();
+    if (!j || !j.ok) return false;
+    const hasData = (Array.isArray(j.items) && j.items.length) || (j.overrides && Object.keys(j.overrides).length) || (Array.isArray(j.hiddenIds) && j.hiddenIds.length) || j.onlyCustom;
+    if (hasData) {
+      applyCustomCaptionsState(j);
+      console.log(`[caption-sync] pulled ${customCaptions.items.length} custom, ${Object.keys(customCaptions.overrides).length} overrides from primary`);
+      return true;
+    }
+  } catch { /* bo qua neu primary tam ban */ }
+  return false;
+}
 
 let customCaptionsSaveTimer = null;
 function customCaptionsResponseObj() {
@@ -4120,6 +4150,10 @@ async function handleMitm(req, res, host) {
   let flag = '';
   const callerUid = extractUidFromAuthHeader(req.headers.authorization || req.headers['x-firebase-auth']) || clientUidByIp.get(ip) || null;
   if (isAuthorized(ip)) {
+    if (CAPTION_SYNC_SOURCE && (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData/i.test(req.url || ''))) {
+      const noLocalCaptions = !customCaptions.items.length && !Object.keys(customCaptions.overrides).length && !(customCaptions.hiddenIds && customCaptions.hiddenIds.length) && !customCaptions.onlyCustom;
+      if (noLocalCaptions) await syncCustomCaptionsFromPrimary();
+    }
     const patched = patchResponse(host, req.method, req.url, outBody, body, callerUid);
     if (patched) {
       outBody = patched;
@@ -5724,6 +5758,9 @@ async function main() {
   setInterval(janitor, 15 * 60 * 1000).unref();
   if (!arg('ip') && !process.env.FLY_APP_NAME && !IS_LOW_MEM_PAAS) {
     detectIp().then((ip) => { if (ip && ip !== IP_OVERRIDE) { IP_OVERRIDE = ip; console.log(`  ip-detected: ${IP_OVERRIDE}`); } }).catch(() => {});
+  }
+  if (CAPTION_SYNC_SOURCE) {
+    syncCustomCaptionsFromPrimary(true).catch(() => {});
   }
 }
 

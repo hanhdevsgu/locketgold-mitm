@@ -1598,7 +1598,7 @@ async function clearCustomCaps(){
   try{
     const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'clear_custom'})});
     const d=await r.json();
-    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();msg.innerHTML='<span style="color:#065F46">✓ Đã xóa toàn bộ danh sách caption tự tạo.</span>';}
+    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();msg.innerHTML='<span style="color:#065F46">✓ Đã xóa toàn bộ danh sách caption tự tạo.</span>';}
   }catch(_){}
 }
 (async function initCustomCaps(){
@@ -1611,8 +1611,10 @@ async function clearCustomCaps(){
     if(rPre&&Array.isArray(rPre.captions)){ccPresets=rPre.captions;}
     if(rCap&&rCap.ok){
       const loc=loadLocalCc();
-      if((!rCap.items||!rCap.items.length)&&(!rCap.overrides||!Object.keys(rCap.overrides).length)&&!rCap.onlyCustom&&loc&&((loc.items&&loc.items.length)||Object.keys(loc.overrides||{}).length||loc.onlyCustom)){
-        const r2=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'replace_all',items:loc.items||[],overrides:loc.overrides||{},onlyCustom:Boolean(loc.onlyCustom)})}).then(r=>r.json()).catch(()=>null);
+      const srvEmpty=(!rCap.items||!rCap.items.length)&&(!rCap.overrides||!Object.keys(rCap.overrides).length)&&(!rCap.hiddenIds||!rCap.hiddenIds.length)&&!rCap.onlyCustom;
+      const locHas=loc&&((loc.items&&loc.items.length)||Object.keys(loc.overrides||{}).length||(loc.hiddenIds&&loc.hiddenIds.length)||loc.onlyCustom);
+      if(srvEmpty&&locHas){
+        const r2=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'replace_all',items:loc.items||[],overrides:loc.overrides||{},hiddenIds:loc.hiddenIds||[],onlyCustom:Boolean(loc.onlyCustom)})}).then(r=>r.json()).catch(()=>null);
         ccState=(r2&&r2.ok)?r2:rCap;
         document.getElementById('ccMsg').innerHTML='<span style="color:#065F46">✓ Đã tự khôi phục '+((ccState.items||[]).length)+' caption tự chỉnh lên server.</span>';
       }else{ccState=rCap;saveLocalCc(rCap);}
@@ -2081,14 +2083,31 @@ export default async function handler(req, res) {
           }
           throw lastErr || new Error('no host reachable');
         }
-        const results = await Promise.allSettled(hosts.map((h, i) => callHost(h, i === 0 ? 8000 : 5000)));
-        const firstOk = results.find((r) => r.status === 'fulfilled' && r.value.status < 500) || results.find((r) => r.status === 'fulfilled');
-        if (firstOk) {
-          res.writeHead(firstOk.value.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-          return res.end(firstOk.value.txt);
+        const primaryRes = await callHost(hosts[0], 8000);
+        if (hosts.length > 1 && primaryRes.status >= 200 && primaryRes.status < 300) {
+          let fullState = null;
+          try { fullState = JSON.parse(primaryRes.txt); } catch { fullState = null; }
+          if (fullState && fullState.ok) {
+            const syncPayload = JSON.stringify({
+              action: 'replace_all',
+              items: fullState.items || [],
+              overrides: fullState.overrides || {},
+              hiddenIds: fullState.hiddenIds || [],
+              onlyCustom: Boolean(fullState.onlyCustom),
+            });
+            await Promise.allSettled(hosts.slice(1).map((h) => {
+              const proto = isFlyTunnelHost(h) ? 'http' : 'https';
+              return fetch(`${proto}://${h}/api/custom-captions`, {
+                method: 'POST',
+                signal: AbortSignal.timeout(6000),
+                headers: { 'Content-Type': 'application/json' },
+                body: syncPayload,
+              });
+            }));
+          }
         }
-        const firstErr = results.find((r) => r.status === 'rejected')?.reason;
-        throw firstErr || new Error('all mitm hosts unreachable');
+        res.writeHead(primaryRes.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(primaryRes.txt);
       } catch (e) {
         return sendJson(res, 502, { ok: false, error: 'mitm unreachable: ' + (e && e.message ? e.message : String(e)) });
       }
