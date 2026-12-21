@@ -157,6 +157,13 @@ async function isRevokedOnVercel({ uid, username, ip } = {}) {
   return matchesRevokedList(vercelRevokedCache.list, { uid, username, ip });
 }
 
+function notifyAdminTrack({ uid, username, ip, source } = {}) {
+  if (!ADMIN_API_KEY) return;
+  const hosts = getMitmHostsOrdered();
+  if (!hosts.length) return;
+  callMitmAdmin(hosts[0], 'POST', '/api/admin/track', { uid, username, ip, source }, 2500).catch(() => {});
+}
+
 function renderAdminLoginPage() {
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -264,7 +271,7 @@ async function loadData(){
     if(r.status===401){location.reload();return;}
     const d=await r.json();
     if(!d||!d.ok){msg.innerHTML='<span style="color:#F87171">'+(esc(d&&d.error||'Lỗi tải dữ liệu'))+'</span>';return;}
-    const users=d.users||[], rev=d.revoked||[];
+    const users=(d.users||[]).filter(u=>!u.revoked), rev=d.revoked||[];
     document.getElementById('uCount').textContent=String(users.length);
     document.getElementById('rCount').textContent=String(rev.length);
     document.getElementById('uBody').innerHTML=users.length?users.map(u=>'<tr>'+
@@ -273,11 +280,9 @@ async function loadData(){
       '<td style="font-family:monospace">'+esc(u.ip||'—')+'</td>'+
       '<td>'+esc(u.source||'—')+'</td>'+
       '<td>'+esc(u.hits||0)+'</td>'+
-      '<td>'+(u.revoked?'<span class="badge b-rev">Đã khóa</span>':'<span class="badge b-ok">Đang dùng Gold</span>')+'</td>'+
-      '<td>'+(u.revoked
-        ?'<button class="btn-green" onclick="restoreItem({uid:\''+esc(u.uid)+'\',username:\''+esc(u.username)+'\',ip:\''+esc(u.ip)+'\'})">↩️ Mở lại</button>'
-        :'<button class="btn-red" onclick="revokeItem({uid:\''+esc(u.uid)+'\',username:\''+esc(u.username)+'\',ip:\''+esc(u.ip)+'\'})">🗑️ Vô hiệu hóa</button>')+'</td>'+
-      '</tr>').join(''):'<tr><td colspan="7" style="color:#94A3B8">Chưa ghi nhận kết nối nào từ lúc server khởi động.</td></tr>';
+      '<td><span class="badge b-ok">Đang dùng Gold</span></td>'+
+      '<td><button class="btn-red" onclick="revokeItem({uid:\''+esc(u.uid)+'\',username:\''+esc(u.username)+'\',ip:\''+esc(u.ip)+'\'})">🗑️ Xóa</button></td>'+
+      '</tr>').join(''):'<tr><td colspan="7" style="color:#94A3B8">Chưa có tài khoản nào đang kết nối.</td></tr>';
     document.getElementById('rBody').innerHTML=rev.length?rev.map(x=>'<tr>'+
       '<td><b>'+(x.username?'@'+esc(x.username):'—')+'</b></td>'+
       '<td style="font-family:monospace;font-size:11.5px">'+esc(x.uid||'—')+'</td>'+
@@ -2551,6 +2556,8 @@ export default async function handler(req, res) {
       if (await isRevokedOnVercel({ uid: found.uid, username })) {
         return sendJson(res, 403, { success: false, msg: 'Tài khoản này đã bị Admin vô hiệu hóa Locket Gold.' });
       }
+      const reqClientIp = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket?.remoteAddress || '').trim();
+      notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile' });
       const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode });
       return sendJson(res, 200, {
         success: true,
@@ -2583,6 +2590,8 @@ export default async function handler(req, res) {
       if (await isRevokedOnVercel({ uid: found.uid, username })) {
         return sendJson(res, 403, { success: false, msg: 'Tài khoản này đã bị Admin vô hiệu hóa Locket Gold.' });
       }
+      const reqClientIp = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket?.remoteAddress || '').trim();
+      notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile' });
       const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode });
       const xml = buildMobileconfig({ token, username, mitmIp, dohMode, origin });
       const buf = Buffer.from(xml, 'utf8');
@@ -2665,6 +2674,7 @@ export default async function handler(req, res) {
         if (await isRevokedOnVercel({ uid: verified.uid, username: verified.username, ip: clientIp })) {
           try { answer = await forwardDohHttps(query); } catch { answer = buildDnsResponse(query, [], 2); }
         } else {
+          notifyAdminTrack({ uid: verified.uid, username: verified.username, ip: clientIp, source: 'doh' });
           const rawTargetIp = (verified.dohMode === 'vercel' && isValidIpv4(DEFAULT_MITM_IP) && !verified.mitmIp)
             ? DEFAULT_MITM_IP
             : (verified.mitmIp || DEFAULT_MITM_IP);

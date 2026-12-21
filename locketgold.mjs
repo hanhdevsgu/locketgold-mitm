@@ -1454,8 +1454,86 @@ function customCaptionsResponseObj() {
     hiddenIds: Array.isArray(customCaptions.hiddenIds) ? customCaptions.hiddenIds : [],
   };
 }
+const GIST_ID = String(process.env.LOCKETGOLD_GIST_ID || '').trim();
+const GIST_TOKEN = String(process.env.LOCKETGOLD_GIST_TOKEN || '').trim();
+let gistSaveTimer = null;
+let gistLastSyncAt = 0;
+
+function scheduleGistSave() {
+  if (!GIST_ID || !GIST_TOKEN) return;
+  if (gistSaveTimer) return;
+  gistSaveTimer = setTimeout(async () => {
+    gistSaveTimer = null;
+    try {
+      const stateObj = {
+        updatedAt: new Date().toISOString(),
+        customCaptions: {
+          items: customCaptions.items,
+          overrides: customCaptions.overrides,
+          hiddenIds: Array.isArray(customCaptions.hiddenIds) ? customCaptions.hiddenIds : [],
+          onlyCustom: Boolean(customCaptions.onlyCustom),
+        },
+        trackedUsers: [...trackedUsers.values()].slice(-500),
+        revoked: [...revokedUsers.values()],
+      };
+      const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${GIST_TOKEN}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'locketgold-state',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ files: { 'locketgold-state.json': { content: JSON.stringify(stateObj) } } }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) console.log(`[gist] save failed status=${r.status}`);
+    } catch (e) {
+      console.log(`[gist] save err=${e.message}`);
+    }
+  }, 1200);
+}
+
+async function loadStateFromGist() {
+  if (!GIST_ID || !GIST_TOKEN) return false;
+  try {
+    gistLastSyncAt = Date.now();
+    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
+      headers: {
+        Authorization: `Bearer ${GIST_TOKEN}`,
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'locketgold-state',
+      },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!r.ok) return false;
+    const j = await r.json();
+    const content = j?.files?.['locketgold-state.json']?.content;
+    if (!content) return false;
+    const state = JSON.parse(content);
+    if (state.customCaptions) applyCustomCaptionsState(state.customCaptions);
+    if (Array.isArray(state.trackedUsers)) {
+      for (const u of state.trackedUsers) {
+        if (u && u.key) setCappedMap(trackedUsers, u.key, u, 2000);
+      }
+    }
+    if (Array.isArray(state.revoked)) {
+      for (const rv of state.revoked) {
+        const clean = normalizeRevokedEntry(rv);
+        if (clean) revokedUsers.set(clean.id, clean);
+      }
+    }
+    console.log(`[gist] loaded ${customCaptions.items.length} captions, ${trackedUsers.size} users, ${revokedUsers.size} revoked`);
+    return true;
+  } catch (e) {
+    console.log(`[gist] load err=${e.message}`);
+    return false;
+  }
+}
+
 function saveCustomCaptions() {
   RC_TARGET_VERSION = String(Date.now());
+  scheduleGistSave();
   if (customCaptionsSaveTimer) return;
   customCaptionsSaveTimer = setTimeout(() => {
     customCaptionsSaveTimer = null;
@@ -2185,6 +2263,7 @@ loadRevokedUsers();
 
 let revokedSaveTimer = null;
 function saveRevokedUsers() {
+  scheduleGistSave();
   if (revokedSaveTimer) return;
   revokedSaveTimer = setTimeout(() => {
     revokedSaveTimer = null;
@@ -2229,6 +2308,7 @@ function recordActiveUser({ uid, username, ip, source } = {}) {
   }
 
   const key = existing ? existing.key : (cleanUid ? `uid:${cleanUid}` : (cleanU ? `user:${cleanU}` : `ip:${cleanIp}`));
+  const isNewOrUpdatedIdentity = !existing || (cleanUid && !existing.uid) || (cleanU && !existing.username);
   const next = existing ? { ...existing } : { key, uid: '', username: '', ip: '', lastSeen: '', hits: 0, source: '' };
   if (cleanUid) next.uid = cleanUid;
   if (cleanU) next.username = cleanU;
@@ -2242,6 +2322,7 @@ function recordActiveUser({ uid, username, ip, source } = {}) {
     next.key = `uid:${cleanUid}`;
   }
   setCappedMap(trackedUsers, next.key, next, 2000);
+  if (isNewOrUpdatedIdentity) scheduleGistSave();
 }
 
 function revokeTarget({ uid, username, ip, reason } = {}) {
@@ -4341,6 +4422,19 @@ async function handleMitm(req, res, host) {
   stats.last_mitm = { at: new Date().toISOString(), host, method: req.method, path: req.url, status: up.status };
   let flag = '';
   const callerUid = extractUidFromAuthHeader(req.headers.authorization || req.headers['x-firebase-auth']) || clientUidByIp.get(ip) || null;
+  if (host === 'api.locketcamera.com' && callerUid && /(?:getAccountInfo|fetchUserV2|getUser|changeProfileInfo)/i.test(req.url || '')) {
+    try {
+      const uj = JSON.parse(outBody.toString('utf8'));
+      const ud = uj?.result?.data || uj?.data || uj?.result || uj;
+      const uObj = ud && typeof ud === 'object' ? (ud.user && typeof ud.user === 'object' ? ud.user : ud) : null;
+      const gotUid = String(uObj?.uid || uObj?.user_uid || '').trim();
+      const gotUname = String(uObj?.username || '').trim();
+      if (gotUname && (!gotUid || gotUid === callerUid)) {
+        registerGoldUser({ uid: callerUid, username: gotUname, ip });
+        recordActiveUser({ uid: callerUid, username: gotUname, ip, source: 'locket' });
+      }
+    } catch { /* bo qua */ }
+  }
   if (allowPatch) {
     if (CAPTION_SYNC_SOURCE && (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData/i.test(req.url || ''))) {
       const noLocalCaptions = !customCaptions.items.length && !Object.keys(customCaptions.overrides).length && !(customCaptions.hiddenIds && customCaptions.hiddenIds.length) && !customCaptions.onlyCustom;
@@ -4909,6 +5003,14 @@ function startWeb(webPort) {
           });
           res.writeHead(200, admHeaders);
           return res.end(JSON.stringify({ ok: true, revoked: rev }));
+        }
+        if (req.method === 'POST' && u.pathname === '/api/admin/track') {
+          let body = {};
+          try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
+          registerGoldUser({ uid: body.uid, username: body.username, ip: body.ip });
+          recordActiveUser({ uid: body.uid, username: body.username, ip: body.ip, source: body.source || 'profile' });
+          res.writeHead(200, admHeaders);
+          return res.end(JSON.stringify({ ok: true }));
         }
         if (req.method === 'POST' && u.pathname === '/api/admin/revoke') {
           let body = {};
@@ -6007,7 +6109,9 @@ async function main() {
   if (!arg('ip') && !process.env.FLY_APP_NAME && !IS_LOW_MEM_PAAS) {
     detectIp().then((ip) => { if (ip && ip !== IP_OVERRIDE) { IP_OVERRIDE = ip; console.log(`  ip-detected: ${IP_OVERRIDE}`); } }).catch(() => {});
   }
-  if (CAPTION_SYNC_SOURCE) {
+  if (GIST_ID && GIST_TOKEN) {
+    await loadStateFromGist();
+  } else if (CAPTION_SYNC_SOURCE) {
     syncCustomCaptionsFromPrimary(true).catch(() => {});
     syncRevokedFromPrimary(true).catch(() => {});
   }
