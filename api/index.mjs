@@ -1258,26 +1258,21 @@ function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
 
       <div id="ccMsg" style="margin-top:10px;font-size:12.5px;font-weight:800"></div>
 
-      <div style="margin-top:14px;padding-top:12px;border-top:1.5px dashed rgba(101,72,61,.2)">
+      <div id="ccLegacyWrap" style="margin-top:14px;padding-top:12px;border-top:1.5px dashed rgba(101,72,61,.2)">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
           <div>
-            <b style="font-size:13.5px">📌 Danh sách caption bạn đã tự tạo (<span id="ccCount">0</span>/60)</b>
-            <div style="font-size:12px;color:#065F46;font-weight:800;margin-top:2px">Tổng trên app Locket: <span id="ccTotalCount">216</span> mẫu <span id="ccTotalBreak" style="color:var(--cocoa-muted);font-weight:700">(216 mặc định + 0 tự tạo)</span></div>
+            <b style="font-size:13.5px">📋 Toàn bộ caption trên app Locket (<span id="ccTotalCount">216</span> mẫu)</b>
+            <div id="ccTotalBreak" style="font-size:12px;color:#065F46;font-weight:800;margin-top:2px">216 mặc định + 0 tự tạo</div>
           </div>
-          <button type="button" onclick="clearCustomCaps()" style="border:1.5px solid rgba(185,28,28,.25);background:#FEF2F2;color:#B91C1C;border-radius:10px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit">🗑️ Xóa hết tự tạo</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" id="ccUnhideAllBtn" onclick="unhideAllPresets()" style="display:none;border:1.5px solid rgba(6,95,70,.3);background:#ECFDF5;color:#065F46;border-radius:10px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit">↩️ Khôi phục đã xóa (<span id="ccHiddenCount">0</span>)</button>
+            <button type="button" id="ccClearBtn" onclick="clearCustomCaps()" style="display:none;border:1.5px solid rgba(185,28,28,.25);background:#FEF2F2;color:#B91C1C;border-radius:10px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit">🗑️ Xóa hết tự tạo (<span id="ccCount">0</span>)</button>
+          </div>
         </div>
-        <div id="ccList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
-        <div id="ccEmpty" style="font-size:12.5px;color:var(--cocoa-muted);font-weight:700">Chưa có caption tự tạo nào — nhập chữ ở trên rồi bấm Lưu để đẩy vào Locket nhé!</div>
+        <input id="ccSearch" placeholder="Tìm nhanh trong tất cả caption (hello, tình yêu, deadline, cafe...)" oninput="renderPresetCaps()" style="margin-top:0">
+        <div id="ccPresets" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin-top:8px;max-height:360px;overflow:auto"></div>
+        <div id="ccEmpty" style="display:none;font-size:12.5px;color:var(--cocoa-muted);font-weight:700;margin-top:8px">Chưa có caption nào — hãy nhập chữ ở trên rồi bấm Lưu để đẩy vào Locket nhé!</div>
       </div>
-
-      <details id="ccLegacyWrap" style="margin-top:12px">
-        <summary style="cursor:pointer;font-size:12px;color:var(--cocoa-muted);font-weight:800">📦 Quản lý 216 mẫu có sẵn (Sửa hoặc Xóa bớt từng mẫu)...</summary>
-        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
-          <input id="ccSearch" placeholder="Tìm trong 216 mẫu (tình yêu, deadline, cafe...)" oninput="renderPresetCaps()" style="flex:1 1 200px;margin-top:0">
-          <button type="button" id="ccUnhideAllBtn" onclick="unhideAllPresets()" style="display:none;height:38px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(6,95,70,.3);background:#ECFDF5;color:#065F46;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">↩️ Khôi phục mẫu đã xóa (<span id="ccHiddenCount">0</span>)</button>
-        </div>
-        <div id="ccPresets" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin-top:8px;max-height:260px;overflow:auto"></div>
-      </details>
     </div>`;
 }
 
@@ -1355,57 +1350,68 @@ function renderCcModeUi(){
   if(legacy)legacy.style.opacity=on?'0.55':'1';
 }
 function renderCcList(){
-  const list=document.getElementById('ccList');
-  const empty=document.getElementById('ccEmpty');
   const cnt=document.getElementById('ccCount');
+  const clearBtn=document.getElementById('ccClearBtn');
   const totalEl=document.getElementById('ccTotalCount');
   const breakEl=document.getElementById('ccTotalBreak');
-  if(!list)return;
   const userItems=ccState.items||[];
   const ovItems=Object.values(ccState.overrides||{});
   const hiddenSet=new Set(ccState.hiddenIds||[]);
   const baseCount=ccState.onlyCustom?0:Math.max(0,(ccPresets.length||216)-hiddenSet.size);
   const totalLocket=baseCount+userItems.length;
   if(totalEl)totalEl.textContent=String(totalLocket);
-  if(breakEl)breakEl.textContent=ccState.onlyCustom?'(chỉ hiện tự tạo, đã ẩn 216 mặc định)':'('+baseCount+' mặc định + '+userItems.length+' tự tạo'+(ovItems.length?', đã sửa '+ovItems.length:'')+')';
+  if(breakEl)breakEl.textContent=ccState.onlyCustom?('Chỉ hiện '+userItems.length+' mẫu tự tạo (đã ẩn 216 mặc định)'):(baseCount+' mặc định + '+userItems.length+' tự tạo'+(ovItems.length?', đã sửa '+ovItems.length:''));
   const unhideBtn=document.getElementById('ccUnhideAllBtn');
   const hiddenCnt=document.getElementById('ccHiddenCount');
   if(hiddenCnt)hiddenCnt.textContent=String(hiddenSet.size);
   if(unhideBtn)unhideBtn.style.display=hiddenSet.size?'inline-flex':'none';
-  const all=[...userItems, ...ovItems];
   if(cnt)cnt.textContent=String(userItems.length);
-  if(empty)empty.style.display=all.length?'none':'block';
-  list.innerHTML=all.map((it)=>{
-    const c1=(it.bg&&it.bg[0])||'#FFF3B8', c2=(it.bg&&it.bg[1])||c1, tc=(it.tc||'#3D2921FF').slice(0,7);
-    ccById[it.id]={id:it.id,vi:it.vi||'',emoji:it.emoji||'✨',bg1:c1,bg2:c2,tc};
-    return '<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1.5px solid rgba(101,72,61,.2);background:linear-gradient(135deg,'+c1+','+c2+');color:'+tc+';font-size:12px;font-weight:800;">'+
-      ccEsc(it.emoji)+' '+ccEsc(it.vi)+
-      ' <button type="button" data-cc-edit="'+ccEsc(it.id)+'" style="border:none;background:rgba(255,255,255,.8);color:#3D2921;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer">✏️ Sửa</button>'+
-      ' <button type="button" data-cc-del="'+ccEsc(it.id)+'" style="border:none;background:rgba(185,28,28,.85);color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer">🗑️ Xóa</button></span>';
-  }).join('');
+  if(clearBtn)clearBtn.style.display=userItems.length?'inline-flex':'none';
   renderCcModeUi();
 }
 function renderPresetCaps(){
   const wrap=document.getElementById('ccPresets');
+  const empty=document.getElementById('ccEmpty');
   if(!wrap)return;
   const hiddenSet=new Set(ccState.hiddenIds||[]);
   const q=(document.getElementById('ccSearch')?.value||'').trim().toLowerCase();
-  const rows=ccPresets.filter((c)=>!q||(c.text+' '+(c.category||'')).toLowerCase().includes(q)).slice(0,60);
-  wrap.innerHTML=rows.map((c)=>{
-    const oid='caption:lg_'+c.id;
-    const isHidden=hiddenSet.has(oid);
-    const ov=ccState.overrides&&ccState.overrides[oid];
-    const txt=ov?ov.vi:c.text, em=ov?ov.emoji:(c.emoji||'✨');
-    const c1=(ov&&ov.bg&&ov.bg[0])||c.bgColor||'#FFF3B8';
-    const c2=(ov&&ov.bg&&ov.bg[1])||c.bgColor||'#FFE58F';
-    const tc=((ov&&ov.tc)||c.textColor||'#3D2921').slice(0,7);
-    ccById[oid]={id:oid,vi:txt||'',emoji:em||'✨',bg1:c1,bg2:c2,tc};
-    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 9px;border-radius:12px;border:1px solid rgba(101,72,61,.15);background:linear-gradient(135deg,'+c1+','+c2+');color:'+tc+';font-size:12px;font-weight:800;'+(isHidden?'opacity:.45;text-decoration:line-through;':'')+'">'+
-      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ccEsc(em)+' '+ccEsc(txt)+'</span>'+
+  const userItems=(ccState.items||[]).map((it)=>({
+    id:it.id,
+    txt:it.vi||'',
+    em:it.emoji||'✨',
+    c1:(it.bg&&it.bg[0])||'#FFF3B8',
+    c2:(it.bg&&it.bg[1])||'#FFE58F',
+    tc:(it.tc||'#3D2921FF').slice(0,7),
+    isUser:true,
+    delAttr:'data-cc-del',
+  }));
+  const presetItems=ccState.onlyCustom?[]:ccPresets
+    .filter((c)=>!hiddenSet.has('caption:lg_'+c.id))
+    .map((c)=>{
+      const oid='caption:lg_'+c.id;
+      const ov=ccState.overrides&&ccState.overrides[oid];
+      const txt=ov?ov.vi:c.text, em=ov?ov.emoji:(c.emoji||'✨');
+      return {
+        id:oid,
+        txt:txt||'',
+        em:em||'✨',
+        c1:(ov&&ov.bg&&ov.bg[0])||c.bgColor||'#FFF3B8',
+        c2:(ov&&ov.bg&&ov.bg[1])||c.bgColor||'#FFE58F',
+        tc:((ov&&ov.tc)||c.textColor||'#3D2921').slice(0,7),
+        isUser:Boolean(ov),
+        delAttr:'data-cc-hide',
+      };
+    });
+  const allRows=[...userItems,...presetItems];
+  const rows=q?allRows.filter((r)=>(r.txt+' '+r.em).toLowerCase().includes(q)):allRows;
+  if(empty)empty.style.display=rows.length?'none':'block';
+  wrap.innerHTML=rows.map((r)=>{
+    ccById[r.id]={id:r.id,vi:r.txt,emoji:r.em,bg1:r.c1,bg2:r.c2,tc:r.tc};
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 9px;border-radius:12px;border:'+(r.isUser?'2px solid #10B981':'1px solid rgba(101,72,61,.15)')+';background:linear-gradient(135deg,'+r.c1+','+r.c2+');color:'+r.tc+';font-size:12px;font-weight:800;">'+
+      '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ccEsc(r.em)+' '+ccEsc(r.txt)+'</span>'+
       '<div style="display:flex;gap:4px;flex-shrink:0">'+
-        (isHidden
-          ? '<button type="button" data-cc-unhide="'+ccEsc(oid)+'" style="border:none;background:#ECFDF5;color:#065F46;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer">↩️ Khôi phục</button>'
-          : '<button type="button" data-cc-edit="'+ccEsc(oid)+'" style="border:none;background:rgba(255,255,255,.8);color:#3D2921;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">✏️</button><button type="button" data-cc-hide="'+ccEsc(oid)+'" style="border:none;background:rgba(185,28,28,.85);color:#fff;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">🗑️</button>')+
+        '<button type="button" data-cc-edit="'+ccEsc(r.id)+'" title="Sửa" style="border:none;background:rgba(255,255,255,.85);color:#3D2921;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">✏️</button>'+
+        '<button type="button" '+r.delAttr+'="'+ccEsc(r.id)+'" title="Xóa khỏi Locket" style="border:none;background:rgba(185,28,28,.88);color:#fff;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">🗑️</button>'+
       '</div></div>';
   }).join('');
 }
