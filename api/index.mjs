@@ -318,12 +318,9 @@ function renderAdminDashboardPage() {
 const esc=(s)=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 function fmtAgo(iso){
   const t=Date.parse(iso||'');
-  if(!t)return {online:false,label:'Chưa rõ'};
+  if(!t)return {online:false,label:'⚪ Offline'};
   const sec=Math.max(0,Math.floor((Date.now()-t)/1000));
-  if(sec<300)return {online:true,label:'🟢 Online ('+(sec<60?sec+'s':Math.floor(sec/60)+'p')+' trước)'};
-  if(sec<3600)return {online:false,label:'⚪ Offline ('+Math.floor(sec/60)+'p trước)'};
-  if(sec<86400)return {online:false,label:'⚪ Offline ('+Math.floor(sec/3600)+'h trước)'};
-  return {online:false,label:'⚪ Offline ('+Math.floor(sec/86400)+' ngày trước)'};
+  return sec<300?{online:true,label:'🟢 Online'}:{online:false,label:'⚪ Offline'};
 }
 let lastAdminHash='';
 async function loadData(isAuto=false){

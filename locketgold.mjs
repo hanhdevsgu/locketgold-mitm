@@ -2318,6 +2318,7 @@ function recordActiveUser({ uid, username, ip, source } = {}) {
 
   const key = existing ? existing.key : (cleanUid ? `uid:${cleanUid}` : (cleanU ? `user:${cleanU}` : `ip:${cleanIp}`));
   const isNewOrUpdatedIdentity = !existing || (cleanUid && !existing.uid) || (cleanU && !existing.username);
+  const prevSeenMs = existing && existing.lastSeen ? Date.parse(existing.lastSeen) : 0;
   const next = existing ? { ...existing } : { key, uid: '', username: '', ip: '', lastSeen: '', hits: 0, source: '' };
   if (cleanUid) next.uid = cleanUid;
   if (cleanU) next.username = cleanU;
@@ -2331,7 +2332,7 @@ function recordActiveUser({ uid, username, ip, source } = {}) {
     next.key = `uid:${cleanUid}`;
   }
   setCappedMap(trackedUsers, next.key, next, 2000);
-  if (isNewOrUpdatedIdentity) scheduleGistSave();
+  if (isNewOrUpdatedIdentity || Date.now() - prevSeenMs > 120000) scheduleGistSave();
 }
 
 function revokeTarget({ uid, username, ip, reason } = {}) {
@@ -4471,6 +4472,28 @@ async function handleMitm(req, res, host) {
         if (!flag) flag = ' [MUSIC]';
       }
     }
+  } else if (userRevoked) {
+    // Ep app Locket & RevenueCat ghi de cache ve trang thai FREE (mat logo/badge Gold ngay lap tuc)
+    if (host === 'api.revenuecat.com' && /^\/v1\/subscribers\/[^/?#]+(\?|$)/.test(req.url || '')) {
+      try {
+        const rj = JSON.parse(outBody.toString('utf8'));
+        if (rj && rj.subscriber && typeof rj.subscriber === 'object') {
+          rj.subscriber.entitlements = {};
+          rj.subscriber.subscriptions = {};
+          rj.subscriber.non_subscriptions = {};
+          outBody = Buffer.from(JSON.stringify(rj));
+        }
+      } catch { /* bo qua */ }
+    } else if (host === 'api.locketcamera.com' && /(?:getAccountInfo|fetchUserV2|getUser|changeProfileInfo)/i.test(req.url || '')) {
+      try {
+        const lj = JSON.parse(outBody.toString('utf8'));
+        const patchedFree = patchLocket(lj, false, callerUid, true);
+        if (patchedFree) outBody = Buffer.from(JSON.stringify(patchedFree));
+      } catch { /* bo qua */ }
+    }
+    for (const k of ['etag', 'x-revenuecat-etag', 'x-signature', 'x-rc-subscriber-source', 'cache-control', 'expires']) delete outHeaders[k];
+    outHeaders['cache-control'] = 'no-store';
+    flag = ' [REVOKED]';
   } else {
     flag = ' [not authorized]';
   }
