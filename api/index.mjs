@@ -1184,21 +1184,55 @@ function renderGoldBottomNav(activeTab) {
 </nav>`;
 }
 
-const CC_QUICK_EMOJIS = ['✨', '❤️', '🥺', '😭', '🥰', '🔥', '🎧', '☕', '🍜', '🌙', '📸', '🫶', '🌸', '💀', '⚡', '💯', '🎀', '💌'];
+const CC_QUICK_EMOJIS = [
+  '✨', '❤️', '💗', '💖', '🫶', '🥺', '😭', '🥰', '😍', '😘', '🥹', '😎', '🤪', '😴', '🫠', '💀',
+  '🔥', '⚡', '💯', '🪩', '🎧', '🎶', '📸', '🎀', '💌', '🌸', '🌷', '🍀', '☀️', '🌙', '⭐', '🌧️',
+  '☕', '🧋', '🍜', '🍰', '🍓', '🍑', '🎮', '📚', '🛵', '🕶️', '♐', '♈', '♉', '♊', '♋', '♌',
+  '♍', '♎', '♏', '♑', '♒', '♓',
+];
 const CC_PALETTES = [
   { name: 'Vàng Bơ', bg1: '#FFF3B8', bg2: '#FFE58F', tc: '#3D2921' },
   { name: 'Hồng Baby', bg1: '#FFE0EB', bg2: '#FFB6C1', tc: '#6E2339' },
-  { name: 'Matcha', bg1: '#E6F9EC', bg2: '#A7F3D0', tc: '#1B4332' },
-  { name: 'Khoai Môn', bg1: '#F3E8FF', bg2: '#DDD6FE', tc: '#3B0764' },
-  { name: 'Biển Trưa', bg1: '#E0F2FE', bg2: '#93C5FD', tc: '#1E3A8A' },
+  { name: 'Dâu Sữa', bg1: '#FFD6E7', bg2: '#FF85A1', tc: '#5C0B24' },
+  { name: 'Tím Nhân Mã', bg1: '#9333EA', bg2: '#C026D3', tc: '#FFFFFF' },
+  { name: 'Đỏ Đam Mê', bg1: '#EF4444', bg2: '#DC2626', tc: '#FFFFFF' },
+  { name: 'Cam Đào', bg1: '#FFEDD5', bg2: '#FDBA74', tc: '#7C2D12' },
   { name: 'Hoàng Hôn', bg1: '#FED7AA', bg2: '#FDA4AF', tc: '#7C2D12' },
+  { name: 'Matcha', bg1: '#E6F9EC', bg2: '#A7F3D0', tc: '#1B4332' },
+  { name: 'Bạc Hà', bg1: '#CCFBF1', bg2: '#5EEAD4', tc: '#134E4A' },
+  { name: 'Biển Trưa', bg1: '#E0F2FE', bg2: '#93C5FD', tc: '#1E3A8A' },
+  { name: 'Xanh Neon', bg1: '#A8EDEA', bg2: '#D9FF70', tc: '#1E293B' },
+  { name: 'Khoai Môn', bg1: '#F3E8FF', bg2: '#DDD6FE', tc: '#3B0764' },
+  { name: 'Nho Tím', bg1: '#C084FC', bg2: '#7E22CE', tc: '#FFFFFF' },
+  { name: 'Cà Phê Sữa', bg1: '#F5E6D3', bg2: '#D4A373', tc: '#3E2723' },
   { name: 'Đêm Khuya', bg1: '#312E81', bg2: '#1E1B4B', tc: '#FFFFFF' },
-  { name: 'Trắng Sạch', bg1: '#FFFFFF', bg2: '#F3F4F6', tc: '#111827' },
+  { name: 'Đen Sang', bg1: '#27272A', bg2: '#09090B', tc: '#FFFFFF' },
+  { name: 'Trắng Sạch', bg1: '#FFFFFF', bg2: '#E5E7EB', tc: '#111827' },
+];
+const CC_QUICK_TEMPLATES = [
+  { emoji: '♐', text: 'Mùa Nhân Mã', bg1: '#9333EA', bg2: '#C026D3', tc: '#FFFFFF' },
+  { emoji: '🪩', text: 'Quẩy thôi!', bg1: '#A8EDEA', bg2: '#D9FF70', tc: '#1E293B' },
+  { emoji: '🕶️', text: 'OOTD', bg1: '#FFFFFF', bg2: '#E5E7EB', tc: '#111827' },
+  { emoji: '🥰', text: 'Nhớ quá trờiii', bg1: '#EF4444', bg2: '#DC2626', tc: '#FFFFFF' },
+  { emoji: '🎧', text: 'Đang chill nhẹ', bg1: '#A8EDEA', bg2: '#FED6E3', tc: '#3A2E2B' },
+  { emoji: '☕', text: 'Cà phê thôi!', bg1: '#F6D365', bg2: '#FDA085', tc: '#3A2418' },
+  { emoji: '💗', text: 'Nhớ cậu quá ♡', bg1: '#FFB6C1', bg2: '#FFE5EC', tc: '#6E2339' },
+  { emoji: '🍜', text: 'Ăn ngon nha!', bg1: '#FFE58F', bg2: '#FFAD87', tc: '#5C3317' },
+  { emoji: '🧋', text: 'Trà sữa không nè?', bg1: '#F5E6D3', bg2: '#D4A373', tc: '#3E2723' },
+  { emoji: '📚', text: 'Chăm chỉ chạy deadline', bg1: '#C2E9FB', bg2: '#E0C3FC', tc: '#2C2A4A' },
+  { emoji: '✨', text: 'Hôm nay thật xinh', bg1: '#FDE68A', bg2: '#FBCFE8', tc: '#5A3A2E' },
+  { emoji: '🌙', text: 'Ngủ ngon nhé', bg1: '#312E81', bg2: '#1E1B4B', tc: '#FFFFFF' },
+  { emoji: '🥹', text: 'Hôm nay hơi mệt', bg1: '#E0F2FE', bg2: '#93C5FD', tc: '#1E3A8A' },
+  { emoji: '🎮', text: 'Đang leo rank', bg1: '#C084FC', bg2: '#7E22CE', tc: '#FFFFFF' },
+  { emoji: '🛵', text: 'Đang đi vi vu', bg1: '#CCFBF1', bg2: '#5EEAD4', tc: '#134E4A' },
+  { emoji: '🌧️', text: 'Trời mưa buồn quá', bg1: '#27272A', bg2: '#09090B', tc: '#FFFFFF' },
+  { emoji: '🫶', text: 'Cười lên nào!', bg1: '#FFE0EB', bg2: '#FFB6C1', tc: '#6E2339' },
 ];
 
 function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
   const emojiChips = CC_QUICK_EMOJIS.map((em) => `<button type="button" class="cc-chip" data-em="${xmlEsc(em)}">${em}</button>`).join('');
   const palChips = CC_PALETTES.map((p) => `<button type="button" class="cc-pal" data-pal="${xmlEsc(`${p.bg1}|${p.bg2}|${p.tc}`)}" style="background:linear-gradient(135deg,${p.bg1},${p.bg2});color:${p.tc}">${xmlEsc(p.name)}</button>`).join('');
+  const tplChips = CC_QUICK_TEMPLATES.map((t) => `<button type="button" class="cc-pal" data-tpl="${xmlEsc(`${t.emoji}|${t.text}|${t.bg1}|${t.bg2}|${t.tc}`)}" style="background:linear-gradient(135deg,${t.bg1},${t.bg2});color:${t.tc}">${xmlEsc(t.emoji)} ${xmlEsc(t.text)}</button>`).join('');
   const navPill = standalone
     ? '<a class="pill" style="text-decoration:none;background:#fff" href="/gold">← Quay lại trang Locket Gold</a>'
     : '<a class="pill" style="text-decoration:none;background:#fff" href="/my-captions">✨ Mở Studio toàn màn hình ↗</a>';
@@ -1237,7 +1271,10 @@ function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
           <input id="ccEmoji" placeholder="✨" value="✨" maxlength="10" style="text-align:center" autocomplete="off" oninput="updateCcPreview()">
         </div>
         <div class="cc-chips" id="ccQuickEmojis">${emojiChips}</div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--cocoa-muted);margin-top:8px">🎨 Bảng màu nhanh (bấm là đổi màu liền):</div>
         <div class="cc-chips" id="ccPalettes">${palChips}</div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--cocoa-muted);margin-top:8px">⚡ Mẫu đẹp có sẵn (bấm chọn cả chữ + icon + màu):</div>
+        <div class="cc-chips" id="ccQuickTpls">${tplChips}</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
           <label style="margin:0;font-size:11.5px">Màu nền 1 <input id="ccBg1" type="color" value="#FFF3B8" oninput="updateCcPreview()" style="height:36px;padding:2px;margin-top:4px"></label>
           <label style="margin:0;font-size:11.5px">Màu nền 2 <input id="ccBg2" type="color" value="#FFE58F" oninput="updateCcPreview()" style="height:36px;padding:2px;margin-top:4px"></label>
@@ -1425,6 +1462,19 @@ document.getElementById('customCapCard')?.addEventListener('click',(ev)=>{
       document.getElementById('ccBg1').value=parts[0];
       document.getElementById('ccBg2').value=parts[1];
       document.getElementById('ccTc').value=parts[2];
+      updateCcPreview();
+    }
+    return;
+  }
+  const tplBtn=ev.target.closest('[data-tpl]');
+  if(tplBtn){
+    const parts=(tplBtn.getAttribute('data-tpl')||'').split('|');
+    if(parts.length===5){
+      document.getElementById('ccEmoji').value=parts[0];
+      document.getElementById('ccText').value=parts[1];
+      document.getElementById('ccBg1').value=parts[2];
+      document.getElementById('ccBg2').value=parts[3];
+      document.getElementById('ccTc').value=parts[4];
       updateCcPreview();
     }
     return;
