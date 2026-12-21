@@ -2142,7 +2142,7 @@ const revokedUsers = new Map(); // key ('uid:<id>' | 'user:<name>' | 'ip:<ip>') 
 function getAdminApiKey() {
   const envKey = String(process.env.LOCKETGOLD_ADMIN_API_KEY || '').trim();
   if (envKey) return envKey;
-  const ca = ensureCa();
+  const ca = ensureCA();
   return crypto.createHash('sha256').update(String(ca.keyPem || '') + ':lg-admin-api-v1').digest('hex');
 }
 
