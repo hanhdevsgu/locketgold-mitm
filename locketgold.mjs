@@ -2366,6 +2366,7 @@ function restoreTarget({ id, uid, username, ip } = {}) {
         || (cleanUid && r.uid === cleanUid)
         || (cleanU && r.username === cleanU)
         || (cleanIp && r.ip === cleanIp)) {
+      recordActiveUser({ uid: r.uid, username: r.username, ip: r.ip, source: 'restored' });
       revokedUsers.delete(k);
       removed++;
     }
