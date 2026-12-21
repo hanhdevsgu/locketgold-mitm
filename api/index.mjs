@@ -1283,7 +1283,7 @@ function ccGetRh(){
   let stored='';try{stored=localStorage.getItem('lg_render_host')||'';}catch(_){}
   if(stored==='locketgold-mitm-vn.fly.dev'&&DEFAULT_RENDER_HOST)stored='';
   const raw=(el?el.value:'')||stored||DEFAULT_RENDER_HOST||'';
-  return String(raw).trim().replace(/^https?:\/\//i,'').split(/[/?#]/)[0].split(':')[0].toLowerCase();
+  return String(raw).trim().replace(new RegExp('^https?://','i'),'').split(/[/?#]/)[0].split(':')[0].toLowerCase();
 }
 function ccEndpoint(q){
   const rh=ccGetRh();
@@ -1448,7 +1448,7 @@ async function saveBatchCustomCaps(){
   const defEmoji=(document.getElementById('ccEmoji')?.value||'').trim()||'✨';
   const bg=[document.getElementById('ccBg1')?.value||'#FFF3B8',document.getElementById('ccBg2')?.value||'#FFE58F'];
   const tc=(document.getElementById('ccTc')?.value||'#3D2921')+'FF';
-  const lines=raw.split(/[\r\n]+/).map((s)=>s.trim()).filter(Boolean);
+  const lines=raw.split(String.fromCharCode(10)).map((s)=>s.trim()).filter(Boolean);
   if(!lines.length){msg.innerHTML='<span style="color:#DC2626">Hãy nhập ít nhất 1 dòng caption trước nhé.</span>';return;}
   const items=lines.slice(0,60).map((line)=>{
     const idx=line.indexOf('|');
