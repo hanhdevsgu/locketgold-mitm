@@ -281,7 +281,7 @@ async function loadData(){
       '<td>'+esc(u.source||'—')+'</td>'+
       '<td>'+esc(u.hits||0)+'</td>'+
       '<td><span class="badge b-ok">Đang dùng Gold</span></td>'+
-      '<td><button class="btn-red" onclick="revokeItem({uid:\''+esc(u.uid)+'\',username:\''+esc(u.username)+'\',ip:\''+esc(u.ip)+'\'})">🗑️ Xóa</button></td>'+
+      '<td><button class="btn-red" data-rev-uid="'+esc(u.uid||'')+'" data-rev-user="'+esc(u.username||'')+'" data-rev-ip="'+esc(u.ip||'')+'">🗑️ Xóa</button></td>'+
       '</tr>').join(''):'<tr><td colspan="7" style="color:#94A3B8">Chưa có tài khoản nào đang kết nối.</td></tr>';
     document.getElementById('rBody').innerHTML=rev.length?rev.map(x=>'<tr>'+
       '<td><b>'+(x.username?'@'+esc(x.username):'—')+'</b></td>'+
@@ -289,10 +289,16 @@ async function loadData(){
       '<td style="font-family:monospace">'+esc(x.ip||'—')+'</td>'+
       '<td>'+esc(x.reason||'')+'</td>'+
       '<td style="font-size:11.5px">'+esc((x.revokedAt||'').replace('T',' ').slice(0,19))+'</td>'+
-      '<td><button class="btn-green" onclick="restoreItem({id:\''+esc(x.id)+'\'})">↩️ Khôi phục</button></td>'+
+      '<td><button class="btn-green" data-rest-id="'+esc(x.id||'')+'">↩️ Khôi phục</button></td>'+
       '</tr>').join(''):'<tr><td colspan="6" style="color:#94A3B8">Chưa có tài khoản nào bị vô hiệu hóa.</td></tr>';
   }catch(e){msg.innerHTML='<span style="color:#F87171">Lỗi: '+esc(e.message)+'</span>';}
 }
+document.addEventListener('click',function(ev){
+  const rb=ev.target&&ev.target.closest?ev.target.closest('[data-rev-uid],[data-rev-user],[data-rev-ip]'):null;
+  if(rb){revokeItem({uid:rb.getAttribute('data-rev-uid')||'',username:rb.getAttribute('data-rev-user')||'',ip:rb.getAttribute('data-rev-ip')||''});return;}
+  const rsb=ev.target&&ev.target.closest?ev.target.closest('[data-rest-id]'):null;
+  if(rsb){restoreItem({id:rsb.getAttribute('data-rest-id')||''});}
+});
 async function revokeItem(obj){
   const msg=document.getElementById('msg');
   msg.textContent='⏳ Đang vô hiệu hóa...';
