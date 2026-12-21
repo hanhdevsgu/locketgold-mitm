@@ -43,6 +43,280 @@ function cleanExternalHost(raw) {
 const RAW_ENV_MITM_IP = (process.env.LOCKETGOLD_MITM_IP || '').trim();
 const DEFAULT_MITM_IPV6 = (process.env.LOCKETGOLD_MITM_IPV6 || '').trim();
 const DEFAULT_FLY_HOST = cleanExternalHost(process.env.LOCKETGOLD_FLY_HOST || 'locketgold-mitm-vn.fly.dev');
+
+// ===================== ADMIN AUTH & REVOCATION CACHE (100% SERVER-SIDE) =====================
+const ADMIN_USER = (process.env.LOCKETGOLD_ADMIN_USER || 'admin').trim();
+const ADMIN_PASS_HASH = (process.env.LOCKETGOLD_ADMIN_PASS_HASH || '91b4d142823f7d20c5f08df69122de43f35f057a988d9619f6d3138485c9a203').trim();
+const ADMIN_API_KEY = (process.env.LOCKETGOLD_ADMIN_API_KEY || '').trim();
+const adminLoginAttempts = new Map(); // ip -> { count, resetAt }
+const vercelRevokedCache = { list: [], fetchedAt: 0 };
+
+function getAdminSessionSecret() {
+  const s = (process.env.LOCKETGOLD_ADMIN_SECRET || '').trim();
+  if (s) return s;
+  const pubCa = resolvePublicCA();
+  return crypto.createHash('sha256').update(String(pubCa?.der?.toString('hex') || 'lg') + ':lg-adm-local-v1').digest('hex');
+}
+
+function safeEqualStr(a, b) {
+  const ba = Buffer.from(String(a || ''), 'utf8');
+  const bb = Buffer.from(String(b || ''), 'utf8');
+  return ba.length === bb.length && ba.length > 0 && crypto.timingSafeEqual(ba, bb);
+}
+
+function parseCookies(req) {
+  const out = {};
+  const raw = String((req && req.headers && req.headers.cookie) || '');
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=');
+    if (i <= 0) continue;
+    const k = part.slice(0, i).trim();
+    const v = part.slice(i + 1).trim();
+    try { out[k] = decodeURIComponent(v); } catch { out[k] = v; }
+  }
+  return out;
+}
+
+function signAdminCookie(username) {
+  const payload = Buffer.from(JSON.stringify({ u: username, exp: Date.now() + 12 * 60 * 60 * 1000 }), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getAdminSessionSecret()).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyAdminCookie(req) {
+  const tok = parseCookies(req).lg_adm || '';
+  const dot = tok.indexOf('.');
+  if (dot <= 0) return null;
+  const payload = tok.slice(0, dot);
+  const sig = tok.slice(dot + 1);
+  const expected = crypto.createHmac('sha256', getAdminSessionSecret()).update(payload).digest('base64url');
+  if (!safeEqualStr(sig, expected)) return null;
+  try {
+    const obj = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!obj || typeof obj.u !== 'string' || !obj.exp || Date.now() > Number(obj.exp)) return null;
+    return obj;
+  } catch { return null; }
+}
+
+function getMitmHostsOrdered() {
+  const list = [];
+  if (DEFAULT_RENDER_HOST) list.push(DEFAULT_RENDER_HOST);
+  if (DEFAULT_FLY_HOST && !list.includes(DEFAULT_FLY_HOST)) list.push(DEFAULT_FLY_HOST);
+  return list;
+}
+
+async function callMitmAdmin(host, method, subPath, bodyObj = null, timeoutMs = 7000) {
+  const proto = isFlyTunnelHost(host) ? 'http' : 'https';
+  const headers = { 'Content-Type': 'application/json' };
+  if (ADMIN_API_KEY) headers['X-LG-Admin-Key'] = ADMIN_API_KEY;
+  const r = await fetch(`${proto}://${host}${subPath}`, {
+    method,
+    headers,
+    body: bodyObj ? JSON.stringify(bodyObj) : undefined,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const txt = await r.text();
+  let json = null;
+  try { json = JSON.parse(txt); } catch { json = null; }
+  return { status: r.status, txt, json };
+}
+
+async function refreshVercelRevokedCache(force = false) {
+  const now = Date.now();
+  if (!force && now - vercelRevokedCache.fetchedAt < 20000) return vercelRevokedCache.list;
+  if (!ADMIN_API_KEY) return vercelRevokedCache.list;
+  vercelRevokedCache.fetchedAt = now;
+  for (const h of getMitmHostsOrdered()) {
+    try {
+      const r = await callMitmAdmin(h, 'GET', '/api/admin/users', null, 3500);
+      if (r.status === 200 && r.json && Array.isArray(r.json.revoked)) {
+        vercelRevokedCache.list = r.json.revoked;
+        return vercelRevokedCache.list;
+      }
+    } catch { /* thu host tiep */ }
+  }
+  return vercelRevokedCache.list;
+}
+
+function matchesRevokedList(list, { uid, username, ip } = {}) {
+  if (!Array.isArray(list) || !list.length) return false;
+  const cleanUid = String(uid || '').trim();
+  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  for (const r of list) {
+    if (!r) continue;
+    if (cleanUid && r.uid && r.uid === cleanUid) return true;
+    if (cleanU && r.username && r.username === cleanU) return true;
+    if (cleanIp && cleanIp !== '127.0.0.1' && cleanIp !== '::1' && r.ip && r.ip === cleanIp) return true;
+  }
+  return false;
+}
+
+async function isRevokedOnVercel({ uid, username, ip } = {}) {
+  await refreshVercelRevokedCache(false);
+  return matchesRevokedList(vercelRevokedCache.list, { uid, username, ip });
+}
+
+function renderAdminLoginPage() {
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Locket Gold</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#0F172A;color:#F8FAFC;font-family:system-ui,-apple-system,sans-serif}
+  .card{width:100%;max-width:380px;background:#1E293B;border:1px solid rgba(148,163,184,.22);border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+  h1{margin:0 0 6px;font-size:20px;font-weight:800}
+  p{margin:0 0 18px;font-size:13px;color:#94A3B8}
+  label{display:block;font-size:12px;font-weight:700;color:#CBD5E1;margin-bottom:6px}
+  input{width:100%;height:44px;border-radius:12px;border:1px solid rgba(148,163,184,.3);background:#0F172A;color:#F8FAFC;padding:0 12px;font-size:14px;margin-bottom:14px;outline:none}
+  input:focus{border-color:#F59E0B}
+  button{width:100%;height:46px;border-radius:12px;border:none;background:linear-gradient(135deg,#F59E0B,#D97706);color:#111827;font-size:14px;font-weight:800;cursor:pointer}
+  #err{margin-top:12px;font-size:13px;font-weight:700;color:#FCA5A5;min-height:18px}
+</style></head><body>
+<form class="card" id="f">
+  <h1>🔐 Admin Panel</h1>
+  <p>Đăng nhập quản trị hệ thống Locket Gold</p>
+  <label>Tài khoản</label>
+  <input id="u" autocomplete="username" required>
+  <label>Mật khẩu</label>
+  <input id="p" type="password" autocomplete="current-password" required>
+  <button type="submit" id="btn">Đăng nhập</button>
+  <div id="err"></div>
+</form>
+<script>
+document.getElementById('f').onsubmit=async function(e){
+  e.preventDefault();
+  const btn=document.getElementById('btn'), err=document.getElementById('err');
+  btn.disabled=true; err.textContent='';
+  try{
+    const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('u').value.trim(),password:document.getElementById('p').value})});
+    const d=await r.json();
+    if(d&&d.ok){location.reload();}
+    else{err.textContent=(d&&d.error)||'Sai tài khoản hoặc mật khẩu';}
+  }catch(_){err.textContent='Lỗi kết nối';}
+  finally{btn.disabled=false;}
+};
+</script></body></html>`;
+}
+
+function renderAdminDashboardPage() {
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản Lý Thu Hồi · Locket Gold Admin</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:20px;background:#0F172A;color:#F8FAFC;font-family:system-ui,-apple-system,sans-serif}
+  .wrap{max-width:980px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .card{background:#1E293B;border:1px solid rgba(148,163,184,.2);border-radius:18px;padding:18px;margin-bottom:16px}
+  h1{margin:0;font-size:20px} h2{margin:0 0 10px;font-size:16px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input{flex:1 1 220px;height:42px;border-radius:10px;border:1px solid rgba(148,163,184,.3);background:#0F172A;color:#F8FAFC;padding:0 12px;font-size:13.5px}
+  button{height:40px;padding:0 14px;border-radius:10px;border:none;font-weight:800;font-size:13px;cursor:pointer}
+  .btn-red{background:#EF4444;color:#fff} .btn-green{background:#10B981;color:#fff} .btn-ghost{background:#334155;color:#F8FAFC}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(148,163,184,.15)}
+  th{color:#94A3B8;font-size:12px}
+  .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800}
+  .b-ok{background:rgba(16,185,129,.2);color:#34D399} .b-rev{background:rgba(239,68,68,.2);color:#F87171}
+  #msg{margin-top:10px;font-size:13px;font-weight:700;min-height:18px}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>🛡️ Quản Lý &amp; Vô Hiệu Hóa Locket Gold</h1><div style="font-size:12.5px;color:#94A3B8;margin-top:4px">Xóa / vô hiệu hóa tại đây sẽ ngắt DNS + hủy patch Gold trên máy người đó ngay lập tức (không cần gỡ chứng chỉ).</div></div>
+    <div class="row">
+      <button class="btn-ghost" onclick="loadData()">🔄 Tải lại</button>
+      <button class="btn-ghost" onclick="logout()">🚪 Đăng xuất</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>🚫 Vô hiệu hóa nhanh theo Username / UID / IP</h2>
+    <div class="row">
+      <input id="targetInput" placeholder="Nhập @username (vd: panhtuan) hoặc Firebase UID hoặc IP...">
+      <input id="reasonInput" placeholder="Lý do (tùy chọn)" style="flex:0.7 1 160px">
+      <button class="btn-red" onclick="revokeManual()">🚫 Vô hiệu hóa Locket Gold</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+  <div class="card">
+    <h2>📱 Máy &amp; Tài khoản đã kết nối (<span id="uCount">0</span>)</h2>
+    <div style="overflow:auto">
+      <table><thead><tr><th>Username</th><th>UID</th><th>IP</th><th>Nguồn</th><th>Lượt</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <tbody id="uBody"></tbody></table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>⛔ Danh sách đã bị vô hiệu hóa (<span id="rCount">0</span>)</h2>
+    <div style="overflow:auto">
+      <table><thead><tr><th>Username</th><th>UID</th><th>IP</th><th>Lý do</th><th>Thời gian</th><th>Thao tác</th></tr></thead>
+      <tbody id="rBody"></tbody></table>
+    </div>
+  </div>
+</div>
+<script>
+const esc=(s)=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+async function loadData(){
+  const msg=document.getElementById('msg');
+  try{
+    const r=await fetch('/api/admin/users',{cache:'no-store'});
+    if(r.status===401){location.reload();return;}
+    const d=await r.json();
+    if(!d||!d.ok){msg.innerHTML='<span style="color:#F87171">'+(esc(d&&d.error||'Lỗi tải dữ liệu'))+'</span>';return;}
+    const users=d.users||[], rev=d.revoked||[];
+    document.getElementById('uCount').textContent=String(users.length);
+    document.getElementById('rCount').textContent=String(rev.length);
+    document.getElementById('uBody').innerHTML=users.length?users.map(u=>'<tr>'+
+      '<td><b>'+(u.username?'@'+esc(u.username):'—')+'</b></td>'+
+      '<td style="font-family:monospace;font-size:11.5px">'+esc(u.uid||'—')+'</td>'+
+      '<td style="font-family:monospace">'+esc(u.ip||'—')+'</td>'+
+      '<td>'+esc(u.source||'—')+'</td>'+
+      '<td>'+esc(u.hits||0)+'</td>'+
+      '<td>'+(u.revoked?'<span class="badge b-rev">Đã khóa</span>':'<span class="badge b-ok">Đang dùng Gold</span>')+'</td>'+
+      '<td>'+(u.revoked
+        ?'<button class="btn-green" onclick="restoreItem({uid:\''+esc(u.uid)+'\',username:\''+esc(u.username)+'\',ip:\''+esc(u.ip)+'\'})">↩️ Mở lại</button>'
+        :'<button class="btn-red" onclick="revokeItem({uid:\''+esc(u.uid)+'\',username:\''+esc(u.username)+'\',ip:\''+esc(u.ip)+'\'})">🗑️ Vô hiệu hóa</button>')+'</td>'+
+      '</tr>').join(''):'<tr><td colspan="7" style="color:#94A3B8">Chưa ghi nhận kết nối nào từ lúc server khởi động.</td></tr>';
+    document.getElementById('rBody').innerHTML=rev.length?rev.map(x=>'<tr>'+
+      '<td><b>'+(x.username?'@'+esc(x.username):'—')+'</b></td>'+
+      '<td style="font-family:monospace;font-size:11.5px">'+esc(x.uid||'—')+'</td>'+
+      '<td style="font-family:monospace">'+esc(x.ip||'—')+'</td>'+
+      '<td>'+esc(x.reason||'')+'</td>'+
+      '<td style="font-size:11.5px">'+esc((x.revokedAt||'').replace('T',' ').slice(0,19))+'</td>'+
+      '<td><button class="btn-green" onclick="restoreItem({id:\''+esc(x.id)+'\'})">↩️ Khôi phục</button></td>'+
+      '</tr>').join(''):'<tr><td colspan="6" style="color:#94A3B8">Chưa có tài khoản nào bị vô hiệu hóa.</td></tr>';
+  }catch(e){msg.innerHTML='<span style="color:#F87171">Lỗi: '+esc(e.message)+'</span>';}
+}
+async function revokeItem(obj){
+  const msg=document.getElementById('msg');
+  msg.textContent='⏳ Đang vô hiệu hóa...';
+  const r=await fetch('/api/admin/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
+  const d=await r.json();
+  if(d&&d.ok){msg.innerHTML='<span style="color:#34D399">✅ Đã vô hiệu hóa! Chứng chỉ &amp; Gold trên máy đó đã bị ngắt kết nối.</span>';loadData();}
+  else msg.innerHTML='<span style="color:#F87171">'+(esc(d&&d.error||'Lỗi'))+'</span>';
+}
+async function revokeManual(){
+  const raw=document.getElementById('targetInput').value.trim();
+  const reason=document.getElementById('reasonInput').value.trim();
+  if(!raw)return;
+  const body={reason};
+  if(/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(raw)||raw.includes(':')) body.ip=raw;
+  else if(/^[A-Za-z0-9_-]{20,64}$/.test(raw)) body.uid=raw;
+  else body.username=raw.replace(/^@/,'');
+  await revokeItem(body);
+  document.getElementById('targetInput').value='';
+}
+async function restoreItem(obj){
+  const msg=document.getElementById('msg');
+  const r=await fetch('/api/admin/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});
+  const d=await r.json();
+  if(d&&d.ok){msg.innerHTML='<span style="color:#34D399">✓ Đã mở lại Locket Gold.</span>';loadData();}
+}
+async function logout(){await fetch('/api/admin/logout',{method:'POST'});location.reload();}
+loadData();
+</script></body></html>`;
+}
 const DEFAULT_RENDER_HOST = cleanExternalHost(process.env.LOCKETGOLD_RENDER_HOST || process.env.LOCKETGOLD_WS_HOST || '');
 const DEFAULT_TUNNEL_HOST = DEFAULT_RENDER_HOST || DEFAULT_FLY_HOST;
 const FLY_WAKE_URL = (process.env.LOCKETGOLD_WAKE_URL || `http://${DEFAULT_FLY_HOST}/health`).trim();
@@ -2004,8 +2278,91 @@ export default async function handler(req, res) {
     const method = (req.method || 'GET').toUpperCase();
     const activeUser = getUnlockedUser(req);
 
-    // 1) Native 1-step Free Gold + Photobooth Installer Page (/gold) + redirect paid/admin routes
-    if ((method === 'GET' || method === 'HEAD') && (pathname === '/orders' || pathname === '/warranty' || pathname === '/support' || pathname === '/admin')) {
+    // 0) Admin Panel & Server-Side Auth API (/admin, /api/admin/*)
+    if (pathname === '/admin') {
+      const adm = verifyAdminCookie(req);
+      const html = adm ? renderAdminDashboardPage() : renderAdminLoginPage();
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(html);
+    }
+    if (pathname === '/api/admin/login' && method === 'POST') {
+      const rawIp = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket?.remoteAddress || 'unknown').trim();
+      const now = Date.now();
+      const att = adminLoginAttempts.get(rawIp) || { count: 0, resetAt: now + 5 * 60 * 1000 };
+      if (now > att.resetAt) { att.count = 0; att.resetAt = now + 5 * 60 * 1000; }
+      if (att.count >= 6) {
+        return sendJson(res, 429, { ok: false, error: 'Quá nhiều lần thử sai. Đợi 5 phút nhé.' });
+      }
+      const raw = await readRawBody(req);
+      let body = {};
+      try { body = JSON.parse(raw.toString('utf8') || '{}'); } catch { body = {}; }
+      const uIn = String(body.username || '').trim();
+      const pHash = crypto.createHash('sha256').update(String(body.password || '')).digest('hex');
+      if (!safeEqualStr(uIn, ADMIN_USER) || !safeEqualStr(pHash, ADMIN_PASS_HASH)) {
+        att.count++;
+        adminLoginAttempts.set(rawIp, att);
+        return sendJson(res, 401, { ok: false, error: 'Sai tài khoản hoặc mật khẩu' });
+      }
+      adminLoginAttempts.delete(rawIp);
+      const tok = signAdminCookie(ADMIN_USER);
+      const secureFlag = process.env.VERCEL || String(req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
+      return sendJson(res, 200, { ok: true }, {
+        'Set-Cookie': `lg_adm=${tok}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200${secureFlag}`,
+      });
+    }
+    if (pathname === '/api/admin/logout' && method === 'POST') {
+      const secureFlag = process.env.VERCEL ? '; Secure' : '';
+      return sendJson(res, 200, { ok: true }, {
+        'Set-Cookie': `lg_adm=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secureFlag}`,
+      });
+    }
+    if (pathname.startsWith('/api/admin/')) {
+      const adm = verifyAdminCookie(req);
+      if (!adm) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+      const hosts = getMitmHostsOrdered();
+      if (!hosts.length) return sendJson(res, 500, { ok: false, error: 'No MITM host configured' });
+      if (pathname === '/api/admin/users' && method === 'GET') {
+        for (const h of hosts) {
+          try {
+            const r = await callMitmAdmin(h, 'GET', '/api/admin/users', null, 7000);
+            if (r.status === 200 && r.json) {
+              if (Array.isArray(r.json.revoked)) {
+                vercelRevokedCache.list = r.json.revoked;
+                vercelRevokedCache.fetchedAt = Date.now();
+              }
+              return sendJson(res, 200, r.json);
+            }
+          } catch { /* thu host tiep */ }
+        }
+        return sendJson(res, 502, { ok: false, error: 'MITM server unreachable' });
+      }
+      if ((pathname === '/api/admin/revoke' || pathname === '/api/admin/restore') && method === 'POST') {
+        const raw = await readRawBody(req);
+        let body = {};
+        try { body = JSON.parse(raw.toString('utf8') || '{}'); } catch { body = {}; }
+        if (pathname === '/api/admin/revoke' && body.username && !body.uid) {
+          try {
+            const found = await lookupLocket(cleanUsernameInput(body.username) || body.username);
+            if (found && found.uid) body.uid = found.uid;
+          } catch { /* bo qua */ }
+        }
+        const sub = pathname === '/api/admin/revoke' ? '/api/admin/revoke' : '/api/admin/restore';
+        const primary = await callMitmAdmin(hosts[0], 'POST', sub, body, 8000);
+        if (primary.status === 200 && primary.json && Array.isArray(primary.json.revoked)) {
+          vercelRevokedCache.list = primary.json.revoked;
+          vercelRevokedCache.fetchedAt = Date.now();
+          if (hosts.length > 1) {
+            await Promise.allSettled(hosts.slice(1).map((h) => callMitmAdmin(h, 'POST', '/api/admin/revoked-replace', { revoked: primary.json.revoked }, 5000)));
+          }
+        }
+        res.writeHead(primary.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(primary.txt);
+      }
+      return sendJson(res, 404, { ok: false, error: 'Not found' });
+    }
+
+    // 1) Native 1-step Free Gold + Photobooth Installer Page (/gold) + redirect paid routes
+    if ((method === 'GET' || method === 'HEAD') && (pathname === '/orders' || pathname === '/warranty' || pathname === '/support')) {
       res.writeHead(302, { Location: '/gold', 'Cache-Control': 'no-store' });
       return res.end();
     }
@@ -2191,6 +2548,9 @@ export default async function handler(req, res) {
       const mitmIp = safeReqIp || (isValidIpv4(DEFAULT_MITM_IP) ? DEFAULT_MITM_IP : '');
       const dohMode = (body.doh_mode === 'mitm' && mitmIp) ? 'mitm' : 'vercel';
       const found = await lookupLocket(username);
+      if (await isRevokedOnVercel({ uid: found.uid, username })) {
+        return sendJson(res, 403, { success: false, msg: 'Tài khoản này đã bị Admin vô hiệu hóa Locket Gold.' });
+      }
       const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode });
       return sendJson(res, 200, {
         success: true,
@@ -2220,6 +2580,9 @@ export default async function handler(req, res) {
       const mitmIp = safeReqIp || (isValidIpv4(DEFAULT_MITM_IP) ? DEFAULT_MITM_IP : '');
       const dohMode = (u.searchParams.get('dm') === 'mitm' && mitmIp) ? 'mitm' : 'vercel';
       const found = await lookupLocket(username);
+      if (await isRevokedOnVercel({ uid: found.uid, username })) {
+        return sendJson(res, 403, { success: false, msg: 'Tài khoản này đã bị Admin vô hiệu hóa Locket Gold.' });
+      }
       const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode });
       const xml = buildMobileconfig({ token, username, mitmIp, dohMode, origin });
       const buf = Buffer.from(xml, 'utf8');
@@ -2292,27 +2655,32 @@ export default async function handler(req, res) {
       }
 
       let answer;
+      const clientIp = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket?.remoteAddress || '').trim();
       if (INTERCEPT.has(q.qname)) {
         triggerBackgroundWake();
         const verified = verifyStatelessToken(token);
         if (!verified) {
           return sendJson(res, 403, { error: 'invalid token' });
         }
-        const rawTargetIp = (verified.dohMode === 'vercel' && isValidIpv4(DEFAULT_MITM_IP) && !verified.mitmIp)
-          ? DEFAULT_MITM_IP
-          : (verified.mitmIp || DEFAULT_MITM_IP);
-        const targetIp6 = isValidIpv6(DEFAULT_MITM_IPV6) ? DEFAULT_MITM_IPV6 : '';
-        // Tren Cloud: luon bo qua IP LAN rieng (192.168/10/172/127) de moi may/username khong bao gio treo cho IP LAN
-        const targetIp = ((targetIp6 || process.env.VERCEL) && isPrivateIpv4(rawTargetIp)) ? '' : rawTargetIp;
-        if (!isValidIpv4(targetIp) && !targetIp6) {
-          return sendJson(res, 503, { error: 'mitm ip not configured' });
-        }
-        if (q.qtype === 1 && isValidIpv4(targetIp)) {
-          answer = buildDnsResponse(query, [{ type: 1, ttl: 60, rdata: ipToBytes(targetIp) }]);
-        } else if (q.qtype === 28 && targetIp6) {
-          answer = buildDnsResponse(query, [{ type: 28, ttl: 60, rdata: ipv6ToBytes(targetIp6) }]);
+        if (await isRevokedOnVercel({ uid: verified.uid, username: verified.username, ip: clientIp })) {
+          try { answer = await forwardDohHttps(query); } catch { answer = buildDnsResponse(query, [], 2); }
         } else {
-          answer = buildDnsResponse(query, []);
+          const rawTargetIp = (verified.dohMode === 'vercel' && isValidIpv4(DEFAULT_MITM_IP) && !verified.mitmIp)
+            ? DEFAULT_MITM_IP
+            : (verified.mitmIp || DEFAULT_MITM_IP);
+          const targetIp6 = isValidIpv6(DEFAULT_MITM_IPV6) ? DEFAULT_MITM_IPV6 : '';
+          // Tren Cloud: luon bo qua IP LAN rieng (192.168/10/172/127) de moi may/username khong bao gio treo cho IP LAN
+          const targetIp = ((targetIp6 || process.env.VERCEL) && isPrivateIpv4(rawTargetIp)) ? '' : rawTargetIp;
+          if (!isValidIpv4(targetIp) && !targetIp6) {
+            return sendJson(res, 503, { error: 'mitm ip not configured' });
+          }
+          if (q.qtype === 1 && isValidIpv4(targetIp)) {
+            answer = buildDnsResponse(query, [{ type: 1, ttl: 60, rdata: ipToBytes(targetIp) }]);
+          } else if (q.qtype === 28 && targetIp6) {
+            answer = buildDnsResponse(query, [{ type: 28, ttl: 60, rdata: ipv6ToBytes(targetIp6) }]);
+          } else {
+            answer = buildDnsResponse(query, []);
+          }
         }
       } else {
         try {

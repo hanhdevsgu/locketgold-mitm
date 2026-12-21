@@ -2134,6 +2134,179 @@ function isAuthorized(ip) {
   return true;
 }
 
+// ===================== ADMIN TRACKING & REVOCATION =====================
+const REVOKED_FILE = path.join(DATA_DIR, 'revoked-users.json');
+const trackedUsers = new Map(); // key -> { key, uid, username, ip, lastSeen, hits, source }
+const revokedUsers = new Map(); // key ('uid:<id>' | 'user:<name>' | 'ip:<ip>') -> { id, uid, username, ip, reason, revokedAt }
+
+function getAdminApiKey() {
+  const envKey = String(process.env.LOCKETGOLD_ADMIN_API_KEY || '').trim();
+  if (envKey) return envKey;
+  const ca = ensureCa();
+  return crypto.createHash('sha256').update(String(ca.keyPem || '') + ':lg-admin-api-v1').digest('hex');
+}
+
+function verifyAdminApiAuth(req) {
+  const got = String((req && req.headers && req.headers['x-lg-admin-key']) || '').trim();
+  const expected = getAdminApiKey();
+  if (!got || !expected || got.length !== expected.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(got, 'utf8'), Buffer.from(expected, 'utf8'));
+}
+
+function normalizeRevokedEntry(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const uid = String(raw.uid || '').trim();
+  const username = String(raw.username || '').trim().replace(/^@/, '').toLowerCase();
+  const ip = String(raw.ip || '').replace(/^::ffff:/, '').trim();
+  if (!uid && !username && !ip) return null;
+  const id = String(raw.id || (uid ? `uid:${uid}` : (username ? `user:${username}` : `ip:${ip}`))).trim();
+  return {
+    id,
+    uid: uid || '',
+    username: username || '',
+    ip: ip || '',
+    reason: String(raw.reason || 'Thu hồi bởi Admin').slice(0, 120),
+    revokedAt: String(raw.revokedAt || new Date().toISOString()),
+  };
+}
+
+function loadRevokedUsers() {
+  try {
+    if (!fs.existsSync(REVOKED_FILE)) return;
+    const raw = JSON.parse(fs.readFileSync(REVOKED_FILE, 'utf8'));
+    revokedUsers.clear();
+    for (const item of (Array.isArray(raw?.revoked) ? raw.revoked : [])) {
+      const clean = normalizeRevokedEntry(item);
+      if (clean) revokedUsers.set(clean.id, clean);
+    }
+  } catch { /* bo qua */ }
+}
+loadRevokedUsers();
+
+let revokedSaveTimer = null;
+function saveRevokedUsers() {
+  if (revokedSaveTimer) return;
+  revokedSaveTimer = setTimeout(() => {
+    revokedSaveTimer = null;
+    const payload = JSON.stringify({ revoked: [...revokedUsers.values()] });
+    fs.promises.mkdir(DATA_DIR, { recursive: true })
+      .then(() => fs.promises.writeFile(REVOKED_FILE, payload))
+      .catch(() => {});
+  }, 300);
+}
+
+function isUserRevoked({ uid, username, ip } = {}) {
+  if (!revokedUsers.size) return false;
+  const cleanUid = String(uid || '').trim();
+  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  for (const r of revokedUsers.values()) {
+    if (cleanUid && r.uid && r.uid === cleanUid) return true;
+    if (cleanU && r.username && r.username === cleanU) return true;
+    if (cleanIp && cleanIp !== '127.0.0.1' && cleanIp !== '::1' && r.ip && r.ip === cleanIp) return true;
+  }
+  return false;
+}
+
+function recordActiveUser({ uid, username, ip, source } = {}) {
+  const cleanUid = (typeof uid === 'string' && /^[A-Za-z0-9_-]{12,64}$/.test(uid.trim())) ? uid.trim() : '';
+  const cleanU = (typeof username === 'string' && username.trim()) ? username.trim().replace(/^@/, '').toLowerCase() : '';
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  const isLocal = !cleanIp || cleanIp === '127.0.0.1' || cleanIp === '::1';
+  if (!cleanUid && !cleanU && isLocal) return;
+
+  let existing = null;
+  if (cleanUid && trackedUsers.has(`uid:${cleanUid}`)) existing = trackedUsers.get(`uid:${cleanUid}`);
+  else if (cleanU) {
+    for (const v of trackedUsers.values()) {
+      if (v.username === cleanU) { existing = v; break; }
+    }
+  }
+  if (!existing && !isLocal) {
+    for (const v of trackedUsers.values()) {
+      if (v.ip === cleanIp && (!cleanUid || !v.uid || v.uid === cleanUid)) { existing = v; break; }
+    }
+  }
+
+  const key = existing ? existing.key : (cleanUid ? `uid:${cleanUid}` : (cleanU ? `user:${cleanU}` : `ip:${cleanIp}`));
+  const next = existing ? { ...existing } : { key, uid: '', username: '', ip: '', lastSeen: '', hits: 0, source: '' };
+  if (cleanUid) next.uid = cleanUid;
+  if (cleanU) next.username = cleanU;
+  if (!isLocal) next.ip = cleanIp;
+  if (source) next.source = source;
+  next.lastSeen = new Date().toISOString();
+  next.hits = (next.hits || 0) + 1;
+
+  if (cleanUid && existing && existing.key !== `uid:${cleanUid}`) {
+    trackedUsers.delete(existing.key);
+    next.key = `uid:${cleanUid}`;
+  }
+  setCappedMap(trackedUsers, next.key, next, 2000);
+}
+
+function revokeTarget({ uid, username, ip, reason } = {}) {
+  const cleanUid = String(uid || '').trim();
+  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  let cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  if (!cleanIp) {
+    for (const u of trackedUsers.values()) {
+      if ((cleanUid && u.uid === cleanUid) || (cleanU && u.username === cleanU)) {
+        if (u.ip) cleanIp = u.ip;
+        break;
+      }
+    }
+  }
+  const entry = normalizeRevokedEntry({ uid: cleanUid, username: cleanU, ip: cleanIp, reason });
+  if (!entry) return null;
+  revokedUsers.set(entry.id, entry);
+  if (cleanIp) { authorized.delete(cleanIp); saveAuthorized(); }
+  saveRevokedUsers();
+  return entry;
+}
+
+function restoreTarget({ id, uid, username, ip } = {}) {
+  const cleanId = String(id || '').trim();
+  const cleanUid = String(uid || '').trim();
+  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  let removed = 0;
+  for (const [k, r] of [...revokedUsers.entries()]) {
+    if ((cleanId && k === cleanId)
+        || (cleanUid && r.uid === cleanUid)
+        || (cleanU && r.username === cleanU)
+        || (cleanIp && r.ip === cleanIp)) {
+      revokedUsers.delete(k);
+      removed++;
+    }
+  }
+  if (removed) saveRevokedUsers();
+  return removed;
+}
+
+let lastRevokedSyncAt = 0;
+async function syncRevokedFromPrimary(force = false) {
+  if (!CAPTION_SYNC_SOURCE) return false;
+  const now = Date.now();
+  if (!force && now - lastRevokedSyncAt < 45000) return false;
+  lastRevokedSyncAt = now;
+  try {
+    const syncUrl = CAPTION_SYNC_SOURCE.replace(/\/api\/custom-captions$/, '/api/admin/users');
+    const r = await fetch(syncUrl, {
+      headers: { 'X-LG-Admin-Key': getAdminApiKey() },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!r.ok) return false;
+    const j = await r.json();
+    if (!j || !j.ok || !Array.isArray(j.revoked)) return false;
+    revokedUsers.clear();
+    for (const item of j.revoked) {
+      const clean = normalizeRevokedEntry(item);
+      if (clean) revokedUsers.set(clean.id, clean);
+    }
+    return true;
+  } catch { return false; }
+}
+
 // ===================== DoH HANDLER =====================
 function readStream(stream) {
   return new Promise((resolve, reject) => {
@@ -2161,7 +2334,7 @@ async function handleDoh(req, res, ip) {
   const q = parseDnsQuery(query);
   if (!q) { res.writeHead(400); return res.end(); }
 
-  const intercepted = INTERCEPT.has(q.qname);
+  let intercepted = INTERCEPT.has(q.qname);
   if (!intercepted) {
     // log ten mien app hoi (dedup 5 phut) de biet app con goi host config nao khac khong
     const last = dohSeen.get(q.qname) || 0;
@@ -2178,16 +2351,26 @@ async function handleDoh(req, res, ip) {
       res.writeHead(403, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ error: 'invalid token' }));
     }
-    registerGoldUser({ uid: prof.uid, username: prof.username, ip });
-    if (!prof.uid && prof.username && !goldUsernames.has('__lookup:' + prof.username.toLowerCase())) {
-      goldUsernames.add('__lookup:' + prof.username.toLowerCase());
-      lookupLocket(prof.username).then((f) => {
-        if (f && f.uid) registerGoldUser({ uid: f.uid, username: prof.username, ip });
-      }).catch(() => {});
+    if (CAPTION_SYNC_SOURCE && !revokedUsers.size) await syncRevokedFromPrimary();
+    if (isUserRevoked({ uid: prof.uid, username: prof.username, ip })) {
+      console.log(`[doh] ${new Date().toLocaleTimeString()} REVOKED bypass -> @${prof.username || prof.uid || ip} (${q.qname})`);
+      intercepted = false;
+    } else {
+      registerGoldUser({ uid: prof.uid, username: prof.username, ip });
+      recordActiveUser({ uid: prof.uid, username: prof.username, ip, source: 'doh' });
+      if (!prof.uid && prof.username && !goldUsernames.has('__lookup:' + prof.username.toLowerCase())) {
+        goldUsernames.add('__lookup:' + prof.username.toLowerCase());
+        lookupLocket(prof.username).then((f) => {
+          if (f && f.uid) {
+            registerGoldUser({ uid: f.uid, username: prof.username, ip });
+            recordActiveUser({ uid: f.uid, username: prof.username, ip, source: 'doh' });
+          }
+        }).catch(() => {});
+      }
+      stats.doh_intercept++;
+      touchClient(ip);
+      if (DEBUG_LOGS) console.log(`[doh] ${new Date().toLocaleTimeString()} ok from ${ip} (@${prof.username || '?'}) (${q.qname})`);
     }
-    stats.doh_intercept++;
-    touchClient(ip);
-    if (DEBUG_LOGS) console.log(`[doh] ${new Date().toLocaleTimeString()} ok from ${ip} (@${prof.username || '?'}) (${q.qname})`);
   }
 
   let answer;
@@ -3893,16 +4076,25 @@ async function handleMitm(req, res, host) {
   let body = Buffer.alloc(0);
   try { body = await readStream(req); } catch { res.writeHead(400); return res.end(); }
 
-  if (isAuthorized(ip)) {
-    const jwtUid = extractUidFromAuthHeader(req.headers.authorization || req.headers['x-firebase-auth']);
-    if (jwtUid) registerGoldUser({ uid: jwtUid, ip });
-    if (host === 'api.revenuecat.com') {
-      const rm = String(req.url || '').match(/^\/v1\/subscribers\/([^/?#]+)/);
-      if (rm && rm[1]) {
-        try { registerGoldUser({ uid: decodeURIComponent(rm[1]), ip }); } catch { /* bo qua */ }
-      }
+  const jwtUid = extractUidFromAuthHeader(req.headers.authorization || req.headers['x-firebase-auth']);
+  let rcUid = '';
+  if (host === 'api.revenuecat.com') {
+    const rm = String(req.url || '').match(/^\/v1\/subscribers\/([^/?#]+)/);
+    if (rm && rm[1]) {
+      try { rcUid = decodeURIComponent(rm[1]); } catch { rcUid = ''; }
     }
   }
+  const activeClientUid = jwtUid || rcUid || clientUidByIp.get(ip) || '';
+  if (CAPTION_SYNC_SOURCE && !revokedUsers.size) await syncRevokedFromPrimary();
+  const userRevoked = isUserRevoked({ uid: activeClientUid, ip });
+  if (isAuthorized(ip) && !userRevoked) {
+    if (jwtUid) registerGoldUser({ uid: jwtUid, ip });
+    if (rcUid) registerGoldUser({ uid: rcUid, ip });
+    if (activeClientUid || (ip && ip !== '127.0.0.1' && ip !== '::1')) {
+      recordActiveUser({ uid: activeClientUid, ip, source: host === 'api.revenuecat.com' ? 'revenuecat' : 'mitm' });
+    }
+  }
+  const allowPatch = isAuthorized(ip) && !userRevoked;
 
   if (host === REALTIME_RC_HOST) return handleRealtimeRc(req, res, body);
 
@@ -3925,7 +4117,7 @@ async function handleMitm(req, res, host) {
   const isBadgeHost = host === 'api.locketcamera.com' || host === 'us-central1-locket-4252a.cloudfunctions.net';
   const isBadgeEndpoint = /(?:^|\/)(?:changeProfileInfo|changeProfileInfoV2|updateProfile|updateProfileInfo|updateUser|updateUserProfile|updateAccountInfo|changeAccountInfo|removeProfileBadge|setProfileBadge|setGoldBadge|setBadge|setUserBadge|updateBadge|updateProfileBadge|enableProfileBadge|disableProfileBadge|toggleProfileBadge)(\?|$)/i.test(req.url || '');
   const reqHint = isBadgeEndpoint ? readBadgeHint(body) : undefined;
-  const shouldHandleBadge = isBadgeHost && req.method === 'POST' && isAuthorized(ip) && (
+  const shouldHandleBadge = isBadgeHost && req.method === 'POST' && allowPatch && (
     /(?:^|\/)(?:removeProfileBadge|setProfileBadge|setGoldBadge|setBadge|setUserBadge|updateBadge|updateProfileBadge|enableProfileBadge|disableProfileBadge|toggleProfileBadge)(\?|$)/i.test(req.url || '') ||
     (/(?:^|\/)(?:changeProfileInfo|changeProfileInfoV2|updateProfile|updateProfileInfo|updateUser|updateUserProfile|updateAccountInfo|changeAccountInfo)(\?|$)/i.test(req.url || '') && reqHint !== undefined)
   );
@@ -4020,7 +4212,7 @@ async function handleMitm(req, res, host) {
 
   // AI Filter / Photobooth: chi xu ly local voi khung Photobooth/Frame cua minh;
   // filter Snapchat / AI goc cua Locket chuyen tiep len server that (neu server tu choi moi fallback local).
-  if (isAuthorized(ip) && /(?:generateFilteredImage|photoboothMoment)/i.test(req.url || '')
+  if (allowPatch && /(?:generateFilteredImage|photoboothMoment)/i.test(req.url || '')
       && (host === 'api.locketcamera.com' || host === 'us-central1-locket-4252a.cloudfunctions.net')) {
     let reqFid = '';
     try {
@@ -4045,10 +4237,10 @@ async function handleMitm(req, res, host) {
     return res.end('{}');
   }
 
-  let forwardBody = (host === 'api.locketcamera.com' && req.method === 'POST')
+  let forwardBody = (host === 'api.locketcamera.com' && req.method === 'POST' && allowPatch)
     ? patchLocketRequest(req.url, body)
     : body;
-  if (host === 'api.locketcamera.com' && req.method === 'POST' && isAuthorized(ip)) {
+  if (host === 'api.locketcamera.com' && req.method === 'POST' && allowPatch) {
     forwardBody = await enrichMusicOverlaysInBody(req.url, forwardBody, true);
   }
 
@@ -4072,7 +4264,7 @@ async function handleMitm(req, res, host) {
   }
 
   // Neu official AI filter (Snapchat / face warp / stk_*) bi server tu choi (403/Gold required), fallback sang local neu co
-  if (isAuthorized(ip) && /(?:generateFilteredImage|photoboothMoment)/i.test(req.url || '')
+  if (allowPatch && /(?:generateFilteredImage|photoboothMoment)/i.test(req.url || '')
       && (host === 'api.locketcamera.com' || host === 'us-central1-locket-4252a.cloudfunctions.net')) {
     let upOk = up.status >= 200 && up.status < 300;
     try {
@@ -4149,7 +4341,7 @@ async function handleMitm(req, res, host) {
   stats.last_mitm = { at: new Date().toISOString(), host, method: req.method, path: req.url, status: up.status };
   let flag = '';
   const callerUid = extractUidFromAuthHeader(req.headers.authorization || req.headers['x-firebase-auth']) || clientUidByIp.get(ip) || null;
-  if (isAuthorized(ip)) {
+  if (allowPatch) {
     if (CAPTION_SYNC_SOURCE && (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData/i.test(req.url || ''))) {
       const noLocalCaptions = !customCaptions.items.length && !Object.keys(customCaptions.overrides).length && !(customCaptions.hiddenIds && customCaptions.hiddenIds.length) && !customCaptions.onlyCustom;
       if (noLocalCaptions) await syncCustomCaptionsFromPrimary();
@@ -4694,6 +4886,62 @@ function startWeb(webPort) {
           patch: patchFlags(),
           stats,
         }));
+      }
+
+      if (u.pathname.startsWith('/api/admin/')) {
+        const admHeaders = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+        if (!verifyAdminApiAuth(req)) {
+          res.writeHead(401, admHeaders);
+          return res.end(JSON.stringify({ ok: false, error: 'Unauthorized' }));
+        }
+        if (req.method === 'GET' && u.pathname === '/api/admin/users') {
+          const users = [...trackedUsers.values()]
+            .sort((a, b) => String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')))
+            .map((x) => ({ ...x, revoked: isUserRevoked({ uid: x.uid, username: x.username, ip: x.ip }) }));
+          res.writeHead(200, admHeaders);
+          return res.end(JSON.stringify({ ok: true, users, revoked: [...revokedUsers.values()], stats }));
+        }
+        if (req.method === 'GET' && u.pathname === '/api/admin/revoked-check') {
+          const rev = isUserRevoked({
+            uid: u.searchParams.get('uid') || '',
+            username: u.searchParams.get('username') || '',
+            ip: u.searchParams.get('ip') || '',
+          });
+          res.writeHead(200, admHeaders);
+          return res.end(JSON.stringify({ ok: true, revoked: rev }));
+        }
+        if (req.method === 'POST' && u.pathname === '/api/admin/revoke') {
+          let body = {};
+          try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
+          const entry = revokeTarget(body);
+          if (!entry) {
+            res.writeHead(400, admHeaders);
+            return res.end(JSON.stringify({ ok: false, error: 'Thiếu uid, username hoặc ip' }));
+          }
+          res.writeHead(200, admHeaders);
+          return res.end(JSON.stringify({ ok: true, entry, revoked: [...revokedUsers.values()] }));
+        }
+        if (req.method === 'POST' && u.pathname === '/api/admin/restore') {
+          let body = {};
+          try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
+          const removed = restoreTarget(body);
+          res.writeHead(200, admHeaders);
+          return res.end(JSON.stringify({ ok: true, removed, revoked: [...revokedUsers.values()] }));
+        }
+        if (req.method === 'POST' && u.pathname === '/api/admin/revoked-replace') {
+          let body = {};
+          try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
+          revokedUsers.clear();
+          for (const item of (Array.isArray(body.revoked) ? body.revoked : [])) {
+            const clean = normalizeRevokedEntry(item);
+            if (clean) revokedUsers.set(clean.id, clean);
+          }
+          saveRevokedUsers();
+          res.writeHead(200, admHeaders);
+          return res.end(JSON.stringify({ ok: true, revoked: [...revokedUsers.values()] }));
+        }
+        res.writeHead(404, admHeaders);
+        return res.end(JSON.stringify({ ok: false, error: 'Not found' }));
       }
 
       if (u.pathname === '/api/custom-captions') {
@@ -5761,6 +6009,7 @@ async function main() {
   }
   if (CAPTION_SYNC_SOURCE) {
     syncCustomCaptionsFromPrimary(true).catch(() => {});
+    syncRevokedFromPrimary(true).catch(() => {});
   }
 }
 
