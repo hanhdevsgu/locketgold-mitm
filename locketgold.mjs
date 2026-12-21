@@ -1460,9 +1460,11 @@ let gistSaveTimer = null;
 let gistLastSyncAt = 0;
 let gistLastErr = '';
 let gistLastSaveAt = '';
+let gistLoadedOnce = false;
 
 function scheduleGistSave() {
   if (!GIST_ID || !GIST_TOKEN) return;
+  if (!gistLoadedOnce) return; // Never overwrite Gist before initial load succeeds
   if (gistSaveTimer) return;
   gistSaveTimer = setTimeout(async () => {
     gistSaveTimer = null;
@@ -1503,8 +1505,10 @@ function scheduleGistSave() {
   }, 1200);
 }
 
-async function loadStateFromGist() {
+async function loadStateFromGist(force = false) {
   if (!GIST_ID || !GIST_TOKEN) return false;
+  if (!force && gistLoadedOnce) return true;
+  if (!force && Date.now() - gistLastSyncAt < 20000) return false;
   try {
     gistLastSyncAt = Date.now();
     const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
@@ -1513,9 +1517,9 @@ async function loadStateFromGist() {
         Accept: 'application/vnd.github+json',
         'User-Agent': 'locketgold-state',
       },
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(8000),
     });
-    if (!r.ok) return false;
+    if (!r.ok) { gistLastErr = `load HTTP ${r.status}`; return false; }
     const j = await r.json();
     const content = j?.files?.['locketgold-state.json']?.content;
     if (!content) return false;
@@ -1523,7 +1527,7 @@ async function loadStateFromGist() {
     if (state.customCaptions) applyCustomCaptionsState(state.customCaptions);
     if (Array.isArray(state.trackedUsers)) {
       for (const u of state.trackedUsers) {
-        if (u && u.key) setCappedMap(trackedUsers, u.key, u, 2000);
+        if (u && u.key && !trackedUsers.has(u.key)) setCappedMap(trackedUsers, u.key, u, 2000);
       }
     }
     if (Array.isArray(state.revoked)) {
@@ -1532,9 +1536,12 @@ async function loadStateFromGist() {
         if (clean) revokedUsers.set(clean.id, clean);
       }
     }
+    gistLoadedOnce = true;
+    gistLastErr = '';
     console.log(`[gist] loaded ${customCaptions.items.length} captions, ${trackedUsers.size} users, ${revokedUsers.size} revoked`);
     return true;
   } catch (e) {
+    gistLastErr = e.message;
     console.log(`[gist] load err=${e.message}`);
     return false;
   }
@@ -4447,7 +4454,9 @@ async function handleMitm(req, res, host) {
     } catch { /* bo qua */ }
   }
   if (allowPatch) {
-    if (CAPTION_SYNC_SOURCE && (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData/i.test(req.url || ''))) {
+    if (GIST_ID && GIST_TOKEN && !gistLoadedOnce && (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData/i.test(req.url || ''))) {
+      await loadStateFromGist();
+    } else if (CAPTION_SYNC_SOURCE && (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData/i.test(req.url || ''))) {
       const noLocalCaptions = !customCaptions.items.length && !Object.keys(customCaptions.overrides).length && !(customCaptions.hiddenIds && customCaptions.hiddenIds.length) && !customCaptions.onlyCustom;
       if (noLocalCaptions) await syncCustomCaptionsFromPrimary();
     }
@@ -5120,6 +5129,7 @@ function startWeb(webPort) {
           return res.end();
         }
         if (req.method === 'GET') {
+          if (GIST_ID && GIST_TOKEN && !gistLoadedOnce) await loadStateFromGist();
           res.writeHead(200, corsHeaders);
           return res.end(JSON.stringify(customCaptionsResponseObj()));
         }

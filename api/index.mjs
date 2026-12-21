@@ -2561,6 +2561,20 @@ export default async function handler(req, res) {
           for (const h of hosts) {
             try {
               const r = await callHost(h, 8000);
+              let parsed = null;
+              try { parsed = JSON.parse(r.txt); } catch { parsed = null; }
+              const isSrvEmpty = parsed && parsed.ok && (!parsed.items || !parsed.items.length) && (!parsed.overrides || !Object.keys(parsed.overrides).length) && (!parsed.hiddenIds || !parsed.hiddenIds.length) && !parsed.onlyCustom;
+              if (isSrvEmpty && VERCEL_GIST_ID && VERCEL_GIST_TOKEN) {
+                const gst = await vercelGistRead();
+                const gc = gst && gst.customCaptions;
+                const gHas = gc && ((gc.items && gc.items.length) || (gc.overrides && Object.keys(gc.overrides).length) || (gc.hiddenIds && gc.hiddenIds.length) || gc.onlyCustom);
+                if (gHas) {
+                  const restoreBody = JSON.stringify({ action: 'replace_all', items: gc.items || [], overrides: gc.overrides || {}, hiddenIds: gc.hiddenIds || [], onlyCustom: Boolean(gc.onlyCustom) });
+                  const proto = isFlyTunnelHost(h) ? 'http' : 'https';
+                  fetch(`${proto}://${h}/api/custom-captions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: restoreBody, signal: AbortSignal.timeout(4000) }).catch(() => {});
+                  return sendJson(res, 200, { ok: true, onlyCustom: Boolean(gc.onlyCustom), items: gc.items || [], overrides: gc.overrides || {}, hiddenIds: gc.hiddenIds || [] });
+                }
+              }
               res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
               return res.end(r.txt);
             } catch (e) { lastErr = e; }
