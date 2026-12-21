@@ -48,8 +48,40 @@ const DEFAULT_FLY_HOST = cleanExternalHost(process.env.LOCKETGOLD_FLY_HOST || 'l
 const ADMIN_USER = (process.env.LOCKETGOLD_ADMIN_USER || 'admin').trim();
 const ADMIN_PASS_HASH = (process.env.LOCKETGOLD_ADMIN_PASS_HASH || '91b4d142823f7d20c5f08df69122de43f35f057a988d9619f6d3138485c9a203').trim();
 const ADMIN_API_KEY = (process.env.LOCKETGOLD_ADMIN_API_KEY || '').trim();
+const VERCEL_GIST_ID = (process.env.LOCKETGOLD_GIST_ID || '').trim();
+const VERCEL_GIST_TOKEN = (process.env.LOCKETGOLD_GIST_TOKEN || '').trim();
 const adminLoginAttempts = new Map(); // ip -> { count, resetAt }
 const vercelRevokedCache = { list: [], fetchedAt: 0 };
+
+async function vercelGistRead() {
+  if (!VERCEL_GIST_ID || !VERCEL_GIST_TOKEN) return null;
+  try {
+    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(VERCEL_GIST_ID)}`, {
+      headers: { Authorization: `Bearer ${VERCEL_GIST_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'locketgold-vercel' },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const c = j?.files?.['locketgold-state.json']?.content;
+    return c ? JSON.parse(c) : null;
+  } catch { return null; }
+}
+
+async function vercelGistUpdate(mutator) {
+  if (!VERCEL_GIST_ID || !VERCEL_GIST_TOKEN) return false;
+  try {
+    const cur = (await vercelGistRead()) || { customCaptions: { items: [], overrides: {}, hiddenIds: [], onlyCustom: false }, trackedUsers: [], revoked: [] };
+    mutator(cur);
+    cur.updatedAt = new Date().toISOString();
+    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(VERCEL_GIST_ID)}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${VERCEL_GIST_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'locketgold-vercel', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: { 'locketgold-state.json': { content: JSON.stringify(cur, null, 2) } } }),
+      signal: AbortSignal.timeout(5000),
+    });
+    return r.ok;
+  } catch { return false; }
+}
 
 function getAdminSessionSecret() {
   const s = (process.env.LOCKETGOLD_ADMIN_SECRET || '').trim();
@@ -158,10 +190,30 @@ async function isRevokedOnVercel({ uid, username, ip } = {}) {
 }
 
 function notifyAdminTrack({ uid, username, ip, source } = {}) {
-  if (!ADMIN_API_KEY) return;
-  const hosts = getMitmHostsOrdered();
-  if (!hosts.length) return;
-  callMitmAdmin(hosts[0], 'POST', '/api/admin/track', { uid, username, ip, source }, 2500).catch(() => {});
+  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  const cleanUid = String(uid || '').trim();
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  if (ADMIN_API_KEY) {
+    const hosts = getMitmHostsOrdered();
+    if (hosts.length) callMitmAdmin(hosts[0], 'POST', '/api/admin/track', { uid: cleanUid, username: cleanU, ip: cleanIp, source }, 2500).catch(() => {});
+  }
+  if (source === 'profile' && (cleanU || cleanUid) && VERCEL_GIST_ID && VERCEL_GIST_TOKEN) {
+    vercelGistUpdate((st) => {
+      if (!Array.isArray(st.trackedUsers)) st.trackedUsers = [];
+      const key = cleanUid ? `uid:${cleanUid}` : `user:${cleanU}`;
+      const idx = st.trackedUsers.findIndex((x) => x && (x.key === key || (cleanU && x.username === cleanU) || (cleanUid && x.uid === cleanUid)));
+      const now = new Date().toISOString();
+      if (idx >= 0) {
+        if (cleanUid) st.trackedUsers[idx].uid = cleanUid;
+        if (cleanU) st.trackedUsers[idx].username = cleanU;
+        if (cleanIp) st.trackedUsers[idx].ip = cleanIp;
+        st.trackedUsers[idx].lastSeen = now;
+        st.trackedUsers[idx].hits = (st.trackedUsers[idx].hits || 0) + 1;
+      } else {
+        st.trackedUsers.push({ key, uid: cleanUid, username: cleanU, ip: cleanIp, lastSeen: now, hits: 1, source: 'profile' });
+      }
+    }).catch(() => {});
+  }
 }
 
 function renderAdminLoginPage() {
@@ -2360,17 +2412,42 @@ export default async function handler(req, res) {
       const hosts = getMitmHostsOrdered();
       if (!hosts.length) return sendJson(res, 500, { ok: false, error: 'No MITM host configured' });
       if (pathname === '/api/admin/users' && method === 'GET') {
+        let mitmData = null;
         for (const h of hosts) {
           try {
             const r = await callMitmAdmin(h, 'GET', '/api/admin/users', null, 7000);
-            if (r.status === 200 && r.json) {
-              if (Array.isArray(r.json.revoked)) {
-                vercelRevokedCache.list = r.json.revoked;
-                vercelRevokedCache.fetchedAt = Date.now();
-              }
-              return sendJson(res, 200, r.json);
-            }
+            if (r.status === 200 && r.json) { mitmData = r.json; break; }
           } catch { /* thu host tiep */ }
+        }
+        const gistSt = await vercelGistRead();
+        if (mitmData) {
+          const mergedMap = new Map();
+          for (const u of (Array.isArray(gistSt?.trackedUsers) ? gistSt.trackedUsers : [])) {
+            if (u && u.key) mergedMap.set(u.key, { ...u, revoked: false });
+          }
+          for (const u of (Array.isArray(mitmData.users) ? mitmData.users : [])) {
+            if (u && u.key) mergedMap.set(u.key, u);
+          }
+          const revMap = new Map();
+          for (const rv of (Array.isArray(gistSt?.revoked) ? gistSt.revoked : [])) {
+            if (rv && rv.id) revMap.set(rv.id, rv);
+          }
+          for (const rv of (Array.isArray(mitmData.revoked) ? mitmData.revoked : [])) {
+            if (rv && rv.id) revMap.set(rv.id, rv);
+          }
+          const revArr = [...revMap.values()];
+          const usersArr = [...mergedMap.values()]
+            .map((u) => ({ ...u, revoked: matchesRevokedList(revArr, { uid: u.uid, username: u.username, ip: u.ip }) }))
+            .sort((a, b) => String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')));
+          vercelRevokedCache.list = revArr;
+          vercelRevokedCache.fetchedAt = Date.now();
+          return sendJson(res, 200, { ok: true, users: usersArr, revoked: revArr, stats: mitmData.stats, gist: mitmData.gist });
+        }
+        if (gistSt) {
+          const revArr = Array.isArray(gistSt.revoked) ? gistSt.revoked : [];
+          const usersArr = (Array.isArray(gistSt.trackedUsers) ? gistSt.trackedUsers : [])
+            .map((u) => ({ ...u, revoked: matchesRevokedList(revArr, { uid: u.uid, username: u.username, ip: u.ip }) }));
+          return sendJson(res, 200, { ok: true, users: usersArr, revoked: revArr });
         }
         return sendJson(res, 502, { ok: false, error: 'MITM server unreachable' });
       }
@@ -2389,9 +2466,24 @@ export default async function handler(req, res) {
         if (primary.status === 200 && primary.json && Array.isArray(primary.json.revoked)) {
           vercelRevokedCache.list = primary.json.revoked;
           vercelRevokedCache.fetchedAt = Date.now();
+          const tasks = [
+            vercelGistUpdate((st) => {
+              st.revoked = primary.json.revoked;
+              if (pathname === '/api/admin/delete-user') {
+                const cKey = String(body.key || '').trim();
+                const cUid = String(body.uid || '').trim();
+                const cU = String(body.username || '').trim().replace(/^@/, '').toLowerCase();
+                const cIp = String(body.ip || '').trim();
+                st.trackedUsers = (Array.isArray(st.trackedUsers) ? st.trackedUsers : []).filter((u) => !(
+                  (cKey && u.key === cKey) || (cUid && u.uid === cUid) || (cU && u.username === cU) || (cIp && u.ip === cIp)
+                ));
+              }
+            }),
+          ];
           if (hosts.length > 1) {
-            await Promise.allSettled(hosts.slice(1).map((h) => callMitmAdmin(h, 'POST', '/api/admin/revoked-replace', { revoked: primary.json.revoked }, 5000)));
+            tasks.push(...hosts.slice(1).map((h) => callMitmAdmin(h, 'POST', '/api/admin/revoked-replace', { revoked: primary.json.revoked }, 5000)));
           }
+          await Promise.allSettled(tasks);
         }
         res.writeHead(primary.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end(primary.txt);
@@ -2479,26 +2571,30 @@ export default async function handler(req, res) {
           throw lastErr || new Error('no host reachable');
         }
         const primaryRes = await callHost(hosts[0], 8000);
-        if (hosts.length > 1 && primaryRes.status >= 200 && primaryRes.status < 300) {
+        if (primaryRes.status >= 200 && primaryRes.status < 300) {
           let fullState = null;
           try { fullState = JSON.parse(primaryRes.txt); } catch { fullState = null; }
           if (fullState && fullState.ok) {
-            const syncPayload = JSON.stringify({
-              action: 'replace_all',
+            const capState = {
               items: fullState.items || [],
               overrides: fullState.overrides || {},
               hiddenIds: fullState.hiddenIds || [],
               onlyCustom: Boolean(fullState.onlyCustom),
-            });
-            await Promise.allSettled(hosts.slice(1).map((h) => {
-              const proto = isFlyTunnelHost(h) ? 'http' : 'https';
-              return fetch(`${proto}://${h}/api/custom-captions`, {
-                method: 'POST',
-                signal: AbortSignal.timeout(6000),
-                headers: { 'Content-Type': 'application/json' },
-                body: syncPayload,
-              });
-            }));
+            };
+            const tasks = [vercelGistUpdate((st) => { st.customCaptions = capState; })];
+            if (hosts.length > 1) {
+              const syncPayload = JSON.stringify({ action: 'replace_all', ...capState });
+              tasks.push(...hosts.slice(1).map((h) => {
+                const proto = isFlyTunnelHost(h) ? 'http' : 'https';
+                return fetch(`${proto}://${h}/api/custom-captions`, {
+                  method: 'POST',
+                  signal: AbortSignal.timeout(6000),
+                  headers: { 'Content-Type': 'application/json' },
+                  body: syncPayload,
+                });
+              }));
+            }
+            await Promise.allSettled(tasks);
           }
         }
         res.writeHead(primaryRes.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });

@@ -1458,6 +1458,8 @@ const GIST_ID = String(process.env.LOCKETGOLD_GIST_ID || '').trim();
 const GIST_TOKEN = String(process.env.LOCKETGOLD_GIST_TOKEN || '').trim();
 let gistSaveTimer = null;
 let gistLastSyncAt = 0;
+let gistLastErr = '';
+let gistLastSaveAt = '';
 
 function scheduleGistSave() {
   if (!GIST_ID || !GIST_TOKEN) return;
@@ -1487,8 +1489,15 @@ function scheduleGistSave() {
         body: JSON.stringify({ files: { 'locketgold-state.json': { content: JSON.stringify(stateObj) } } }),
         signal: AbortSignal.timeout(8000),
       });
-      if (!r.ok) console.log(`[gist] save failed status=${r.status}`);
+      if (!r.ok) {
+        gistLastErr = `save HTTP ${r.status}`;
+        console.log(`[gist] save failed status=${r.status}`);
+      } else {
+        gistLastErr = '';
+        gistLastSaveAt = new Date().toISOString();
+      }
     } catch (e) {
+      gistLastErr = e.message;
       console.log(`[gist] save err=${e.message}`);
     }
   }, 1200);
@@ -4993,7 +5002,13 @@ function startWeb(webPort) {
             .sort((a, b) => String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')))
             .map((x) => ({ ...x, revoked: isUserRevoked({ uid: x.uid, username: x.username, ip: x.ip }) }));
           res.writeHead(200, admHeaders);
-          return res.end(JSON.stringify({ ok: true, users, revoked: [...revokedUsers.values()], stats }));
+          return res.end(JSON.stringify({
+            ok: true,
+            users,
+            revoked: [...revokedUsers.values()],
+            stats,
+            gist: { hasId: Boolean(GIST_ID), hasToken: Boolean(GIST_TOKEN), lastSaveAt: gistLastSaveAt, lastErr: gistLastErr },
+          }));
         }
         if (req.method === 'GET' && u.pathname === '/api/admin/revoked-check') {
           const rev = isUserRevoked({
