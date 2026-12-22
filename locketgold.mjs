@@ -557,6 +557,46 @@ function patchLocket(json, onOverride, reqUid = null, forceSelf = false) {
   return json;
 }
 
+// Strip toan bo trang thai Gold/badge/quyen loi ve Free cho user bi khoa (khong goi registerGoldUser).
+function stripLocketGold(json, reqUid = null, forceSelf = false) {
+  const clear = (u) => {
+    u.badge = null;
+    u.badge_tier = null;
+    u.profile_badge = null;
+    u.profileBadge = null;
+    u.show_badge = false;
+    u.profile_badge_enabled = false;
+    u.profileBadgeEnabled = false;
+    u.gold_badge_enabled = false;
+    u.badge_enabled = false;
+    u.is_gold = false;
+    u.has_gold = false;
+    u.gold = false;
+    u.gold_subscription = false;
+    u.has_gold_subscription = false;
+    u.tier = 'free';
+    u.subscription_status = 'none';
+    u.can_use_filters = false;
+    u.can_use_gold_features = false;
+    u.can_generate_filtered_image = false;
+    u.can_create_filtered_image = false;
+    u.has_ai_access = false;
+    u.filter_access = false;
+    for (const k of ['isGold', 'hasGold', 'is_premium', 'isPremium', 'premium']) {
+      if (k in u) u[k] = false;
+    }
+    if ('plan' in u) u.plan = 'free';
+  };
+  const walk = (o, depth) => {
+    if (!o || typeof o !== 'object' || depth > 8) return;
+    const hasUserKeys = typeof o.uid === 'string' || typeof o.user_id === 'string' || typeof o.username === 'string' || 'badge' in o || 'profile_badge' in o || 'is_gold' in o;
+    if (hasUserKeys && (forceSelf || isSelfUser(o, reqUid))) clear(o);
+    for (const v of Array.isArray(o) ? o : Object.values(o)) walk(v, depth + 1);
+  };
+  walk(json, 0);
+  return json;
+}
+
 // PostMomentV2: KHONG chen field la vao payload — chi lat co muted/is_muted/video_muted -> false neu client da gui san trong payload.
 function unmuteExistingFields(o, depth = 0) {
   let changed = false;
@@ -4835,10 +4875,11 @@ async function handleMitm(req, res, host) {
           outBody = Buffer.from(JSON.stringify(rj));
         }
       } catch { /* bo qua */ }
-    } else if (host === 'api.locketcamera.com' && /(?:getAccountInfo|fetchUserV2|getUser|changeProfileInfo)/i.test(req.url || '')) {
+    } else if (host === 'api.locketcamera.com' && /(?:getAccountInfo|getAccountInfoV2|fetchAccount|fetchUserV2|getUser|getUserV2|changeProfileInfo|getLatestMomentV2|getMomentsV2|getGroupsState)/i.test(req.url || '')) {
       try {
         const lj = JSON.parse(outBody.toString('utf8'));
-        const patchedFree = patchLocket(lj, false, callerUid, true);
+        const isSelfEndpoint = /(?:getAccountInfo|getAccountInfoV2|fetchAccount|getUser|changeProfileInfo)/i.test(req.url || '');
+        const patchedFree = stripLocketGold(lj, callerUid, isSelfEndpoint);
         if (patchedFree) outBody = Buffer.from(JSON.stringify(patchedFree));
       } catch { /* bo qua */ }
     } else if (host === 'firebaseremoteconfig.googleapis.com') {
@@ -4849,6 +4890,11 @@ async function handleMitm(req, res, host) {
           rcf.vip = false;
           rcf.is_gold = false;
           rcf.enable_gold = false;
+          if (rcf.entries && typeof rcf.entries === 'object') {
+            for (const k of ['vip', 'is_gold', 'enable_gold', 'gold_enabled']) {
+              if (k in rcf.entries) rcf.entries[k] = 'false';
+            }
+          }
           rcf.templateVersion = String(Date.now());
           outBody = Buffer.from(JSON.stringify(rcf));
         }
@@ -6376,6 +6422,12 @@ async function selftest() {
   const revEnt = revokeTarget({ username: 'locked_user_999', reason: 'selftest lock' });
   ok('revokeTarget backfills uid and stays revoked across IP change',
     Boolean(revEnt && revEnt.uid === 'uid_lock_test_999' && isUserRevoked({ uid: 'uid_lock_test_999', ip: '203.0.113.77' }))
+  );
+  const stripped = stripLocketGold({ result: { data: { uid: 'uid_lock_test_999', badge: 'locket_gold', is_gold: true, has_gold: true, tier: 'gold', subscription_status: 'active', can_use_gold_features: true } } }, 'uid_lock_test_999', true);
+  ok('stripLocketGold clears all Gold and subscription flags to free',
+    stripped.result.data.badge === null && stripped.result.data.is_gold === false && stripped.result.data.has_gold === false
+    && stripped.result.data.tier === 'free' && stripped.result.data.subscription_status === 'none'
+    && stripped.result.data.can_use_gold_features === false
   );
   restoreTarget({ username: 'locked_user_999' });
   for (const [k, u] of [...trackedUsers.entries()]) { if (u?.username === 'locked_user_999') trackedUsers.delete(k); }
