@@ -384,6 +384,52 @@ function getMitmHostsOrdered(extraHost = '') {
   return list;
 }
 
+const vpsHealthCache = { up: true, checkedAt: 0 };
+async function isVpsHealthyCached() {
+  const vpsOrig = (process.env.LOCKETGOLD_CONTROL_ORIGIN || '').trim()
+    || (DEFAULT_MITM_IP && !isPrivateIpv4(DEFAULT_MITM_IP) ? `http://${DEFAULT_MITM_IP}:8787` : '');
+  if (!vpsOrig) return false;
+  const now = Date.now();
+  if (now - vpsHealthCache.checkedAt < 30000) return vpsHealthCache.up;
+  vpsHealthCache.checkedAt = now;
+  try {
+    const r = await fetch(`${vpsOrig}/health`, {
+      method: 'GET',
+      signal: AbortSignal.timeout(1500),
+      headers: { 'User-Agent': 'LocketGold-Failover/1.0' },
+      cache: 'no-store',
+    });
+    vpsHealthCache.up = r.ok;
+  } catch {
+    vpsHealthCache.up = false;
+  }
+  if (!vpsHealthCache.up) {
+    // VPS down/expired -> wake backup Render/Fly automatically in background
+    wakeFlyMitm(4500, '', true).catch(() => {});
+  }
+  return vpsHealthCache.up;
+}
+
+async function getMitmHostsAuto(extraHost = '') {
+  const vpsOrig = (process.env.LOCKETGOLD_CONTROL_ORIGIN || '').trim()
+    || (DEFAULT_MITM_IP && !isPrivateIpv4(DEFAULT_MITM_IP) ? `http://${DEFAULT_MITM_IP}:8787` : '');
+  const list = [];
+  const add = (val) => {
+    const orig = toControlOrigin(val);
+    if (orig && !list.includes(orig)) list.push(orig);
+  };
+  if (vpsOrig && await isVpsHealthyCached()) {
+    add(vpsOrig);
+    if (extraHost) add(cleanExternalHost(extraHost));
+    return list;
+  }
+  if (extraHost) add(cleanExternalHost(extraHost));
+  add(DEFAULT_RENDER_HOST);
+  add(DEFAULT_FLY_HOST);
+  if (vpsOrig) add(vpsOrig);
+  return list;
+}
+
 async function callMitmAdmin(host, method, subPath, bodyObj = null, timeoutMs = 7000) {
   const base = toControlOrigin(host);
   const headers = { 'Content-Type': 'application/json' };
@@ -702,14 +748,15 @@ async function pingWakeTarget(url, timeoutMs = 8000) {
   }
 }
 
-async function wakeFlyMitm(timeoutMs = 8000, customRenderHost = '') {
+async function wakeFlyMitm(timeoutMs = 8000, customRenderHost = '', includeBackup = false) {
   const rHost = cleanExternalHost(customRenderHost) || DEFAULT_RENDER_HOST;
   const tasks = [];
   const vpsOrig = (process.env.LOCKETGOLD_CONTROL_ORIGIN || '').trim()
     || (DEFAULT_MITM_IP && !isPrivateIpv4(DEFAULT_MITM_IP) ? `http://${DEFAULT_MITM_IP}:8787` : '');
-  if (vpsOrig) {
+  if (vpsOrig && !includeBackup) {
     tasks.push(pingWakeTarget(`${vpsOrig}/health`, Math.min(timeoutMs, 4500)).then((x) => ({ target: `${vpsOrig}/health`, ...x })));
   } else {
+    if (vpsOrig) tasks.push(pingWakeTarget(`${vpsOrig}/health`, Math.min(timeoutMs, 2500)).then((x) => ({ target: `${vpsOrig}/health`, ...x })));
     if (rHost && rHost !== DEFAULT_FLY_HOST) {
       const rUrl = `${isFlyTunnelHost(rHost) ? 'http' : 'https'}://${rHost}/health`;
       tasks.push(pingWakeTarget(rUrl, timeoutMs).then((x) => ({ target: rUrl, ...x })));
@@ -2913,7 +2960,7 @@ export default async function handler(req, res) {
     if (pathname.startsWith('/api/admin/')) {
       const adm = await verifyAdminCookie(req);
       if (!adm) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
-      const hosts = getMitmHostsOrdered();
+      const hosts = await getMitmHostsAuto();
 
       if (pathname === '/api/admin/users' && method === 'GET') {
         const [mitmResults, gistSt] = await Promise.all([
@@ -3452,7 +3499,7 @@ export default async function handler(req, res) {
       if (!(await verifyAdminCookie(req))) {
         return sendJson(res, 401, { ok: false, error: 'Admin authentication required' });
       }
-      const hosts = getMitmHostsOrdered(u.searchParams.get('host') || '');
+      const hosts = await getMitmHostsAuto(u.searchParams.get('host') || '');
       const hasGist = Boolean(VERCEL_GIST_ID && VERCEL_GIST_TOKEN);
       const rawBody = (method === 'POST' || method === 'PUT') ? await readRawBody(req) : undefined;
       const callCapHost = async (baseOrigin, reqMethod, qs, bodyStr, timeoutMs = 6000) => {
@@ -3696,7 +3743,7 @@ export default async function handler(req, res) {
       }
       const reqClientIp = getClientIp(req);
       notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile', plan: effectivePlan });
-      const hosts = getMitmHostsOrdered();
+      const hosts = await getMitmHostsAuto();
       if (hosts.length) {
         Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/user-plan', { target: username, plan: effectivePlan }, 4500))).catch(() => {});
       }
@@ -3852,9 +3899,12 @@ export default async function handler(req, res) {
           isIntercepted = true;
           triggerBackgroundWake();
           notifyAdminTrack({ uid: verified.uid, username: verified.username, ip: clientIp, source: 'doh', plan: verified.plan });
-          const rawTargetIp = (verified.dohMode === 'vercel' && isValidIpv4(DEFAULT_MITM_IP) && !verified.mitmIp)
-            ? DEFAULT_MITM_IP
-            : (verified.mitmIp || DEFAULT_MITM_IP);
+          const backupIp = (process.env.LOCKETGOLD_BACKUP_MITM_IP || '').trim();
+          const vpsUp = (!verified.mitmIp && isValidIpv4(DEFAULT_MITM_IP)) ? await isVpsHealthyCached() : true;
+          const activeDefaultIp = (!vpsUp && isValidIpv4(backupIp)) ? backupIp : DEFAULT_MITM_IP;
+          const rawTargetIp = (verified.dohMode === 'vercel' && isValidIpv4(activeDefaultIp) && !verified.mitmIp)
+            ? activeDefaultIp
+            : (verified.mitmIp || activeDefaultIp);
           const targetIp6 = isValidIpv6(DEFAULT_MITM_IPV6) ? DEFAULT_MITM_IPV6 : '';
           const targetIp = ((targetIp6 || process.env.VERCEL) && isPrivateIpv4(rawTargetIp)) ? '' : rawTargetIp;
           if (!isValidIpv4(targetIp) && !targetIp6) {

@@ -842,10 +842,10 @@ const RC_CAMERA_FORCE = {
   ai_filters_enabled: 'true',
   locket_looks_enabled: 'true',
   photobooth_enabled: 'true',
-  quality_mbps: '4.5',
-  video_quality_mbps: '4.5',
-  camera_quality_mbps: '4.5',
-  camera_roll_quality_mbps: '4.5',
+  quality_mbps: '8.0',
+  video_quality_mbps: '8.0',
+  camera_quality_mbps: '8.0',
+  camera_roll_quality_mbps: '8.0',
   camera_fps: '60',
   video_fps: '60',
   max_video_fps: '60',
@@ -2092,7 +2092,14 @@ function patchRemoteConfig(json, plan = 'full') {
     Object.assign(outCam, {
       gold_max_duration: RC_MAX_DURATION,
       max_duration: RC_MAX_DURATION,
-      quality_mbps: 4.5,
+      quality_mbps: 8.0,
+      fps: 60,
+      max_fps: 60,
+      video_fps: 60,
+      image_quality: 1.0,
+      photo_quality: 1.0,
+      jpeg_quality: 1.0,
+      max_image_resolution: 4096,
       ultra_wide: true,
       volume_button: true,
       flash_button: true,
@@ -2125,7 +2132,7 @@ function patchRemoteConfig(json, plan = 'full') {
     });
     e.camera = JSON.stringify(outCam);
   } catch {
-    e.camera = JSON.stringify({ gold_max_duration: RC_MAX_DURATION, max_duration: RC_MAX_DURATION, quality_mbps: 4.5, ultra_wide: true, lanczos: true, hevc: true, fast_start: true, optimize_for_network_use: true, microphone_enabled: true, camera_microphone_enabled: true, audio_enabled: true, video_sound_enabled: true, record_audio: true });
+    e.camera = JSON.stringify({ gold_max_duration: RC_MAX_DURATION, max_duration: RC_MAX_DURATION, quality_mbps: 8.0, fps: 60, max_fps: 60, image_quality: 1.0, photo_quality: 1.0, ultra_wide: true, lanczos: true, hevc: true, fast_start: true, optimize_for_network_use: true, microphone_enabled: true, camera_microphone_enabled: true, audio_enabled: true, video_sound_enabled: true, record_audio: true });
   }
   // 4) camera_roll: video tu thu vien + quay tu camera, 60s + co tieng + chat luong cao
   try {
@@ -2138,7 +2145,13 @@ function patchRemoteConfig(json, plan = 'full') {
       video_upload_enabled: true,
       crop: true,
       preview_enabled: true,
-      quality_mbps: 4.5,
+      quality_mbps: 8.0,
+      fps: 60,
+      max_fps: 60,
+      image_quality: 1.0,
+      photo_quality: 1.0,
+      jpeg_quality: 1.0,
+      max_image_resolution: 4096,
       lanczos: true,
       hevc: true,
       fast_start: true,
@@ -3873,12 +3886,12 @@ export async function normalizeLocketVideo(inFile) {
   const outFile = inFile + '.norm.mp4';
   const targetBytes = IS_LOW_MEM_PAAS ? 5_720_000 : 5_840_000;
   const audioKbps = dur > 42 ? 64 : 96;
-  const calcVbps = (tb) => Math.max(280, Math.min(3400, Math.floor((tb * 8) / dur / 1000 - (aStream ? audioKbps : 0) - 18)));
+  const calcVbps = (tb) => Math.max(350, Math.min(6000, Math.floor((tb * 8) / dur / 1000 - (aStream ? audioKbps : 0) - 18)));
   const pickMaxDim = (vbps) => {
     if (IS_LOW_MEM_PAAS) return vbps >= 1900 ? 1080 : vbps >= 1300 ? 864 : 720;
-    return vbps >= 1200 ? 1080 : vbps >= 880 ? 864 : 720;
+    return vbps >= 1100 ? 1080 : vbps >= 820 ? 864 : 720;
   };
-  const encPreset = IS_LOW_MEM_PAAS ? (dur <= 42 ? 'veryfast' : 'superfast') : ((dur <= 40 || targetFps <= 32) ? 'faster' : 'veryfast');
+  const encPreset = IS_LOW_MEM_PAAS ? (dur <= 35 ? 'veryfast' : 'superfast') : (dur <= 35 ? 'veryfast' : 'superfast');
 
   let outMode = `${vCodec}-copy`;
   const encodePass = async (vbps, maxDim, copyVideo = false, crfMode = true, forceFast = false) => {
