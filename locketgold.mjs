@@ -1775,8 +1775,8 @@ function effectiveStudioCaptionSeeds() {
 }
 
 function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templateSample = null, categoryList = null) {
-  let sortBase = Number.isFinite(startSortOrder) ? startSortOrder : 0;
-  let userSortBase = -1000;
+  let sortBase = Math.max(100, Number.isFinite(startSortOrder) ? startSortOrder : 100);
+  let userSortBase = 0;
   const usesDataPayload = Boolean(templateSample && 'data' in templateSample && !('caption' in templateSample));
   const usesPlainId = Boolean(templateSample && 'id' in templateSample && !('overlay_id' in templateSample));
   const catKnown = new Set(Array.isArray(categoryList) ? categoryList.map((c) => c && c.id).filter(Boolean) : []);
