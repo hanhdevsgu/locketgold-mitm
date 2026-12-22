@@ -580,7 +580,11 @@ export function renderAdminPanelHtml({
 
     async function refreshAll() { await Promise.all([loadUsersData(), loadOrdersData()]); }
     refreshAll();
-    setInterval(loadUsersData, 15000);
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && document.getElementById('tab-users')?.classList.contains('active')) {
+        loadUsersData();
+      }
+    }, 20000);
   </script>
   <script>
     var DEFAULT_RENDER_HOST = ${JSON.stringify(String(defaultRenderHost || ''))};

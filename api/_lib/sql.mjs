@@ -62,6 +62,10 @@ export async function ensureSqlSchema({
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
+    const existing = await p.query(`SELECT to_regclass('public.site_settings') AS tbl`).catch(() => null);
+    if (existing?.rows?.[0]?.tbl) {
+      return true;
+    }
     await p.query(`
       CREATE TABLE IF NOT EXISTS admin_accounts (
         username TEXT PRIMARY KEY,

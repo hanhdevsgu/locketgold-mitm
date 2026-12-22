@@ -174,26 +174,15 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
     button, input, select { font-family: inherit; }
 
     .lg-ambient {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background:
-        radial-gradient(880px 440px at 14% -4%, var(--hero-glow-a), transparent 62%),
-        radial-gradient(760px 420px at 90% 8%, var(--hero-glow-b), transparent 60%),
-        radial-gradient(640px 460px at 52% 96%, var(--hero-glow-c), transparent 64%);
-      transition: background .35s ease;
-    }
-    .lg-dots {
-      position: fixed;
-      inset: 0;
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 760px;
       z-index: -1;
       pointer-events: none;
-      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
-      background-size: 28px 28px;
-      mask-image: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 70%, transparent 100%);
-      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 70%, transparent 100%);
+      background:
+        radial-gradient(880px 440px at 14% 0%, var(--hero-glow-a), transparent 62%),
+        radial-gradient(760px 420px at 90% 8%, var(--hero-glow-b), transparent 60%);
     }
+    .lg-dots { display: none; }
 
     .lg-wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
 
@@ -212,11 +201,8 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: var(--nav-bg);
+      background: var(--bg);
       border-bottom: 1px solid var(--line);
-      transition: background-color .35s ease, border-color .25s ease;
     }
     .lg-nav-inner {
       display: flex;
@@ -414,11 +400,10 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
       display: flex; flex-direction: column; justify-content: space-between; padding: 12px;
     }
     .lg-vf-aurora {
-      position: absolute; inset: -30%; pointer-events: none;
-      background: conic-gradient(from 120deg, transparent, rgba(246,196,83,0.16), transparent, rgba(45,212,191,0.14), transparent);
-      animation: lgSpinSlow 16s linear infinite;
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 30% 25%, rgba(246,196,83,0.16), transparent 60%),
+                  radial-gradient(circle at 75% 75%, rgba(45,212,191,0.12), transparent 55%);
     }
-    @keyframes lgSpinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
     .lg-vf-head { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .lg-vf-timer {
@@ -537,16 +522,14 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
     /* Modal & Form Validation */
     .lg-modal-mask {
       position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center;
-      padding: 16px; background: rgba(8, 6, 5, 0.72); backdrop-filter: blur(10px);
+      padding: 16px; background: rgba(8, 6, 5, 0.78);
     }
     .lg-modal-mask.open { display: flex; }
     .lg-modal {
       width: 100%; max-width: 430px; background: var(--bg-card-solid);
       border: 1px solid var(--line-strong); border-radius: 24px; padding: 26px;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
-      animation: lgPop .18s ease-out;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
     }
-    @keyframes lgPop { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
 
     .lg-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
     .lg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 13px; background: var(--bg-soft); border: 1px solid var(--line); margin-bottom: 18px; }
@@ -571,8 +554,7 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
     .lg-msg { min-height: 18px; font-size: 13px; font-weight: 600; color: var(--rose); margin: 6px 0 12px; }
     .lg-msg.ok { color: var(--emerald); }
 
-    .lg-reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
-    .lg-reveal.in { opacity: 1; transform: none; }
+    .lg-reveal { opacity: 1; transform: none; }
 
     @media (max-width: 960px) {
       .lg-hero { grid-template-columns: 1fr; padding-top: 28px; gap: 26px; }
@@ -634,8 +616,8 @@ function renderNavbar(user) {
 
 function renderAuthModalAndBaseJs() {
   return `
-  <div class="lg-modal-mask" id="authModalMask" role="dialog" aria-modal="true">
-    <div class="lg-modal">
+  <div class="lg-modal-mask" id="authModalMask" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAuthModal()">
+    <div class="lg-modal" onclick="event.stopPropagation()">
       <div class="lg-modal-head">
         <div>
           <h3 style="margin:0;font-size:20px;font-weight:800;" id="authModalTitle">Tạo tài khoản</h3>
@@ -666,8 +648,8 @@ function renderAuthModalAndBaseJs() {
     </div>
   </div>
 
-  <div class="lg-modal-mask" id="payChoiceMask" role="dialog" aria-modal="true">
-    <div class="lg-modal">
+  <div class="lg-modal-mask" id="payChoiceMask" role="dialog" aria-modal="true" onclick="if(event.target===this)closePayChoice()">
+    <div class="lg-modal" onclick="event.stopPropagation()">
       <div class="lg-modal-head">
         <h3 style="margin:0;font-size:19px;font-weight:800;">Chọn phương thức thanh toán</h3>
         <button type="button" class="lg-btn lg-btn-ghost" style="padding:7px 11px;" onclick="closePayChoice()" aria-label="Đóng">${svgIcon('cross', 15)}</button>
@@ -675,7 +657,7 @@ function renderAuthModalAndBaseJs() {
       <p style="font-size:14px;color:var(--muted);margin:0 0 18px;" id="payChoiceDesc"></p>
       <div style="display:grid;gap:10px;">
         <button type="button" class="lg-btn lg-btn-emerald" style="width:100%;padding:13px;" onclick="confirmCreateOrder(true)">Trừ số dư ví (Mở khóa ngay)</button>
-        <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:13px;" onclick="confirmCreateOrder(false)">Tạo mã VietQR MB Bank</button>
+        <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:13px;" onclick="confirmCreateOrder(false)">Thanh toán qua mã QR tự động</button>
       </div>
     </div>
   </div>
@@ -879,17 +861,11 @@ function renderAuthModalAndBaseJs() {
       createOrderAndRedirect(plan, false, makeIdempKey('ord'));
     }
 
-    var revObs = new IntersectionObserver(function(entries) {
-      for (var i = 0; i < entries.length; i++) {
-        if (entries[i].isIntersecting) {
-          entries[i].target.classList.add('in');
-          revObs.unobserve(entries[i].target);
-        }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeAuthModal();
+        closePayChoice();
       }
-    }, { threshold: 0.06 });
-    document.querySelectorAll('.lg-reveal').forEach(function(el, idx) {
-      el.style.transitionDelay = Math.min(idx * 55, 220) + 'ms';
-      revObs.observe(el);
     });
   </script>`;
 }
@@ -915,10 +891,10 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
       <div class="lg-reveal">
         <div class="lg-pill">
           ${svgIcon('shield', 14)}
-          <span>Không cần phần mềm thứ 3</span>
+          <span>Không cần phần mềm thứ 3 · Không cần iCloud</span>
         </div>
         <h1>Mở khóa <span class="lg-serif-accent">Locket Gold</span> ngay trên app chính thức.</h1>
-        <p>Chọn gói phù hợp nhu cầu sử dụng, nhận huy hiệu vàng chính thức, đổi icon &amp; giao diện độc quyền, xem người đã xem Locket, kết bạn không giới hạn và quay video 60 giây có tiếng.</p>
+        <p>Cam kết không phần mềm thứ 3, không cần đăng nhập iCloud. Mở khóa đổi icon &amp; giao diện độc quyền, xem người đã xem Locket, kết bạn không giới hạn và quay video 60 giây có tiếng.</p>
 
         <div class="lg-hero-cta">
           <a href="#pricing" class="lg-btn lg-btn-gold" style="padding:14px 24px;font-size:15px;">Chọn gói ngay ${svgIcon('arrow', 16)}</a>
@@ -929,8 +905,8 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
 
         <div class="lg-trust-row">
           <span class="lg-trust-item">${svgIcon('check', 15)} Không cần phần mềm thứ 3</span>
-          <span class="lg-trust-item">${svgIcon('check', 15)} Tự động mở khóa sau chuyển khoản</span>
-          <span class="lg-trust-item">${svgIcon('check', 15)} Kích hoạt lại miễn phí trọn đời</span>
+          <span class="lg-trust-item">${svgIcon('check', 15)} Không cần iCloud</span>
+          <span class="lg-trust-item">${svgIcon('check', 15)} Kích hoạt tự động trọn đời</span>
         </div>
       </div>
 
@@ -1034,13 +1010,13 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
           </div>
           <ul class="lg-feat-list">
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ tối đa <strong>${stdMax} Username / ${stdMax} Thiết bị</strong></span></li>
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không cần phần mềm thứ 3</strong></span></li>
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Huy hiệu <strong>Locket Gold</strong> chính thức trên trang cá nhân</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không cần phần mềm thứ 3 · Không cần iCloud</strong></span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Quay video <strong>3 giây</strong> chuẩn app &amp; đăng ảnh từ thư viện</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Đổi biểu tượng ứng dụng &amp; giao diện Locket Gold độc quyền</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Xem danh sách bạn bè đã xem Locket của bạn</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không giới hạn kết bạn</strong> &amp; chế độ Bạn thân</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Ẩn quảng cáo lịch sử &amp; viết caption dài hơn</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bảo lưu trọn đời, kích hoạt lại miễn phí bất cứ lúc nào</span></li>
           </ul>
           <button type="button" class="lg-btn lg-btn-emerald" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('standard', ${stdPrice})">Mua Locket Gold Chính Chủ · ${escapeHtml(formatVnd(stdPrice))}</button>
         </article>
@@ -1051,20 +1027,23 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
             <span style="font-size:12px;color:var(--gold);font-weight:700;">Tối đa ${fullMax} Username</span>
           </div>
           <h3>Locket Gold 60s + Full Features</h3>
-          <p class="lg-plan-desc">Mở rộng tối đa sức mạnh sáng tạo trên Locket: quay &amp; đăng video 60 giây có tiếng, Photobooth, bộ lọc màu và bộ caption sắc màu.</p>
+          <p class="lg-plan-desc">Có toàn bộ tính năng của gói 20.000 đ và mở thêm quay video 60 giây có tiếng, đăng video từ thư viện, Photobooth &amp; bộ caption sắc màu.</p>
           <div class="lg-price-row">
             <span class="lg-price">${escapeHtml(formatVnd(fullPrice))}</span>
-            <span class="lg-price-sub">Trọn bộ tính năng · Dùng mãi mãi</span>
+            <span class="lg-price-sub">Đầy đủ tất cả tính năng · Dùng mãi mãi</span>
           </div>
           <ul class="lg-feat-list">
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ tối đa <strong>${fullMax} Username / ${fullMax} Thiết bị</strong></span></li>
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không cần phần mềm thứ 3</strong></span></li>
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bao gồm <strong>100% quyền lợi</strong> của gói Chính Chủ</span></li>
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Quay &amp; đăng video từ thư viện dài tới <strong>60 giây</strong></span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không cần phần mềm thứ 3 · Không cần iCloud</strong></span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Đổi biểu tượng ứng dụng &amp; giao diện Locket Gold độc quyền</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Xem danh sách bạn bè đã xem Locket của bạn</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không giới hạn kết bạn</strong> &amp; chế độ Bạn thân</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Ẩn quảng cáo lịch sử &amp; viết caption dài hơn</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Quay &amp; đăng ảnh + video từ thư viện dài tới <strong>60 giây</strong></span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ <strong>âm thanh &amp; thu mic rõ nét</strong> cho video Locket</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bộ lọc màu nổi bật &amp; khung <strong>Photobooth 4 ô</strong> Hàn Quốc</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Mở khóa bộ <strong>caption sắc màu</strong> &amp; khung chữ trang trí</span></li>
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bảo lưu trọn đời, kích hoạt lại bất cứ lúc nào</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bảo lưu trọn đời, kích hoạt lại miễn phí bất cứ lúc nào</span></li>
           </ul>
           <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('full', ${fullPrice})">Mua Locket Gold 60s Full · ${escapeHtml(formatVnd(fullPrice))}</button>
         </article>
@@ -1075,7 +1054,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
       <div class="lg-sec-head">
         <div>
           <h2>So sánh tính năng trong Locket</h2>
-          <p>Khác biệt rõ ràng giữa bản Chính Chủ và bản 60s Full Features.</p>
+          <p>Gói 30.000 đ có toàn bộ quyền lợi gói 20.000 đ kèm loạt tính năng nâng cao.</p>
         </div>
       </div>
       <div class="lg-card lg-table-card">
@@ -1089,9 +1068,8 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
               </tr>
             </thead>
             <tbody>
-              <tr><td>Không cần phần mềm thứ 3</td><td style="color:var(--emerald);font-weight:700;">Có</td><td style="color:var(--gold);font-weight:700;">Có</td></tr>
+              <tr><td>Không cần phần mềm thứ 3 · Không cần iCloud</td><td style="color:var(--emerald);font-weight:700;">Có</td><td style="color:var(--gold);font-weight:700;">Có</td></tr>
               <tr><td>Số lượng sử dụng</td><td>Tối đa ${stdMax} Username</td><td>Tối đa ${fullMax} Username</td></tr>
-              <tr><td>Huy hiệu Locket Gold trên hồ sơ</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
               <tr><td>Đổi Icon app &amp; giao diện Locket Gold</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
               <tr><td>Xem danh sách ai đã xem Locket</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
               <tr><td>Kết bạn không giới hạn &amp; Bạn thân</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
@@ -1120,8 +1098,8 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
         </div>
         <div class="lg-card lg-step-card">
           <div class="lg-step-num">02</div>
-          <h4 style="margin:0 0 8px;font-size:17px;">Quét VietQR MB Bank</h4>
-          <p style="margin:0;font-size:13.5px;color:var(--muted);">Chuyển khoản đúng nội dung đơn hàng hoặc trừ từ ví. Hệ thống tự động xác nhận ngay.</p>
+          <h4 style="margin:0 0 8px;font-size:17px;">Hệ thống thanh toán tự động</h4>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">Chuyển khoản qua mã QR tự động hoặc trừ từ ví. Hệ thống xác nhận giao dịch ngay tức thì.</p>
         </div>
         <div class="lg-card lg-step-card">
           <div class="lg-step-num">03</div>
@@ -1159,7 +1137,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
       document.getElementById('pvCapText').textContent = isFull ? 'Golden Hour · Caption sắc màu' : 'Locket Gold · Lưu giữ khoảnh khắc';
       document.getElementById('pvToolLeft').innerHTML = isFull ? ${JSON.stringify(svgIcon('video', 16))} + '<span>Video 60s</span>' : ${JSON.stringify(svgIcon('heart', 16))} + '<span>Đăng ảnh</span>';
       document.getElementById('pvToolRight').innerHTML = isFull ? ${JSON.stringify(svgIcon('grid', 16))} + '<span>Photobooth</span>' : ${JSON.stringify(svgIcon('crown', 16))} + '<span>Đổi Icon</span>';
-      document.getElementById('floatTopText').textContent = isFull ? 'Video 60s + Âm thanh rõ' : 'Huy hiệu Gold chính thức';
+      document.getElementById('floatTopText').textContent = isFull ? 'Video 60s + Âm thanh rõ' : 'Đổi Icon & Giao diện Gold';
       document.getElementById('floatBotText').textContent = isFull ? 'Photobooth & Caption màu' : 'Tối đa ' + ${stdMax} + ' Username';
     }
     if (location.search.indexOf('auth=login') >= 0 && !window.__LG_USER__) {

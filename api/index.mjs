@@ -2912,7 +2912,7 @@ export default async function handler(req, res) {
 
       if (pathname === '/api/admin/users' && method === 'GET') {
         const [mitmResults, gistSt] = await Promise.all([
-          hosts.length ? Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'GET', '/api/admin/users', null, 5500))) : Promise.resolve([]),
+          hosts.length ? Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'GET', '/api/admin/users', null, 1800))) : Promise.resolve([]),
           vercelGistRead(),
         ]);
         const liveMitms = mitmResults
@@ -4008,6 +4008,8 @@ async function runSelftest() {
       homeHtml.includes('Locket Gold Chính Chủ') &&
       homeHtml.includes('Locket Gold 60s + Full Features') &&
       homeHtml.includes('Không cần phần mềm thứ 3') &&
+      homeHtml.includes('Không cần iCloud') &&
+      homeHtml.includes('Hệ thống thanh toán tự động') &&
       homeHtml.includes('data-theme') &&
       homeHtml.includes('rel="icon"') &&
       !homeHtml.includes('/admin') &&
@@ -4018,6 +4020,8 @@ async function runSelftest() {
       !homeHtml.includes('Shadowrocket') &&
       !homeHtml.includes('3105') &&
       !homeHtml.includes('Wi-Fi') &&
+      !homeHtml.includes('Huy hiệu') &&
+      !homeHtml.includes('Quét VietQR MB Bank') &&
       !homeHtml.includes('Thanh toán an toàn qua MB Bank') &&
       !homeHtml.includes('authEmail') &&
       !homeHtml.includes('vd: thanhdat01') &&
