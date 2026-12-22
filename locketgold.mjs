@@ -2057,6 +2057,7 @@ function patchRemoteConfig(json, plan = 'full') {
     gates.photobooth = 'disabled';
     gates.camera_roll_video = 'disabled';
     gates.video_upload = 'disabled';
+    gates.camera_filters = 'disabled';
     e.feature_gates = JSON.stringify(gates);
     const ovGates = {};
     try { Object.assign(ovGates, JSON.parse(e.feature_gates_override || '{}')); } catch { /* bo qua */ }
@@ -5468,6 +5469,7 @@ function startWeb(webPort) {
               if (item.ip) setCappedMap(userPlans, `ip:${item.ip}`, plan, 2000);
             }
           }
+          RC_TARGET_VERSION = String(Date.now());
           patchedResCache.clear();
           scheduleGistSave();
           res.writeHead(200, admHeaders);
