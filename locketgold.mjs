@@ -1176,9 +1176,9 @@ function buildDefaultCameraFilterConfig() {
       free: true,
     });
     const groups = [
+      makeGroup('photobooth', 'Life Four Cuts 2×2 📸', 'Photobooth 4-Cut 📸', buckets.photobooth),
       makeGroup('tiktok_color', 'Film & Light 🎞️', 'Màu Film & Ánh Sáng 🎞️', buckets.tiktok_color),
       makeGroup('tiktok_doodle', 'TikTok & Doodle ✨', 'TikTok & Doodle ✨', buckets.tiktok_doodle),
-      makeGroup('photobooth', 'Life Four Cuts 2×2 📸', 'Photobooth 4-Cut 📸', buckets.photobooth),
       makeGroup('frames', 'Frames 🖼️', 'Khung Ảnh 1 Ô 🖼️', buckets.frames),
       makeGroup('korean_photobooth', 'Korean Photobooth 📸', 'Korean Photobooth 📸', buckets.korean_photobooth),
       makeGroup('cute_kawaii', 'Cute & Kawaii 🎀', 'Cute & Kawaii 🎀', buckets.cute_kawaii),
@@ -6171,13 +6171,14 @@ async function selftest() {
     && ovItems.every((s) => s.section === 'General' || s.section === 'Decorative')
     && ovItems.flatMap((s) => s.items || []).filter((x) => x.source === 'remote').every((x) => x.caption && x.caption.type === 'static_content' && /^#[0-9A-F]{8}$/.test(x.caption.text_color) && Number.isInteger(x.sort_order));
   const rcSize = Buffer.byteLength(JSON.stringify(rcPatched));
-  ok('RemoteConfig merges all 259 frames + 34 stickers + stock unlocked (<900KB)',
+  ok('RemoteConfig merges all 259 frames + 34 stickers + 24 tiktok/aesthetic + stock unlocked (<900KB)',
     rcSize < 900000
-    && cfcParsed.filters.length >= 293 && cfcParsed.filters.some((f) => f.uid === 'stock_bw' && f.requires_gold === false)
+    && cfcParsed.filters.length >= 317 && cfcParsed.filters.some((f) => f.uid === 'stock_bw' && f.requires_gold === false)
     && cfcParsed.filters.some((f) => f.uid === 'stk_dio_pm2' && f.requires_gold === false)
+    && cfcParsed.filters.some((f) => f.uid === 'tt_doodle_ok_love' && f.requires_gold === false)
     && ourFilters.every((f) => typeof f.overlayImageUrl === 'string' && f.overlayImageUrl.startsWith('https://') && f.type === 'overlay' && f.is_ai === false)
     && cfcParsed.filterGroups[0].id === 'photobooth'
-    && ['frames', 'korean_photobooth', 'couple', 'vintage', 'meme_trend', 'stickers'].every((gid) => cfcParsed.filterGroups.some((g) => g.id === gid))
+    && ['frames', 'korean_photobooth', 'couple', 'vintage', 'meme_trend', 'stickers', 'tiktok_color', 'tiktok_doodle'].every((gid) => cfcParsed.filterGroups.some((g) => g.id === gid))
     && cfcParsed.pickerFilters.length === new Set(cfcParsed.pickerFilters).size);
   ok('RemoteConfig injects all 216+ studio captions into Decorative with type=static_content', totalCaps >= 216 && allRemoteOvValid);
   const rollParsed = JSON.parse(rcPatched.entries.camera_roll);
