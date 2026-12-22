@@ -2551,8 +2551,16 @@ function saveRevokedUsers() {
 function isUserRevoked({ uid, username, ip } = {}) {
   if (!revokedUsers.size) return false;
   const cleanUid = String(uid || '').trim();
-  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  let cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
   const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  if (!cleanU && cleanUid && trackedUsers.has(`uid:${cleanUid}`)) {
+    cleanU = String(trackedUsers.get(`uid:${cleanUid}`)?.username || '').trim().toLowerCase();
+  }
+  if (!cleanU && cleanIp && cleanIp !== '127.0.0.1' && cleanIp !== '::1') {
+    for (const tu of trackedUsers.values()) {
+      if (tu?.ip === cleanIp && tu?.username) { cleanU = String(tu.username).trim().toLowerCase(); break; }
+    }
+  }
   for (const r of revokedUsers.values()) {
     if (cleanUid && r.uid && r.uid === cleanUid) return true;
     if (cleanU && r.username && r.username === cleanU) return true;
@@ -2645,21 +2653,22 @@ function recordActiveUser({ uid, username, ip, source, plan } = {}) {
 }
 
 function revokeTarget({ uid, username, ip, reason } = {}) {
-  const cleanUid = String(uid || '').trim();
-  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  let cleanUid = String(uid || '').trim();
+  let cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
   let cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
-  if (!cleanIp) {
-    for (const u of trackedUsers.values()) {
-      if ((cleanUid && u.uid === cleanUid) || (cleanU && u.username === cleanU)) {
-        if (u.ip) cleanIp = u.ip;
-        break;
-      }
+  for (const u of trackedUsers.values()) {
+    if ((cleanUid && u.uid === cleanUid) || (cleanU && u.username === cleanU) || (cleanIp && u.ip === cleanIp)) {
+      if (!cleanUid && u.uid) cleanUid = u.uid;
+      if (!cleanU && u.username) cleanU = u.username;
+      if (!cleanIp && u.ip) cleanIp = u.ip;
     }
   }
   const entry = normalizeRevokedEntry({ uid: cleanUid, username: cleanU, ip: cleanIp, reason });
   if (!entry) return null;
   revokedUsers.set(entry.id, entry);
   if (cleanIp) { authorized.delete(cleanIp); saveAuthorized(); }
+  patchedResCache.clear();
+  RC_TARGET_VERSION = String(Date.now());
   saveRevokedUsers();
   return entry;
 }
@@ -6331,6 +6340,14 @@ async function selftest() {
   registerGoldUser({ uid: otherUid, username: 'other_user_test' });
   const otherOut = JSON.parse(patchResponse('api.locketcamera.com', 'POST', '/fetchUserV2', Buffer.from(JSON.stringify({ result: { data: { uid: otherUid, badge: null } } })), null, otherUid).toString());
   ok('multi-user gold badge auto-enabled for any username/uid', otherOut.result.data.badge === 'locket_gold' && otherOut.result.data.is_gold === true);
+  // Revoke by username backfills uid & blocks forever even when IP changes
+  recordActiveUser({ uid: 'uid_lock_test_999', username: 'locked_user_999', ip: '198.51.100.10', source: 'mitm' });
+  const revEnt = revokeTarget({ username: 'locked_user_999', reason: 'selftest lock' });
+  ok('revokeTarget backfills uid and stays revoked across IP change',
+    Boolean(revEnt && revEnt.uid === 'uid_lock_test_999' && isUserRevoked({ uid: 'uid_lock_test_999', ip: '203.0.113.77' }))
+  );
+  restoreTarget({ username: 'locked_user_999' });
+  for (const [k, u] of [...trackedUsers.entries()]) { if (u?.username === 'locked_user_999') trackedUsers.delete(k); }
   ok('firebasestorage intercepted for 60s video/audio normalizer', INTERCEPT.has(FIREBASE_STORAGE_HOST));
   ok('TLS SecureContext cached per hostname', secureCtxFor('api.locketcamera.com') === secureCtxFor('api.locketcamera.com'));
   ok('MITM CA/DoH diagnostic ping.png valid PNG', PING_PNG_1X1.length > 50 && PING_PNG_1X1[0] === 0x89 && PING_PNG_1X1.subarray(1, 4).toString('ascii') === 'PNG');
