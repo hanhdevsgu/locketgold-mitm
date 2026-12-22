@@ -142,7 +142,7 @@ export function renderAdminPanelHtml({
         <form class="adm-row" onsubmit="adminGenProfile(event)">
           <input class="adm-inp" id="admGenUser" placeholder="@username Locket" style="min-width:220px;" required />
           <select class="adm-inp" id="admGenPlan">
-            <option value="full">Gói 60s Full (30K)</option>
+            <option value="full">Gói 60s Full (40K)</option>
             <option value="standard">Gói Chính Chủ (20K)</option>
           </select>
           <button type="submit" class="adm-btn adm-btn-gold">Tải hồ sơ ngay</button>
@@ -204,7 +204,7 @@ export function renderAdminPanelHtml({
             <option value="credit">+ Cộng tiền</option>
             <option value="debit">- Trừ tiền</option>
           </select>
-          <input class="adm-inp" id="walAmt" type="number" min="1000" step="1000" value="30000" style="width:130px;" required />
+          <input class="adm-inp" id="walAmt" type="number" min="1000" step="1000" value="40000" style="width:130px;" required />
           <input class="adm-inp" id="walNote" placeholder="Ghi chú (vd: Admin cộng tiền hỗ trợ)" style="flex:1;min-width:200px;" />
           <button type="submit" class="adm-btn adm-btn-em">Thực hiện ngay</button>
         </form>
@@ -461,7 +461,7 @@ export function renderAdminPanelHtml({
         + '<td style="font-size:12px;color:var(--muted);">' + esc(String(a.createdAt || '').slice(0, 16).replace('T', ' ')) + '</td>'
         + '<td class="adm-row" style="gap:6px;">'
           + '<button class="adm-btn adm-btn-em" style="padding:4px 9px;font-size:11.5px;" onclick="quickCredit(\\'' + esc(a.username) + '\\', 20000)">+20K</button>'
-          + '<button class="adm-btn adm-btn-gold" style="padding:4px 9px;font-size:11.5px;" onclick="quickCredit(\\'' + esc(a.username) + '\\', 30000)">+30K</button>'
+          + '<button class="adm-btn adm-btn-gold" style="padding:4px 9px;font-size:11.5px;" onclick="quickCredit(\\'' + esc(a.username) + '\\', 40000)">+40K</button>'
           + '<button class="adm-btn" style="padding:4px 9px;font-size:11.5px;" onclick="quickCredit(\\'' + esc(a.username) + '\\', 50000)">+50K</button>'
         + '</td>'
         + '</tr>'

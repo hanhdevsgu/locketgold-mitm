@@ -100,7 +100,7 @@ export async function ensureSqlSchema({
       CREATE TABLE IF NOT EXISTS site_settings (
         id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
         std_price BIGINT NOT NULL DEFAULT 20000,
-        full_price BIGINT NOT NULL DEFAULT 30000,
+        full_price BIGINT NOT NULL DEFAULT 40000,
         std_max_users INTEGER NOT NULL DEFAULT 2,
         full_max_users INTEGER NOT NULL DEFAULT 1,
         bank_code TEXT NOT NULL DEFAULT 'MB',
@@ -135,7 +135,7 @@ export async function ensureSqlSchema({
       CREATE TABLE IF NOT EXISTS topup_sessions (
         topup_code TEXT PRIMARY KEY,
         account_user TEXT NOT NULL REFERENCES customer_accounts(username) ON DELETE CASCADE,
-        suggested_amount BIGINT NOT NULL DEFAULT 30000,
+        suggested_amount BIGINT NOT NULL DEFAULT 40000,
         received_amount BIGINT NOT NULL DEFAULT 0,
         status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'paid', 'expired', 'cancelled')),
         idempotency_key TEXT UNIQUE,

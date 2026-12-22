@@ -4,7 +4,7 @@ import { ensureSqlSchema, getSqlPool, hasSqlDatabase, withTransaction } from './
 
 const DEFAULT_SITE_CONFIG = Object.freeze({
   stdPrice: 20000,
-  fullPrice: 30000,
+  fullPrice: 40000,
   stdMaxUsers: 2,
   fullMaxUsers: 1,
   bankCode: 'MB',

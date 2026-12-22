@@ -4006,10 +4006,10 @@ async function runSelftest() {
     // 1) Storefront & no secret/internal/placeholder leaks
     const rHome = await fetch(`${base}/`);
     const homeHtml = await rHome.text();
-    ok('GET / storefront (20K & 30K, Light/Dark, SVG icon, clean Locket copy, no leaks)',
+    ok('GET / storefront (20K & 40K, Light/Dark, SVG icon, clean Locket copy, no leaks)',
       rHome.status === 200 &&
       homeHtml.includes('20.000') &&
-      homeHtml.includes('30.000') &&
+      homeHtml.includes('40.000') &&
       homeHtml.includes('Locket Gold Chính Chủ') &&
       homeHtml.includes('Locket Gold 60s + Full Features') &&
       homeHtml.includes('Không cần phần mềm thứ 3') &&
@@ -4068,8 +4068,8 @@ async function runSelftest() {
     });
     const ordJson = await rOrd.json();
     const orderCode = ordJson.order?.orderCode || '';
-    ok('POST /api/orders/create returns pending 30K order (1 maxUsername)',
-      rOrd.status === 200 && ordJson.ok && /^LG[A-Z0-9]{6}$/.test(orderCode) && ordJson.order.amount === 30000 && ordJson.order.maxUsernames === 1 && ordJson.order.status === 'pending'
+    ok('POST /api/orders/create returns pending 40K order (1 maxUsername)',
+      rOrd.status === 200 && ordJson.ok && /^LG[A-Z0-9]{6}$/.test(orderCode) && ordJson.order.amount === 40000 && ordJson.order.maxUsernames === 1 && ordJson.order.status === 'pending'
     );
 
     const rPayPend = await fetch(`${base}/payment?order=${orderCode}`, { headers: { Cookie: regCookie } });
@@ -4088,14 +4088,14 @@ async function runSelftest() {
     const rWhBad = await fetch(`${base}/api/payment/webhook`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Apikey wrong' },
-      body: JSON.stringify({ transferType: 'in', transferAmount: 30000, content: orderCode }),
+      body: JSON.stringify({ transferType: 'in', transferAmount: 40000, content: orderCode }),
     });
     ok('POST /api/payment/webhook rejects wrong secret (401)', rWhBad.status === 401);
 
     const rWhOk = await fetch(`${base}/api/payment/webhook`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Apikey selftest-mb-webhook-sec' },
-      body: JSON.stringify({ transferType: 'in', transferAmount: 30000, content: `Thanh toan ${orderCode}`, referenceCode: 'FT998877' }),
+      body: JSON.stringify({ transferType: 'in', transferAmount: 40000, content: `Thanh toan ${orderCode}`, referenceCode: 'FT998877' }),
     });
     const whJson = await rWhOk.json();
     ok('POST /api/payment/webhook matches MB Bank transfer & unlocks order', rWhOk.status === 200 && whJson.success && whJson.matched.includes(orderCode));
@@ -4242,7 +4242,7 @@ async function runSelftest() {
 
     const rAdmOrders = await fetch(`${base}/api/admin/orders`, { headers: { Cookie: admCookie } });
     const admOrdJson = await rAdmOrders.json();
-    ok('GET /api/admin/orders reports real revenue stats', rAdmOrders.status === 200 && admOrdJson.stats?.totalRevenue === 30000 && admOrdJson.stats?.paidCount === 1);
+    ok('GET /api/admin/orders reports real revenue stats', rAdmOrders.status === 200 && admOrdJson.stats?.totalRevenue === 40000 && admOrdJson.stats?.paidCount === 1);
 
     // 5) Wallet Balance, 5-Min Auto-Rotating QR, Idempotency, Webhook Deduplication, SQLi Rejection & Admin Password DB
     const rSqli = await fetch(`${base}/api/auth/register`, {
@@ -4271,7 +4271,7 @@ async function runSelftest() {
     const rTop1 = await fetch(`${base}/api/wallet/topup-qr`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: regCookie },
-      body: JSON.stringify({ amount: 30000, idempotencyKey: 'tp-req-1' }),
+      body: JSON.stringify({ amount: 40000, idempotencyKey: 'tp-req-1' }),
     });
     const tp1 = await rTop1.json();
     const rTopRot = await fetch(`${base}/api/wallet/refresh-qr`, {
@@ -4290,12 +4290,12 @@ async function runSelftest() {
     const rWhNap1 = await fetch(`${base}/api/payment/webhook`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Apikey selftest-mb-webhook-sec' },
-      body: JSON.stringify({ transferType: 'in', transferAmount: 30000, content: `Nap tien ${napCode}`, referenceCode: 'FT_NAP_1' }),
+      body: JSON.stringify({ transferType: 'in', transferAmount: 40000, content: `Nap tien ${napCode}`, referenceCode: 'FT_NAP_1' }),
     });
     const rWhNap2 = await fetch(`${base}/api/payment/webhook`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Apikey selftest-mb-webhook-sec' },
-      body: JSON.stringify({ transferType: 'in', transferAmount: 30000, content: `Nap tien ${napCode}`, referenceCode: 'FT_NAP_1' }),
+      body: JSON.stringify({ transferType: 'in', transferAmount: 40000, content: `Nap tien ${napCode}`, referenceCode: 'FT_NAP_1' }),
     });
     const whNap1 = await rWhNap1.json();
     const whNap2 = await rWhNap2.json();
@@ -4316,7 +4316,7 @@ async function runSelftest() {
     });
     const buyBal1 = await rBuyBal1.json();
     const buyBal2 = await rBuyBal2.json();
-    ok('Idempotent balance order deducts 30000 once (55000->25000) & unlocks immediately',
+    ok('Idempotent balance order deducts 40000 once (65000->25000) & unlocks immediately',
       rBuyBal1.status === 200 && buyBal1.order?.status === 'paid' && buyBal1.balanceAfter === 25000 &&
       rBuyBal2.status === 200 && buyBal2.idempotentHit === true && buyBal2.order?.orderCode === buyBal1.order?.orderCode
     );

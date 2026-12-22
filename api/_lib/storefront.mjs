@@ -881,7 +881,7 @@ function renderAuthModalAndBaseJs() {
 export function renderStorefrontHome({ user = null, siteConfig }) {
   const stdPrice = Number(siteConfig?.stdPrice || 20000);
   const stdMax = Number(siteConfig?.stdMaxUsers || 2);
-  const fullPrice = Number(siteConfig?.fullPrice || 30000);
+  const fullPrice = Number(siteConfig?.fullPrice || 40000);
   const fullMax = Number(siteConfig?.fullMaxUsers || 1);
   const noticeText = String(siteConfig?.noticeText || '').trim();
 
@@ -1062,7 +1062,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
       <div class="lg-sec-head">
         <div>
           <h2>So sánh tính năng trong Locket</h2>
-          <p>Gói 30.000 đ có toàn bộ quyền lợi gói 20.000 đ kèm loạt tính năng nâng cao.</p>
+          <p>Gói ${escapeHtml(formatVnd(fullPrice))} có toàn bộ quyền lợi gói ${escapeHtml(formatVnd(stdPrice))} kèm loạt tính năng nâng cao.</p>
         </div>
       </div>
       <div class="lg-card lg-table-card">
@@ -1159,7 +1159,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
 export function renderTopupPage({ user, topup, transactions = [], siteConfig }) {
   const bankAcc = siteConfig?.bankAccount || '0589822346';
   const bankOwner = siteConfig?.bankOwner || 'PHAN THANH DAT';
-  const amounts = [20000, 30000, 50000, 100000, 200000];
+  const amounts = [20000, 40000, 50000, 100000, 200000];
   const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(siteConfig?.bankCode || 'MB')}-${encodeURIComponent(bankAcc)}-compact2.png?amount=${encodeURIComponent(topup.suggestedAmount)}&addInfo=${encodeURIComponent(topup.topupCode)}&accountName=${encodeURIComponent(bankOwner)}&n=${Number(topup.qrNonce || 1)}`;
 
   return `<!DOCTYPE html>
