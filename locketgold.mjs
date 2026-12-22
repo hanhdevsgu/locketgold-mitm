@@ -1512,6 +1512,7 @@ async function flushGistSaveNow() {
       customCaptions: mergedCaptions,
       trackedUsers: [...trackedUsers.values()].slice(-500),
       revoked: [...revokedUsers.values()],
+      userPlans: Object.fromEntries([...userPlans.entries()].slice(-1000)),
     };
     const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
       method: 'PATCH',
@@ -1594,6 +1595,11 @@ async function loadStateFromGist(force = false) {
       for (const rv of state.revoked) {
         const clean = normalizeRevokedEntry(rv);
         if (clean) revokedUsers.set(clean.id, clean);
+      }
+    }
+    if (state.userPlans && typeof state.userPlans === 'object') {
+      for (const [k, v] of Object.entries(state.userPlans)) {
+        if (k && (v === 'standard' || v === 'full') && !userPlans.has(k)) setCappedMap(userPlans, k, v, 2000);
       }
     }
     gistLoadedOnce = true;
@@ -1927,9 +1933,53 @@ function patchGetFiltersResponse(json) {
   return out;
 }
 
-function patchRemoteConfig(json) {
+function patchRemoteConfig(json, plan = 'full') {
   const e = json && json.entries;
   if (!e || typeof e !== 'object') return null;
+  if (plan === 'standard') {
+    const stdFlags = {
+      profile_badge_visible: 'true',
+      app_icon_enabled: 'true',
+      camera_theme_enabled: 'true',
+      custom_widget_frames_enabled: 'true',
+      moment_views_enabled: 'true',
+      moment_views_v2: 'true',
+      record_moment_views: 'true',
+      notify_moment_views: 'true',
+      max_friends_count: '9999',
+      signup_max_friends_count: '9999',
+      soft_friend_limit_threshold_count: '9999',
+      show_friend_limit_on_cam: 'false',
+      friend_limit_mode: '0',
+      history_ads_mode: 'disabled',
+      history_ads_dynamic_insertion: 'false',
+      captions_enabled: 'true',
+      link_caption_link_enabled: 'true',
+    };
+    for (const [k, v] of Object.entries(stdFlags)) e[k] = v;
+    e.upsell_features = JSON.stringify({
+      app_icon_picker: false, camera_roll: false, camera_theme: false,
+      locket_views: false, remove_ads: false, custom_widget_frames: false,
+    });
+    e.history_gold_upsell_slot_config = JSON.stringify({ appearance_probability: 0, show_first_probability: 0, interval: 0 });
+    const gates = {};
+    try { Object.assign(gates, JSON.parse(e.feature_gates || '{}')); } catch { /* bo qua */ }
+    for (const k of ['profile_badge', 'gold_badge', 'app_icon_picker', 'camera_theme', 'unlimited_friends', 'locket_views', 'long_captions', 'remove_ads', 'streak_recovery', 'close_friends', 'camera_roll', 'custom_widget_frames']) {
+      gates[k] = 'enabled';
+    }
+    e.feature_gates = JSON.stringify(gates);
+    const ovGates = {};
+    try { Object.assign(ovGates, JSON.parse(e.feature_gates_override || '{}')); } catch { /* bo qua */ }
+    Object.assign(ovGates, gates);
+    e.feature_gates_override = JSON.stringify(ovGates);
+    json.state = 'UPDATE';
+    json.vip = true;
+    json.is_gold = true;
+    json.enable_gold = true;
+    const oldTv = Number(json.templateVersion) || 0;
+    json.templateVersion = Number(RC_TARGET_VERSION) > oldTv ? RC_TARGET_VERSION : String(oldTv + 1);
+    return json;
+  }
   const keepStylesConfig = e.camera_styles_config;
   const keepStylesPremium = e.camera_styles_premium;
   const keepOverride = e.feature_gates_override;
@@ -2082,19 +2132,33 @@ function patchRemoteConfig(json) {
   return json;
 }
 
-function patchResponse(host, method, urlPath, body, reqBody, reqUid = null) {
+const patchedResCache = new Map();
+function getCachedPatchedRes(key) {
+  const hit = patchedResCache.get(key);
+  if (!hit || Date.now() - hit.at > 60000) {
+    if (hit) patchedResCache.delete(key);
+    return null;
+  }
+  return hit.buf;
+}
+function setCachedPatchedRes(key, buf) {
+  setCappedMap(patchedResCache, key, { buf, at: Date.now() }, 24);
+  return buf;
+}
+
+function patchCacheCapVersion() {
+  return `${RC_TARGET_VERSION}:${customCaptions.updatedAt || ''}:${customCaptions.onlyCustom ? 1 : 0}:${customCaptions.items.length}:${customCaptions.items[0]?.vi || ''}:${Object.keys(customCaptions.overrides).length}:${(customCaptions.hiddenIds || []).length}`;
+}
+
+function patchResponse(host, method, urlPath, body, reqBody, reqUid = null, plan = 'full') {
   const flags = patchFlags();
   let json;
-  try { json = JSON.parse(body.toString('utf8')); } catch { json = null; }
-  if (host === 'api.revenuecat.com' && flags.rc) {
-    if (!json) return null;
-    // Chi patch dung /v1/subscribers/<id> — KHONG patch /offerings /attributes /product_entitlement_mapping
-    // (offerings co x-signature; reserialize lam hong chu ky -> SDK co the reject).
-    if (method === 'GET' && /^\/v1\/subscribers\/[^/?#]+(\?|$)/.test(urlPath)) return Buffer.from(JSON.stringify(patchRevenueCat(json)));
-    if (method === 'POST' && (urlPath.startsWith('/v1/receipts') || urlPath.startsWith('/v1/purchase'))) return Buffer.from(JSON.stringify(patchRevenueCat(json)));
-  }
-  if (host === 'firebaseremoteconfig.googleapis.com' && flags.cfg) {
-    const patched = patchRemoteConfig(json);
+  if (host === 'firebaseremoteconfig.googleapis.com' && flags.cfg && Buffer.isBuffer(body)) {
+    const cacheKey = `rc:${plan}:${patchCacheCapVersion()}:${crypto.createHash('sha1').update(body).digest('hex')}`;
+    const cached = getCachedPatchedRes(cacheKey);
+    if (cached) return cached;
+    try { json = JSON.parse(body.toString('utf8')); } catch { json = null; }
+    const patched = patchRemoteConfig(json, plan);
     if (patched) {
       const buf = Buffer.from(JSON.stringify(patched));
       if (DEBUG_LOGS) {
@@ -2102,8 +2166,17 @@ function patchResponse(host, method, urlPath, body, reqBody, reqUid = null) {
           .then(() => fs.promises.writeFile(path.join(DATA_DIR, 'firebase-rc-patched-last.json'), buf))
           .catch(() => {});
       }
-      return buf;
+      return setCachedPatchedRes(cacheKey, buf);
     }
+    return null;
+  }
+  try { json = JSON.parse(body.toString('utf8')); } catch { json = null; }
+  if (host === 'api.revenuecat.com' && flags.rc) {
+    if (!json) return null;
+    // Chi patch dung /v1/subscribers/<id> — KHONG patch /offerings /attributes /product_entitlement_mapping
+    // (offerings co x-signature; reserialize lam hong chu ky -> SDK co the reject).
+    if (method === 'GET' && /^\/v1\/subscribers\/[^/?#]+(\?|$)/.test(urlPath)) return Buffer.from(JSON.stringify(patchRevenueCat(json)));
+    if (method === 'POST' && (urlPath.startsWith('/v1/receipts') || urlPath.startsWith('/v1/purchase'))) return Buffer.from(JSON.stringify(patchRevenueCat(json)));
   }
   if ((host === 'api.locketcamera.com' || host === 'us-central1-locket-4252a.cloudfunctions.net') && method === 'POST' && flags.locket) {
     // Toggle badge trong Settings: request co field badge bool -> ghi nho + echo lai dung y dinh
@@ -2123,15 +2196,23 @@ function patchResponse(host, method, urlPath, body, reqBody, reqUid = null) {
       return Buffer.from(JSON.stringify(patched));
     }
     if (json && typeof json === 'object' && /^\/getFilters(\?|$)/i.test(urlPath)) {
+      if (plan === 'standard') return null;
+      const cacheKey = `gf:${RC_TARGET_VERSION}:${Buffer.isBuffer(body) ? crypto.createHash('sha1').update(body).digest('hex') : '0'}`;
+      const cached = getCachedPatchedRes(cacheKey);
+      if (cached) return cached;
       const gf = patchGetFiltersResponse(json);
-      if (gf) return Buffer.from(JSON.stringify(gf));
+      if (gf) return setCachedPatchedRes(cacheKey, Buffer.from(JSON.stringify(gf)));
     }
     if (json && typeof json === 'object' && /^\/getMomentOverlayData(\?|$)/i.test(urlPath)) {
+      if (plan === 'standard') return null;
+      const cacheKey = `ov:${patchCacheCapVersion()}:${Buffer.isBuffer(body) ? crypto.createHash('sha1').update(body).digest('hex') : '0'}`;
+      const cached = getCachedPatchedRes(cacheKey);
+      if (cached) return cached;
       const ov = patchGetMomentOverlayDataResponse(json);
-      if (ov) return Buffer.from(JSON.stringify(ov));
+      if (ov) return setCachedPatchedRes(cacheKey, Buffer.from(JSON.stringify(ov)));
     }
     if (json && typeof json === 'object' && (isSelfOnlyEndpoint || /(?:^|\/)(?:fetchUserV2|getUserV2|getUserByUsername|getLatestMomentV2|getMomentsV2|postMomentV2|postMoment|postMomentV3|fetchUserForInviteToken)/i.test(urlPath))) {
-      if (/postMoment|getLatestMoment|getMoments/i.test(urlPath)) unmuteExistingFields(json);
+      if (plan !== 'standard' && /postMoment|getLatestMoment|getMoments/i.test(urlPath)) unmuteExistingFields(json);
       return Buffer.from(JSON.stringify(patchLocket(json, undefined, reqUid, isSelfOnlyEndpoint)));
     }
   }
@@ -2254,7 +2335,7 @@ function verifyStatelessToken(token) {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   try {
     const obj = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
-    return (obj && typeof obj.u === 'string') ? { username: obj.u, uid: typeof obj.id === 'string' ? obj.id : '' } : null;
+    return (obj && typeof obj.u === 'string') ? { username: obj.u, uid: typeof obj.id === 'string' ? obj.id : '', plan: obj.pl === 'standard' ? 'standard' : 'full' } : null;
   } catch {
     return null;
   }
@@ -2361,7 +2442,37 @@ function isUserRevoked({ uid, username, ip } = {}) {
   return false;
 }
 
-function recordActiveUser({ uid, username, ip, source } = {}) {
+const userPlans = new Map();
+function setUserPlan({ uid, username, ip, plan } = {}) {
+  const p = plan === 'standard' ? 'standard' : (plan === 'full' ? 'full' : '');
+  if (!p) return;
+  const cleanUid = String(uid || '').trim();
+  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  let changed = false;
+  for (const k of [cleanUid ? `uid:${cleanUid}` : '', cleanU ? `user:${cleanU}` : '', (cleanIp && cleanIp !== '127.0.0.1' && cleanIp !== '::1') ? `ip:${cleanIp}` : '']) {
+    if (k && userPlans.get(k) !== p) {
+      setCappedMap(userPlans, k, p, 2000);
+      changed = true;
+    }
+  }
+  if (changed) scheduleGistSave();
+}
+function resolveClientPlan({ uid, username, ip } = {}) {
+  const cleanUid = String(uid || '').trim();
+  if (cleanUid && userPlans.has(`uid:${cleanUid}`)) return userPlans.get(`uid:${cleanUid}`);
+  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  if (cleanU && userPlans.has(`user:${cleanU}`)) return userPlans.get(`user:${cleanU}`);
+  if (cleanUid && trackedUsers.has(`uid:${cleanUid}`)) {
+    const tu = trackedUsers.get(`uid:${cleanUid}`);
+    if (tu?.username && userPlans.has(`user:${tu.username}`)) return userPlans.get(`user:${tu.username}`);
+  }
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  if (cleanIp && userPlans.has(`ip:${cleanIp}`)) return userPlans.get(`ip:${cleanIp}`);
+  return 'full';
+}
+
+function recordActiveUser({ uid, username, ip, source, plan } = {}) {
   const cleanUid = (typeof uid === 'string' && /^[A-Za-z0-9_-]{12,64}$/.test(uid.trim())) ? uid.trim() : '';
   const cleanU = (typeof username === 'string' && username.trim()) ? username.trim().replace(/^@/, '').toLowerCase() : '';
   const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
@@ -2389,6 +2500,7 @@ function recordActiveUser({ uid, username, ip, source } = {}) {
   if (cleanU) next.username = cleanU;
   if (!isLocal) next.ip = cleanIp;
   if (source) next.source = source;
+  if (plan === 'standard' || plan === 'full') next.plan = plan;
   next.lastSeen = new Date().toISOString();
   next.hits = (next.hits || 0) + 1;
 
@@ -2397,7 +2509,8 @@ function recordActiveUser({ uid, username, ip, source } = {}) {
     next.key = `uid:${cleanUid}`;
   }
   setCappedMap(trackedUsers, next.key, next, 2000);
-  if (isNewOrUpdatedIdentity || Date.now() - prevSeenMs > 120000) scheduleGistSave();
+  if (plan === 'standard' || plan === 'full') setUserPlan({ uid: cleanUid, username: cleanU, ip: cleanIp, plan });
+  if (isNewOrUpdatedIdentity || Date.now() - prevSeenMs > 300000) scheduleGistSave();
 }
 
 function revokeTarget({ uid, username, ip, reason } = {}) {
@@ -2514,13 +2627,13 @@ async function handleDoh(req, res, ip) {
       intercepted = false;
     } else {
       registerGoldUser({ uid: prof.uid, username: prof.username, ip });
-      recordActiveUser({ uid: prof.uid, username: prof.username, ip, source: 'doh' });
+      recordActiveUser({ uid: prof.uid, username: prof.username, ip, source: 'doh', plan: prof.plan });
       if (!prof.uid && prof.username && !goldUsernames.has('__lookup:' + prof.username.toLowerCase())) {
         goldUsernames.add('__lookup:' + prof.username.toLowerCase());
         lookupLocket(prof.username).then((f) => {
           if (f && f.uid) {
             registerGoldUser({ uid: f.uid, username: prof.username, ip });
-            recordActiveUser({ uid: f.uid, username: prof.username, ip, source: 'doh' });
+            recordActiveUser({ uid: f.uid, username: prof.username, ip, source: 'doh', plan: prof.plan });
           }
         }).catch(() => {});
       }
@@ -3928,8 +4041,9 @@ async function handleFirebaseStorage(req, res, ip) {
   const urlStr = req.url || '/';
   const isVideoBucket = /^\/v0\/b\/locket-video\b/i.test(urlStr);
 
-  // Chi chan upload video vao gs://locket-video; moi GET/HEAD/locket-img di thang zero-copy pipe
-  if (!isVideoBucket || (method !== 'POST' && method !== 'PUT')) {
+  const storagePlan = resolveClientPlan({ uid: clientUidByIp.get(ip) || '', ip });
+  // Chi chan upload video vao gs://locket-video cho goi Full 60s; goi Chinh Chu (standard) hoac GET/HEAD/locket-img di thang zero-copy pipe
+  if (storagePlan === 'standard' || !isVideoBucket || (method !== 'POST' && method !== 'PUT')) {
     if ((method === 'POST' || method === 'PUT') && !/^\/v0\/b\/locket-img\b/i.test(urlStr)) {
       console.log(`[storage-other] ${method} ${urlStr.slice(0, 120)} ct=${req.headers['content-type'] || ''}`);
     }
@@ -4252,6 +4366,7 @@ async function handleMitm(req, res, host) {
     }
   }
   const allowPatch = isAuthorized(ip) && !userRevoked;
+  const clientPlan = resolveClientPlan({ uid: activeClientUid, ip });
 
   if (host === REALTIME_RC_HOST) return handleRealtimeRc(req, res, body);
 
@@ -4369,7 +4484,7 @@ async function handleMitm(req, res, host) {
 
   // AI Filter / Photobooth: chi xu ly local voi khung Photobooth/Frame cua minh;
   // filter Snapchat / AI goc cua Locket chuyen tiep len server that (neu server tu choi moi fallback local).
-  if (allowPatch && /(?:generateFilteredImage|photoboothMoment)/i.test(req.url || '')
+  if (allowPatch && clientPlan !== 'standard' && /(?:generateFilteredImage|photoboothMoment)/i.test(req.url || '')
       && (host === 'api.locketcamera.com' || host === 'us-central1-locket-4252a.cloudfunctions.net')) {
     let reqFid = '';
     try {
@@ -4394,10 +4509,10 @@ async function handleMitm(req, res, host) {
     return res.end('{}');
   }
 
-  let forwardBody = (host === 'api.locketcamera.com' && req.method === 'POST' && allowPatch)
+  let forwardBody = (host === 'api.locketcamera.com' && req.method === 'POST' && allowPatch && clientPlan !== 'standard')
     ? patchLocketRequest(req.url, body)
     : body;
-  if (host === 'api.locketcamera.com' && req.method === 'POST' && allowPatch) {
+  if (host === 'api.locketcamera.com' && req.method === 'POST' && allowPatch && clientPlan !== 'standard') {
     forwardBody = await enrichMusicOverlaysInBody(req.url, forwardBody, true);
   }
 
@@ -4421,7 +4536,7 @@ async function handleMitm(req, res, host) {
   }
 
   // Neu official AI filter (Snapchat / face warp / stk_*) bi server tu choi (403/Gold required), fallback sang local neu co
-  if (allowPatch && /(?:generateFilteredImage|photoboothMoment)/i.test(req.url || '')
+  if (allowPatch && clientPlan !== 'standard' && /(?:generateFilteredImage|photoboothMoment)/i.test(req.url || '')
       && (host === 'api.locketcamera.com' || host === 'us-central1-locket-4252a.cloudfunctions.net')) {
     let upOk = up.status >= 200 && up.status < 300;
     try {
@@ -4518,7 +4633,7 @@ async function handleMitm(req, res, host) {
       const noLocalCaptions = !customCaptions.items.length && !Object.keys(customCaptions.overrides).length && !(customCaptions.hiddenIds && customCaptions.hiddenIds.length) && !customCaptions.onlyCustom;
       if (noLocalCaptions) await syncCustomCaptionsFromPrimary();
     }
-    const patched = patchResponse(host, req.method, req.url, outBody, body, callerUid);
+    const patched = patchResponse(host, req.method, req.url, outBody, body, callerUid, clientPlan);
     if (patched) {
       outBody = patched;
       outHeaders['x-lg-patched'] = host === 'api.revenuecat.com' ? 'gold'
@@ -4533,7 +4648,7 @@ async function handleMitm(req, res, host) {
       stats.last_patch = stats.last_mitm;
       flag = ' [PATCHED]';
     }
-    if (host === 'api.locketcamera.com' && req.method === 'POST') {
+    if (host === 'api.locketcamera.com' && req.method === 'POST' && clientPlan !== 'standard') {
       const musicPatched = await enrichMusicOverlaysInBody(req.url, outBody, false);
       if (musicPatched !== outBody) {
         outBody = musicPatched;
@@ -5114,7 +5229,7 @@ function startWeb(webPort) {
           let body = {};
           try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
           registerGoldUser({ uid: body.uid, username: body.username, ip: body.ip });
-          recordActiveUser({ uid: body.uid, username: body.username, ip: body.ip, source: body.source || 'profile' });
+          recordActiveUser({ uid: body.uid, username: body.username, ip: body.ip, source: body.source || 'profile', plan: body.plan });
           res.writeHead(200, admHeaders);
           return res.end(JSON.stringify({ ok: true }));
         }
@@ -5888,6 +6003,9 @@ async function selftest() {
   const brandNewUid = 'FreshUserAfterRestart99999';
   const accOut = JSON.parse(patchResponse('api.locketcamera.com', 'POST', '/getAccountInfo', Buffer.from(JSON.stringify({ result: { data: { uid: brandNewUid, badge: null } } })), null, null).toString());
   ok('self-only endpoint auto-patches any user after restart', accOut.result.data.badge === 'locket_gold' && accOut.result.data.is_gold === true);
+  const rcStd = patchRemoteConfig({ state: 'UPDATE', entries: { gold_max_duration: '3', max_friends_count: '20' } }, 'standard');
+  ok('standard plan keeps 3s duration & omits Photobooth while enabling Gold icon/views/friends',
+    rcStd.entries.gold_max_duration === '3' && rcStd.entries.max_friends_count === '9999' && rcStd.entries.app_icon_enabled === 'true' && !rcStd.entries.camera_filter_config);
   const rcUp = {
     entries: {
       camera_filter_config: JSON.stringify({
