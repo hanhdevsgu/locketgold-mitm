@@ -168,7 +168,7 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
       -webkit-font-smoothing: antialiased;
       line-height: 1.62;
       overflow-x: hidden;
-      transition: background-color .35s ease, color .25s ease;
+      transition: background-color .16s ease, color .16s ease;
     }
     a { color: inherit; text-decoration: none; }
     button, input, select { font-family: inherit; }
@@ -225,17 +225,18 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
       gap: 14px;
       min-height: 70px;
     }
-    .lg-brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -0.02em; }
+    .lg-brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -0.02em; flex-shrink: 0; }
     .lg-brand-mark {
       display: inline-flex;
       border-radius: 11px;
       overflow: hidden;
+      flex-shrink: 0;
       box-shadow: 0 8px 22px var(--gold-glow);
       transition: transform .25s ease;
     }
     .lg-brand:hover .lg-brand-mark { transform: translateY(-1px) rotate(-3deg); }
-    .lg-brand-txt { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
-    .lg-brand-sub { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-top: -2px; }
+    .lg-brand-txt { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+    .lg-brand-sub { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-top: -2px; white-space: nowrap; }
 
     .lg-nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
     .lg-nav-links a { position: relative; transition: color .18s; padding: 4px 0; }
@@ -246,7 +247,7 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
     }
     .lg-nav-links a:hover::after { transform: scaleX(1); }
 
-    .lg-nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lg-nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 
     .lg-theme-btn {
       display: inline-flex; align-items: center; gap: 6px;
@@ -366,14 +367,14 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
       box-shadow: 0 4px 14px var(--gold-glow);
     }
 
-    .lg-stage { position: relative; width: 100%; max-width: 340px; display: flex; justify-content: center; }
+    .lg-stage { position: relative; width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .lg-stage::before {
       content: ""; position: absolute; width: 290px; height: 290px; top: 36px; left: 50%; transform: translateX(-50%);
       border-radius: 50%; background: radial-gradient(circle, var(--gold-glow) 0%, transparent 72%);
       filter: blur(22px); z-index: 0; pointer-events: none;
     }
     .lg-device {
-      position: relative; z-index: 1; width: 286px; border-radius: 44px; padding: 11px;
+      position: relative; z-index: 1; width: 302px; border-radius: 44px; padding: 11px;
       background: var(--phone-shell);
       border: 1.5px solid rgba(255, 226, 158, 0.24);
       box-shadow: 0 28px 66px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.16);
@@ -386,25 +387,25 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
       display: flex; align-items: center; justify-content: space-between;
       font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.78); padding: 0 4px 8px;
     }
-    .lg-island { width: 86px; height: 23px; border-radius: 999px; background: #000000; display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; }
+    .lg-island { width: 84px; height: 22px; border-radius: 999px; background: #000000; display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; }
     .lg-lens { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #60a5fa, #111827 72%); }
 
     .lg-app-topbar {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
       margin: 4px 0 10px;
     }
     .lg-app-user {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px;
-      border-radius: 999px; background: rgba(255,255,255,0.08); font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 5px;
+      border-radius: 999px; background: rgba(255,255,255,0.09); font-size: 11px; font-weight: 700; white-space: nowrap;
     }
     .lg-gold-pill-badge {
       display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
       background: linear-gradient(135deg, #ffe799, #f6c453); color: #201404;
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em;
+      font-size: 9.8px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
     }
 
     .lg-viewfinder {
-      position: relative; height: 224px; border-radius: 26px; overflow: hidden;
+      position: relative; height: 228px; border-radius: 26px; overflow: hidden;
       background:
         radial-gradient(circle at 75% 24%, rgba(255, 198, 92, 0.56), transparent 44%),
         radial-gradient(circle at 22% 76%, rgba(255, 114, 94, 0.44), transparent 50%),
@@ -419,16 +420,16 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
     }
     @keyframes lgSpinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    .lg-vf-head { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; }
+    .lg-vf-head { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .lg-vf-timer {
-      padding: 4px 10px; border-radius: 999px; background: rgba(12, 9, 8, 0.65);
+      padding: 4px 9px; border-radius: 999px; background: rgba(12, 9, 8, 0.65);
       backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.14);
-      font-size: 10.5px; font-weight: 800; color: #ffe799; font-family: var(--font-mono);
+      font-size: 9.8px; font-weight: 800; color: #ffe799; font-family: var(--font-mono); white-space: nowrap;
     }
     .lg-vf-music {
-      display: inline-flex; align-items: center; gap: 5px;
+      display: inline-flex; align-items: center; gap: 4px;
       padding: 4px 9px; border-radius: 999px; background: rgba(12, 9, 8, 0.62);
-      border: 1px solid rgba(255,255,255,0.12); font-size: 10px; font-weight: 600; color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.12); font-size: 9.8px; font-weight: 600; color: #f8fafc; white-space: nowrap;
     }
 
     .lg-vf-center {
@@ -436,18 +437,18 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
       display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%;
     }
     .lg-mini-frames {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 84%;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 86%;
       padding: 5px; border-radius: 12px; background: rgba(255,255,255,0.12); backdrop-filter: blur(6px);
       transition: opacity .25s, transform .25s;
     }
     .lg-mini-cell { height: 28px; border-radius: 7px; }
 
     .lg-vf-caption {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px;
       background: linear-gradient(135deg, #ffe38f, #f6c453 55%, #ff9b6b);
-      color: #201404; font-size: 12px; font-weight: 800;
+      color: #201404; font-size: 11.2px; font-weight: 800;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
-      max-width: 96%; text-align: center;
+      max-width: 100%; text-align: center; white-space: nowrap;
     }
 
     .lg-shutter-bar {
@@ -456,7 +457,7 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
     }
     .lg-app-tool {
       font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.74);
-      display: flex; flex-direction: column; align-items: center; gap: 3px; width: 68px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; width: 72px; text-align: center;
     }
     .lg-shutter-btn {
       width: 54px; height: 54px; border-radius: 50%; padding: 4px;
@@ -468,18 +469,16 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
       background: radial-gradient(circle at 30% 30%, #fff4cf, #f6c453);
     }
 
-    .lg-float-chip {
-      position: absolute; z-index: 2;
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 8px 12px; border-radius: 14px;
-      background: var(--bg-card); border: 1px solid var(--line-strong);
-      backdrop-filter: blur(12px); box-shadow: 0 14px 32px rgba(0,0,0,0.22);
-      font-size: 12px; font-weight: 700; color: var(--text);
-      animation: lgFloatBob 4.2s ease-in-out infinite;
+    .lg-stage-badges {
+      position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
     }
-    .lg-float-left { left: -26px; top: 82px; }
-    .lg-float-right { right: -22px; bottom: 52px; animation-delay: 1.5s; }
-    @keyframes lgFloatBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .lg-float-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 13px; border-radius: 999px;
+      background: var(--bg-card); border: 1px solid var(--line-strong);
+      backdrop-filter: blur(12px); box-shadow: 0 10px 26px rgba(0,0,0,0.14);
+      font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap;
+    }
 
     /* Sections & Pricing */
     .lg-sec { padding: 44px 0; }
@@ -576,11 +575,20 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
     .lg-reveal.in { opacity: 1; transform: none; }
 
     @media (max-width: 960px) {
-      .lg-hero { grid-template-columns: 1fr; padding-top: 30px; gap: 26px; }
+      .lg-hero { grid-template-columns: 1fr; padding-top: 28px; gap: 26px; }
       .lg-pricing { grid-template-columns: 1fr; }
       .lg-steps { grid-template-columns: 1fr; }
       .lg-nav-links { display: none; }
-      .lg-float-chip { display: none; }
+    }
+    @media (max-width: 600px) {
+      .lg-wrap { padding: 0 14px; }
+      .lg-nav-inner { min-height: 60px; gap: 8px; }
+      .lg-brand-sub { display: none; }
+      .lg-brand-txt { font-size: 16px; }
+      .lg-nav-actions { gap: 6px; }
+      .lg-nav-actions .lg-btn { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+      .lg-nav-actions .lg-theme-btn { padding: 7px 10px; font-size: 12px; }
+      .lg-nav-actions .lg-bal-pill { padding: 6px 9px; font-size: 11.5px; }
     }
   </style>
 </head>`;
@@ -929,11 +937,6 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
         </div>
 
         <div class="lg-stage">
-          <div class="lg-float-chip lg-float-left">
-            <span style="color:var(--gold);display:inline-flex;">${svgIcon('crown', 15)}</span>
-            <span id="floatTopText">Huy hiệu Gold chính thức</span>
-          </div>
-
           <div class="lg-device">
             <div class="lg-screen">
               <div class="lg-statusbar">
@@ -977,7 +980,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
               <div class="lg-shutter-bar">
                 <div class="lg-app-tool" id="pvToolLeft">
                   ${svgIcon('video', 16)}
-                  <span>Thư viện Video</span>
+                  <span>Video 60s</span>
                 </div>
                 <div class="lg-shutter-btn"><div class="lg-shutter-core"></div></div>
                 <div class="lg-app-tool" id="pvToolRight">
@@ -988,9 +991,15 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
             </div>
           </div>
 
-          <div class="lg-float-chip lg-float-right">
-            <span style="color:var(--emerald);display:inline-flex;">${svgIcon('sparkle', 15)}</span>
-            <span id="floatBotText">Photobooth &amp; Caption màu</span>
+          <div class="lg-stage-badges">
+            <div class="lg-float-chip">
+              <span style="color:var(--gold);display:inline-flex;">${svgIcon('crown', 14)}</span>
+              <span id="floatTopText">Video 60s + Âm thanh rõ</span>
+            </div>
+            <div class="lg-float-chip">
+              <span style="color:var(--emerald);display:inline-flex;">${svgIcon('sparkle', 14)}</span>
+              <span id="floatBotText">Photobooth &amp; Caption màu</span>
+            </div>
           </div>
         </div>
       </div>
