@@ -565,6 +565,7 @@ function stripLocketGold(json, reqUid = null, forceSelf = false) {
     u.profile_badge = null;
     u.profileBadge = null;
     u.show_badge = false;
+    u.show_gold_badge = false;
     u.profile_badge_enabled = false;
     u.profileBadgeEnabled = false;
     u.gold_badge_enabled = false;
@@ -2730,7 +2731,11 @@ function restoreTarget({ id, uid, username, ip } = {}) {
       removed++;
     }
   }
-  if (removed) saveRevokedUsers();
+  if (removed) {
+    saveRevokedUsers();
+    RC_TARGET_VERSION = String(Date.now());
+    pushRealtimeRcInvalidation({ uid: cleanUid, ip: cleanIp });
+  }
   return removed;
 }
 
@@ -4891,7 +4896,7 @@ async function handleMitm(req, res, host) {
           rcf.is_gold = false;
           rcf.enable_gold = false;
           if (rcf.entries && typeof rcf.entries === 'object') {
-            for (const k of ['vip', 'is_gold', 'enable_gold', 'gold_enabled']) {
+            for (const k of ['vip', 'is_gold', 'enable_gold', 'gold_enabled', 'locket_gold_enabled', 'show_gold_badge']) {
               if (k in rcf.entries) rcf.entries[k] = 'false';
             }
           }
