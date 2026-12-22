@@ -3059,6 +3059,11 @@ export default async function handler(req, res) {
             st.trackedUsers = (Array.isArray(st.trackedUsers) ? st.trackedUsers : []).filter((uItem) => !(
               (cKey && uItem.key === cKey) || (cUid && uItem.uid === cUid) || (cU && uItem.username === cU) || (cIp && uItem.ip === cIp)
             ));
+            if (st.userPlans && typeof st.userPlans === 'object') {
+              for (const pk of [cKey, cUid, cU, cIp, cUid ? `uid:${cUid}` : '', cU ? `user:${cU}` : '', cIp ? `ip:${cIp}` : ''].filter(Boolean)) {
+                delete st.userPlans[pk];
+              }
+            }
           }
         });
         if (finalRevoked) {

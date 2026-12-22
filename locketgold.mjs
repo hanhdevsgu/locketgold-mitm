@@ -5523,6 +5523,9 @@ function startWeb(webPort) {
               deleted++;
             }
           }
+          for (const pk of [cleanKey, cleanUid, cleanU, cleanIp, cleanUid ? `uid:${cleanUid}` : '', cleanU ? `user:${cleanU}` : '', cleanIp ? `ip:${cleanIp}` : ''].filter(Boolean)) {
+            userPlans.delete(pk);
+          }
           restoreTarget(body);
           if (deleted) scheduleGistSave();
           res.writeHead(200, admHeaders);
