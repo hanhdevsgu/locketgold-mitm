@@ -4782,9 +4782,8 @@ async function handleMitm(req, res, host) {
         for (const k of ['etag', 'x-revenuecat-etag', 'x-signature', 'x-rc-subscriber-source', 'cache-control', 'expires']) delete outHeaders[k];
         outHeaders['cache-control'] = 'no-store';
       } else if (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData(\?|$)/i.test(req.url || '')) {
-        // Cho iOS cache nhe 120s de app khong phai tai & parse lai hang tram KB JSON moi lan mo camera (giam nong + giat may).
-        for (const k of ['etag', 'cache-control', 'expires']) delete outHeaders[k];
-        outHeaders['cache-control'] = 'private, max-age=120';
+        for (const k of ['etag', 'cache-control', 'expires', 'pragma']) delete outHeaders[k];
+        outHeaders['cache-control'] = 'no-store';
       }
       stats.patched++;
       stats.last_patch = stats.last_mitm;
