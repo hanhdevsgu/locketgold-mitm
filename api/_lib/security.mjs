@@ -171,6 +171,13 @@ export function sha256Hex(s) {
   return crypto.createHash('sha256').update(String(s || ''), 'utf8').digest('hex');
 }
 
+export function hashSessionToken(token) {
+  return crypto
+    .createHmac('sha256', getStretchedKeyPair('token-store').macKey)
+    .update(String(token || ''), 'utf8')
+    .digest('hex');
+}
+
 export function parseCookies(req) {
   const out = {};
   const raw = String(req?.headers?.cookie || '');

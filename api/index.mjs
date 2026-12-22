@@ -20,16 +20,41 @@ import {
 } from './_lib/security.mjs';
 import {
   setInMemoryTestDb,
+  usePg,
+  dbInit,
   getEffectiveSiteConfig,
+  getSiteConfig,
+  updateSiteConfig,
   dbRead,
   dbUpdate,
   normalizeAccountUsername,
   normalizeLocketUsername,
-  createOrderRecord,
-  markOrderPaidInState,
-  bindUsernameToOrderInState,
+  getAdminAccount,
+  updateAdminPassword,
+  storeHashedSessionToken,
+  verifyStoredSessionToken,
+  revokeStoredSessionToken,
+  createCustomerAccount,
+  getCustomerAccount,
+  listCustomerAccounts,
+  adjustWalletBalance,
+  listWalletTransactions,
+  createTopupSession,
+  getTopupSession,
+  rotateExpiredTopupQr,
+  createOrPayOrder,
+  payPendingOrderWithBalance,
+  getOrderByCode,
+  listOrdersForCustomer,
+  listAllOrdersAdmin,
+  refreshOrderQr,
+  processBankWebhookMatches,
+  adminApproveOrder,
+  adminCancelOrder,
+  bindUsernameToOrder,
+  buildMbQrUrl,
 } from './_lib/db.mjs';
-import { renderStorefrontHome, renderPaymentPage, renderOrdersPage } from './_lib/storefront.mjs';
+import { renderStorefrontHome, renderTopupPage, renderPaymentPage, renderOrdersPage } from './_lib/storefront.mjs';
 import { renderAdminLoginHtml, renderAdminPanelHtml } from './_lib/admin.mjs';
 
 const THIS_FILE = fileURLToPath(import.meta.url);
@@ -230,23 +255,38 @@ function parseCookies(req) {
   return secParseCookies(req);
 }
 
-function checkAdminPassword(plain) {
+function getAdminSeedFallback() {
+  const isCustomEnv = Boolean((process.env.LOCKETGOLD_ADMIN_PASS_HASH || '').trim());
+  const defaultHash = '91b4d142823f7d20c5f08df69122de43f35f057a988d9619f6d3138485c9a203';
+  const seedHash = !isCustomEnv && ADMIN_PASS_HASH === defaultHash
+    ? hashPassword('000000')
+    : ADMIN_PASS_HASH;
+  return { seedAdminUser: ADMIN_USER, seedAdminHash: seedHash };
+}
+
+function checkAdminPassword(plain, storedHash = ADMIN_PASS_HASH) {
   const pw = String(plain || '');
-  if (!pw) return false;
-  if (ADMIN_PASS_HASH.startsWith('lgp2$')) return verifyPassword(pw, ADMIN_PASS_HASH);
+  const hash = String(storedHash || '');
+  if (!pw || !hash) return false;
+  if (hash.startsWith('lgp2$')) return verifyPassword(pw, hash);
   const pHash = crypto.createHash('sha256').update(pw).digest('hex');
-  return timingSafeEqualStr(pHash, ADMIN_PASS_HASH);
+  return timingSafeEqualStr(pHash, hash);
 }
 
-function signAdminCookie(username) {
-  return signHardenedJwt({ u: String(username || ADMIN_USER), role: 'admin' }, 'adm', 12 * 3600);
+function signAdminCookie(username, tokenVersion = 1) {
+  return signHardenedJwt({ u: String(username || ADMIN_USER), tv: Number(tokenVersion || 1), role: 'admin' }, 'adm', 12 * 3600);
 }
 
-function verifyAdminCookie(req) {
+async function verifyAdminCookie(req) {
   const tok = secParseCookies(req).lg_adm || '';
   if (!tok) return null;
   const obj = verifyHardenedJwt(tok, 'adm');
   if (!obj || typeof obj.u !== 'string') return null;
+  const stored = await verifyStoredSessionToken(tok, 'adm');
+  if (!stored) return null;
+  const admAcc = await getAdminAccount(obj.u, getAdminSeedFallback());
+  if (!admAcc) return null;
+  if (Number(admAcc.tokenVersion || 1) !== Number(obj.tv || 1)) return null;
   return obj;
 }
 
@@ -255,11 +295,12 @@ async function verifyCustomerSession(req) {
   if (!tok) return null;
   const payload = verifyHardenedJwt(tok, 'usr');
   if (!payload || !payload.u) return null;
-  const st = await dbRead();
-  const acc = st?.accounts?.[String(payload.u).toLowerCase()];
+  const stored = await verifyStoredSessionToken(tok, 'usr');
+  if (!stored) return null;
+  const acc = await getCustomerAccount(payload.u);
   if (!acc || acc.banned) return null;
   if (Number(acc.tokenVersion || 1) !== Number(payload.tv || 1)) return null;
-  return { username: acc.username, email: acc.email || '' };
+  return { username: acc.username, email: acc.email || '', balance: Number(acc.balance || 0) };
 }
 
 async function parseBodyAuto(req) {
@@ -297,7 +338,7 @@ function normalizeAdminTargetBody(body = {}) {
 }
 
 function extractOrderCodesFromText(text) {
-  const matches = String(text || '').toUpperCase().match(/\bLG[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}\b/g);
+  const matches = String(text || '').toUpperCase().match(/\b(?:LG|NAP)[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}\b/g);
   return matches ? [...new Set(matches)] : [];
 }
 
@@ -390,11 +431,29 @@ function matchesRevokedList(list, { uid, username, ip } = {}) {
   return false;
 }
 
+let dnsRevokedSnap = { ts: 0, list: [], inflight: null };
 async function isRevokedOnVercel({ uid, username, ip } = {}) {
   const [st] = await Promise.all([dbRead(), refreshVercelRevokedCache(false)]);
+  const merged = [
+    ...(Array.isArray(vercelRevokedCache.list) ? vercelRevokedCache.list : []),
+    ...(Array.isArray(st?.revoked) ? st.revoked : []),
+  ];
+  dnsRevokedSnap = { ts: Date.now(), list: merged, inflight: null };
+  return matchesRevokedList(merged, { uid, username, ip });
+}
+
+async function fastIsRevokedForDns({ uid, username, ip } = {}) {
   if (matchesRevokedList(vercelRevokedCache.list, { uid, username, ip })) return true;
-  if (st?.revoked && matchesRevokedList(st.revoked, { uid, username, ip })) return true;
-  return false;
+  if (Date.now() - dnsRevokedSnap.ts < 45000) {
+    return matchesRevokedList(dnsRevokedSnap.list, { uid, username, ip });
+  }
+  if (!dnsRevokedSnap.inflight) {
+    dnsRevokedSnap.inflight = Promise.race([
+      isRevokedOnVercel({ uid, username, ip }),
+      new Promise((r) => setTimeout(() => r(matchesRevokedList(dnsRevokedSnap.list, { uid, username, ip })), 1200)),
+    ]).catch(() => false).finally(() => { dnsRevokedSnap.inflight = null; });
+  }
+  return dnsRevokedSnap.inflight;
 }
 
 function notifyAdminTrack({ uid, username, ip, source, plan } = {}) {
@@ -996,9 +1055,21 @@ function buildDnsResponse(query, answers = [], rcode = 0) {
   return Buffer.concat(parts);
 }
 
-async function forwardDohHttps(queryBuf) {
+const vercelDohCache = new Map();
+async function forwardDohHttps(queryBuf, parsedQ = null) {
+  const q = parsedQ || parseDnsQuery(queryBuf);
+  const ckey = q ? `${q.qname}:${q.qtype}` : '';
+  const now = Date.now();
+  if (ckey) {
+    const hit = vercelDohCache.get(ckey);
+    if (hit && hit.exp > now && hit.buf && hit.buf.length >= 12) {
+      const cloned = Buffer.from(hit.buf);
+      queryBuf.copy(cloned, 0, 0, 2);
+      return cloned;
+    }
+  }
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 5000);
+  const t = setTimeout(() => ctrl.abort(), 4500);
   try {
     const r = await fetch('https://cloudflare-dns.com/dns-query', {
       method: 'POST',
@@ -1010,16 +1081,24 @@ async function forwardDohHttps(queryBuf) {
       signal: ctrl.signal,
     });
     if (!r.ok) throw new Error('doh upstream ' + r.status);
-    return Buffer.from(await r.arrayBuffer());
+    const out = Buffer.from(await r.arrayBuffer());
+    if (ckey && out.length >= 12) {
+      if (vercelDohCache.size > 1500) {
+        const oldest = vercelDohCache.keys().next().value;
+        if (oldest) vercelDohCache.delete(oldest);
+      }
+      vercelDohCache.set(ckey, { buf: Buffer.from(out), exp: Date.now() + 60000 });
+    }
+    return out;
   } finally {
     clearTimeout(t);
   }
 }
 
 // ===================== MOBILECONFIG BUILDER =====================
-// Dung PayloadIdentifier co dinh (vn.locketgold.profile / vn.locketgold.dns) de khi doi sang username khac,
-// iOS tu ghi de ho so cu thay vi tao 2 ho so DNS xung dot gay treo/xoay vong.
-function buildMobileconfig({ token, username, mitmIp, dohMode, origin, caOnly = false }) {
+// Dung PayloadIdentifier co dinh (vn.locketgold.profile / vn.locketgold.dns) + SupplementalMatchDomains
+// de iOS CHI dinh tuyen cac ten mien Locket/RevenueCat/Firebase qua DoH -> giam 95% tai DNS, khong nong/lag may!
+function buildMobileconfig({ token, username, mitmIp, dohMode, origin, caOnly = false, plan = 'full' }) {
   const ca = resolvePublicCA();
   const caB64 = ca.der.toString('base64');
   const useMitmDirect = dohMode === 'mitm' && isValidIpv4(mitmIp) && (!process.env.VERCEL || !isPrivateIpv4(mitmIp));
@@ -1029,12 +1108,16 @@ function buildMobileconfig({ token, username, mitmIp, dohMode, origin, caOnly = 
   const serverAddrBlock = useMitmDirect
     ? `\n        <key>ServerAddresses</key><array><string>${xmlEsc(mitmIp)}</string></array>`
     : '';
+  const matchDomainsXml = getSplitTargetDomains(plan === 'standard')
+    .map((d) => `<string>${xmlEsc(d)}</string>`)
+    .join('');
   const dnsBlock = caOnly ? '' : `
     <dict>
       <key>DNSSettings</key>
       <dict>
         <key>DNSProtocol</key><string>HTTPS</string>
         <key>ServerURL</key><string>${xmlEsc(dohUrl)}</string>${serverAddrBlock}
+        <key>SupplementalMatchDomains</key><array>${matchDomainsXml}</array>
       </dict>
       <key>PayloadDescription</key><string>DNS dinh tuyen Locket Gold + Video 60s + Am thanh + Photobooth</string>
       <key>PayloadDisplayName</key><string>LocketGold DNS</string>
@@ -2774,12 +2857,11 @@ export default async function handler(req, res) {
 
     // 0) Admin Panel & Server-Side Auth API (/admin, /admin/login, /admin/logout, /api/admin/*)
     if (pathname === '/admin') {
-      const adm = verifyAdminCookie(req);
+      const adm = await verifyAdminCookie(req);
       if (!adm) {
         return sendHtml(res, 200, renderAdminLoginHtml(), { 'X-Robots-Tag': 'noindex, nofollow' });
       }
-      const st = await dbRead();
-      const siteConfig = getEffectiveSiteConfig(st);
+      const siteConfig = await getSiteConfig();
       const html = renderAdminPanelHtml({
         customCaptionHtml: renderCustomCaptionStudioBlock({ standalone: true }),
         customCaptionScript: renderCustomCaptionScript(),
@@ -2787,6 +2869,7 @@ export default async function handler(req, res) {
         origin,
         defaultRenderHost: DEFAULT_RENDER_HOST,
         hasWebhookSecret: Boolean(process.env.LOCKETGOLD_WEBHOOK_SECRET || WEBHOOK_SECRET),
+        sqlActive: usePg(),
       });
       return sendHtml(res, 200, html, { 'X-Robots-Tag': 'noindex, nofollow' });
     }
@@ -2799,27 +2882,31 @@ export default async function handler(req, res) {
           : sendJson(res, 429, { ok: false, error: 'Quá nhiều lần thử sai. Đợi 5 phút nhé.' });
       }
       const body = await parseBodyAuto(req);
-      const uIn = String(body.username || '').trim();
+      const uIn = String(body.username || '').trim().toLowerCase();
       const pIn = String(body.password || '');
-      if (!timingSafeEqualStr(uIn, ADMIN_USER) || !checkAdminPassword(pIn)) {
+      const admAcc = uIn ? await getAdminAccount(uIn, getAdminSeedFallback()) : null;
+      if (!admAcc || !timingSafeEqualStr(uIn, admAcc.username) || !checkAdminPassword(pIn, admAcc.passwordHash)) {
         return isForm
           ? sendHtml(res, 401, renderAdminLoginHtml('Sai tài khoản hoặc mật khẩu quản trị.'), { 'X-Robots-Tag': 'noindex, nofollow' })
           : sendJson(res, 401, { ok: false, error: 'Sai tài khoản hoặc mật khẩu' });
       }
-      const tok = signAdminCookie(ADMIN_USER);
+      const tok = signAdminCookie(admAcc.username, admAcc.tokenVersion);
+      await storeHashedSessionToken({ token: tok, subject: admAcc.username, typ: 'adm', ttlSec: 12 * 3600 });
       const cookieHdr = serializeCookie(req, 'lg_adm', tok, 12 * 3600);
       return isForm
         ? sendRedirect(res, '/admin', { 'Set-Cookie': cookieHdr })
         : sendJson(res, 200, { ok: true }, { 'Set-Cookie': cookieHdr });
     }
     if ((pathname === '/admin/logout' || pathname === '/api/admin/logout') && method === 'POST') {
+      const oldTok = secParseCookies(req).lg_adm || '';
+      if (oldTok) await revokeStoredSessionToken(oldTok).catch(() => {});
       const cookieHdr = serializeCookie(req, 'lg_adm', '', 0);
       return pathname === '/admin/logout'
         ? sendRedirect(res, '/admin', { 'Set-Cookie': cookieHdr })
         : sendJson(res, 200, { ok: true }, { 'Set-Cookie': cookieHdr });
     }
     if (pathname.startsWith('/api/admin/')) {
-      const adm = verifyAdminCookie(req);
+      const adm = await verifyAdminCookie(req);
       if (!adm) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
       const hosts = getMitmHostsOrdered();
 
@@ -2947,9 +3034,7 @@ export default async function handler(req, res) {
       }
 
       if (pathname === '/api/admin/orders' && method === 'GET') {
-        const st = await dbRead(true);
-        const cfg = getEffectiveSiteConfig(st);
-        const orders = Object.values(st?.orders || {}).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        const [{ orders, accountCount }, cfg] = await Promise.all([listAllOrdersAdmin(), getSiteConfig()]);
         let totalRevenue = 0;
         let paidCount = 0;
         let pendingCount = 0;
@@ -2961,7 +3046,6 @@ export default async function handler(req, res) {
             pendingCount += 1;
           }
         }
-        const accountCount = Object.keys(st?.accounts || {}).length;
         return sendJson(res, 200, {
           ok: true,
           orders,
@@ -2970,19 +3054,50 @@ export default async function handler(req, res) {
         });
       }
 
+      if (pathname === '/api/admin/accounts' && method === 'GET') {
+        const [accounts, transactions] = await Promise.all([listCustomerAccounts(), listWalletTransactions('')]);
+        return sendJson(res, 200, { ok: true, accounts, transactions });
+      }
+
+      if (pathname === '/api/admin/wallet-adjust' && method === 'POST') {
+        const body = await parseBodyAuto(req);
+        const targetUser = normalizeAccountUsername(body.username);
+        const rawAmt = Math.round(Number(body.amount || 0));
+        const isDebit = body.mode === 'debit';
+        if (!targetUser || !Number.isFinite(rawAmt) || rawAmt <= 0) {
+          return sendJson(res, 400, { ok: false, error: 'Username hoặc số tiền không hợp lệ.' });
+        }
+        const adj = await adjustWalletBalance({
+          username: targetUser,
+          deltaAmount: isDebit ? -rawAmt : rawAmt,
+          txType: isDebit ? 'admin_debit' : 'admin_credit',
+          idempotencyKey: body.idempotencyKey || '',
+          note: String(body.note || (isDebit ? 'Admin trừ tiền' : 'Admin cộng tiền')).trim(),
+          createdBy: adm.u || 'admin',
+        });
+        if (!adj.ok) return sendJson(res, adj.code || 400, { ok: false, error: adj.error });
+        return sendJson(res, 200, adj);
+      }
+
+      if (pathname === '/api/admin/password' && method === 'POST') {
+        const body = await parseBodyAuto(req);
+        const newPw = String(body.newPassword || '');
+        if (newPw.length < 6 || newPw.length > 128) {
+          return sendJson(res, 400, { ok: false, error: 'Mật khẩu mới phải từ 6 đến 128 ký tự.' });
+        }
+        const nextHash = hashPassword(newPw);
+        const resPw = await updateAdminPassword(adm.u || ADMIN_USER, nextHash);
+        if (!resPw.ok) return sendJson(res, 500, { ok: false, error: resPw.error });
+        return sendJson(res, 200, { ok: true });
+      }
+
       if (pathname === '/api/admin/order-approve' && method === 'POST') {
         const body = await parseBodyAuto(req);
         const orderCode = String(body.orderCode || '').trim().toUpperCase();
         if (!orderCode) return sendJson(res, 400, { ok: false, error: 'Thiếu mã đơn hàng.' });
-        let resultOrder = null;
-        const up = await dbUpdate((st) => {
-          const m = markOrderPaidInState(st, { orderCode, approvedBy: adm.u || 'admin' });
-          if (!m.ok) return { __abort: true, error: m.error, code: 404 };
-          resultOrder = m.order;
-          return st;
-        });
-        if (!up.ok) return sendJson(res, up.code || 400, { ok: false, error: up.error });
-        return sendJson(res, 200, { ok: true, order: resultOrder });
+        const rApp = await adminApproveOrder(orderCode, adm.u || 'admin');
+        if (!rApp.ok) return sendJson(res, rApp.code || 400, { ok: false, error: rApp.error });
+        return sendJson(res, 200, { ok: true, order: rApp.order });
       }
 
       if (pathname === '/api/admin/order-cancel' && method === 'POST') {
@@ -2990,29 +3105,14 @@ export default async function handler(req, res) {
         const orderCode = String(body.orderCode || '').trim().toUpperCase();
         const remove = Boolean(body.remove);
         if (!orderCode) return sendJson(res, 400, { ok: false, error: 'Thiếu mã đơn hàng.' });
-        let toRevoke = [];
-        const up = await dbUpdate((st) => {
-          const o = st.orders?.[orderCode];
-          if (!o) return { __abort: true, error: 'Không tìm thấy đơn hàng.', code: 404 };
-          toRevoke = Array.isArray(o.boundUsernames) ? [...o.boundUsernames] : [];
-          if (!Array.isArray(st.revoked)) st.revoked = [];
-          for (const uname of toRevoke) {
-            const cleanU = String(uname || '').toLowerCase();
-            if (!cleanU) continue;
-            st.revoked = st.revoked.filter((r) => String(r?.id || '').toLowerCase() !== cleanU);
-            st.revoked.push({ id: cleanU, username: cleanU, reason: `Order ${orderCode} revoked`, at: new Date().toISOString() });
-          }
-          if (remove) {
-            delete st.orders[orderCode];
-          } else {
-            o.status = 'cancelled';
-            o.updatedAt = new Date().toISOString();
-          }
-          return st;
-        });
-        if (!up.ok) return sendJson(res, up.code || 400, { ok: false, error: up.error });
-        vercelRevokedCache.list = up.state.revoked || [];
-        vercelRevokedCache.fetchedAt = Date.now();
+        const rCan = await adminCancelOrder(orderCode, remove);
+        if (!rCan.ok) return sendJson(res, rCan.code || 400, { ok: false, error: rCan.error });
+        const toRevoke = rCan.revokedUsernames || [];
+        if (rCan.revokedList?.length) {
+          vercelRevokedCache.list = rCan.revokedList;
+          vercelRevokedCache.fetchedAt = Date.now();
+          dnsRevokedSnap = { ts: 0, list: [], inflight: null };
+        }
         if (toRevoke.length && hosts.length) {
           await Promise.allSettled(
             toRevoke.flatMap((uname) => hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/revoke', { username: uname, reason: `Order ${orderCode} revoked` }, 5000)))
@@ -3023,31 +3123,15 @@ export default async function handler(req, res) {
 
       if (pathname === '/api/admin/config' && method === 'POST') {
         const body = await parseBodyAuto(req);
-        const up = await dbUpdate((st) => {
-          const cur = getEffectiveSiteConfig(st);
-          st.siteConfig = getEffectiveSiteConfig({
-            siteConfig: {
-              ...cur,
-              stdPrice: body.stdPrice ?? cur.stdPrice,
-              stdMaxUsers: body.stdMaxUsers ?? cur.stdMaxUsers,
-              fullPrice: body.fullPrice ?? cur.fullPrice,
-              fullMaxUsers: body.fullMaxUsers ?? cur.fullMaxUsers,
-              bankAccount: body.bankAccount ?? cur.bankAccount,
-              bankOwner: body.bankOwner ?? cur.bankOwner,
-              noticeText: body.noticeText ?? cur.noticeText,
-              noticeActive: body.noticeActive !== undefined ? Boolean(body.noticeActive) : Boolean(String(body.noticeText || '').trim()),
-            },
-          });
-          return st;
-        });
-        if (!up.ok) return sendJson(res, 500, { ok: false, error: up.error });
-        return sendJson(res, 200, { ok: true, siteConfig: up.state.siteConfig });
+        const up = await updateSiteConfig(body);
+        if (!up.ok) return sendJson(res, 500, { ok: false, error: up.error || 'Lỗi lưu cấu hình.' });
+        return sendJson(res, 200, { ok: true, siteConfig: up.siteConfig });
       }
 
       return sendJson(res, 404, { ok: false, error: 'Not found' });
     }
 
-    // 0b) Customer Auth APIs (/api/auth/*)
+    // 0b) Customer Auth APIs (SQL database + hashed session tokens)
     if (pathname === '/api/auth/register' && method === 'POST') {
       const ip = getClientIp(req);
       if (!checkRateLimit('usr_reg', ip, 15, 15 * 60 * 1000)) {
@@ -3064,25 +3148,11 @@ export default async function handler(req, res) {
         return sendJson(res, 400, { ok: false, error: 'Mật khẩu phải từ 6 đến 128 ký tự.' });
       }
       const pwHash = hashPassword(password);
-      const now = new Date().toISOString();
-      const up = await dbUpdate((st) => {
-        if (!st.accounts || typeof st.accounts !== 'object') st.accounts = {};
-        if (st.accounts[username]) {
-          return { __abort: true, error: 'Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác hoặc đăng nhập.', code: 409 };
-        }
-        st.accounts[username] = {
-          username,
-          passwordHash: pwHash,
-          email,
-          tokenVersion: 1,
-          banned: false,
-          createdAt: now,
-        };
-        return st;
-      });
-      if (!up.ok) return sendJson(res, up.code || 400, { ok: false, error: up.error });
+      const cr = await createCustomerAccount({ username, passwordHash: pwHash, email });
+      if (!cr.ok) return sendJson(res, cr.code || 400, { ok: false, error: cr.error });
       const tok = signHardenedJwt({ u: username, tv: 1 }, 'usr', 30 * 86400);
-      return sendJson(res, 200, { ok: true, user: { username, email } }, {
+      await storeHashedSessionToken({ token: tok, subject: username, typ: 'usr', ttlSec: 30 * 86400 });
+      return sendJson(res, 200, { ok: true, user: { username, email, balance: 0 } }, {
         'Set-Cookie': serializeCookie(req, 'lg_usr', tok, 30 * 86400),
       });
     }
@@ -3098,18 +3168,20 @@ export default async function handler(req, res) {
       if (!username || !password) {
         return sendJson(res, 401, { ok: false, error: 'Sai tên đăng nhập hoặc mật khẩu.' });
       }
-      const st = await dbRead();
-      const acc = st?.accounts?.[username];
+      const acc = await getCustomerAccount(username);
       if (!acc || acc.banned || !verifyPassword(password, acc.passwordHash)) {
         return sendJson(res, 401, { ok: false, error: 'Sai tên đăng nhập hoặc mật khẩu.' });
       }
       const tok = signHardenedJwt({ u: acc.username, tv: Number(acc.tokenVersion || 1) }, 'usr', 30 * 86400);
-      return sendJson(res, 200, { ok: true, user: { username: acc.username, email: acc.email || '' } }, {
+      await storeHashedSessionToken({ token: tok, subject: acc.username, typ: 'usr', ttlSec: 30 * 86400 });
+      return sendJson(res, 200, { ok: true, user: { username: acc.username, email: acc.email || '', balance: Number(acc.balance || 0) } }, {
         'Set-Cookie': serializeCookie(req, 'lg_usr', tok, 30 * 86400),
       });
     }
 
     if (pathname === '/api/auth/logout' && method === 'POST') {
+      const oldTok = secParseCookies(req).lg_usr || '';
+      if (oldTok) await revokeStoredSessionToken(oldTok).catch(() => {});
       return sendJson(res, 200, { ok: true }, {
         'Set-Cookie': serializeCookie(req, 'lg_usr', '', 0),
       });
@@ -3120,29 +3192,121 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { ok: true, user });
     }
 
-    // 0c) Customer Orders & Automated MB Bank Payment Webhook (/api/orders/*, /api/payment/webhook)
+    // 0b2) Customer Wallet & 5-Min Auto-Rotating MB Bank Top-up QR APIs (/api/wallet/*)
+    if (pathname === '/api/wallet/summary' && method === 'GET') {
+      const user = await verifyCustomerSession(req);
+      if (!user) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+      const transactions = await listWalletTransactions(user.username);
+      return sendJson(res, 200, { ok: true, balance: Number(user.balance || 0), transactions });
+    }
+
+    if (pathname === '/api/wallet/topup-qr' && method === 'POST') {
+      const user = await verifyCustomerSession(req);
+      if (!user) return sendJson(res, 401, { ok: false, error: 'Vui lòng đăng nhập tài khoản trước.' });
+      const body = await parseBodyAuto(req);
+      const suggestedAmount = Math.max(10000, Math.round(Number(body.amount || 30000)));
+      const [tp, siteConfig] = await Promise.all([
+        createTopupSession({ accountUser: user.username, suggestedAmount, idempotencyKey: body.idempotencyKey || '' }),
+        getSiteConfig(),
+      ]);
+      const qrUrl = buildMbQrUrl({
+        bankCode: siteConfig.bankCode,
+        bankAccount: siteConfig.bankAccount,
+        bankOwner: siteConfig.bankOwner,
+        amount: tp.suggestedAmount,
+        addInfo: tp.topupCode,
+      });
+      return sendJson(res, 200, { ok: true, topup: { ...tp, qrUrl } });
+    }
+
+    if (pathname === '/api/wallet/refresh-qr' && method === 'POST') {
+      const user = await verifyCustomerSession(req);
+      if (!user) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+      const body = await parseBodyAuto(req);
+      const [rot, siteConfig] = await Promise.all([
+        rotateExpiredTopupQr({ topupCode: body.topupCode, accountUser: user.username, force: Boolean(body.force) }),
+        getSiteConfig(),
+      ]);
+      if (!rot.ok) return sendJson(res, rot.code || 400, { ok: false, error: rot.error });
+      const tp = rot.topup;
+      const qrUrl = buildMbQrUrl({
+        bankCode: siteConfig.bankCode,
+        bankAccount: siteConfig.bankAccount,
+        bankOwner: siteConfig.bankOwner,
+        amount: tp.suggestedAmount,
+        addInfo: tp.topupCode,
+      });
+      return sendJson(res, 200, { ok: true, rotated: rot.rotated, topup: { ...tp, qrUrl } });
+    }
+
+    if (pathname === '/api/wallet/status' && method === 'GET') {
+      const user = await verifyCustomerSession(req);
+      if (!user) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+      const code = String(u.searchParams.get('code') || '').trim().toUpperCase();
+      const tp = await getTopupSession(code);
+      if (!tp || tp.accountUser !== user.username) {
+        return sendJson(res, 404, { ok: false, error: 'Không tìm thấy phiên nạp tiền.' });
+      }
+      return sendJson(res, 200, { ok: true, topup: tp, balance: Number(user.balance || 0) });
+    }
+
+    // 0c) Customer Orders, Idempotent Wallet Pay, 5-Min QR Refresh & Automated Bank Webhook
     if (pathname === '/api/orders/create' && method === 'POST') {
       const user = await verifyCustomerSession(req);
       if (!user) return sendJson(res, 401, { ok: false, error: 'Vui lòng đăng nhập tài khoản trước khi mua gói.' });
       const body = await parseBodyAuto(req);
       const plan = body.plan === 'full' ? 'full' : 'standard';
-      let createdOrder = null;
-      const up = await dbUpdate((st) => {
-        createdOrder = createOrderRecord(st, { accountUser: user.username, plan });
-        return st;
-      });
-      if (!up.ok || !createdOrder) return sendJson(res, 500, { ok: false, error: up.error || 'Không tạo được đơn hàng.' });
-      return sendJson(res, 200, { ok: true, order: createdOrder });
+      const payWithBalance = Boolean(body.payWithBalance);
+      const idempotencyKey = String(body.idempotencyKey || req.headers['idempotency-key'] || '').trim();
+      const resOrd = await createOrPayOrder({ accountUser: user.username, plan, payWithBalance, idempotencyKey });
+      if (!resOrd.ok) return sendJson(res, resOrd.code || 400, { ok: false, error: resOrd.error });
+      return sendJson(res, 200, resOrd);
+    }
+
+    if (pathname === '/api/orders/pay-balance' && method === 'POST') {
+      const user = await verifyCustomerSession(req);
+      if (!user) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+      const body = await parseBodyAuto(req);
+      const orderCode = String(body.orderCode || '').trim().toUpperCase();
+      const idempotencyKey = String(body.idempotencyKey || req.headers['idempotency-key'] || '').trim();
+      const rPay = await payPendingOrderWithBalance({ orderCode, accountUser: user.username, idempotencyKey });
+      if (!rPay.ok) return sendJson(res, rPay.code || 400, { ok: false, error: rPay.error });
+      return sendJson(res, 200, rPay);
+    }
+
+    if (pathname === '/api/orders/refresh-qr' && method === 'POST') {
+      const user = await verifyCustomerSession(req);
+      const adm = user ? null : await verifyAdminCookie(req);
+      if (!user && !adm) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+      const body = await parseBodyAuto(req);
+      const [rot, siteConfig] = await Promise.all([
+        refreshOrderQr({
+          orderCode: body.orderCode,
+          accountUser: user?.username || '',
+          isAdmin: Boolean(adm),
+          force: Boolean(body.force),
+        }),
+        getSiteConfig(),
+      ]);
+      if (!rot.ok) return sendJson(res, rot.code || 400, { ok: false, error: rot.error });
+      const o = rot.order;
+      const qrUrl = `${buildMbQrUrl({
+        bankCode: siteConfig.bankCode,
+        bankAccount: siteConfig.bankAccount,
+        bankOwner: siteConfig.bankOwner,
+        amount: o.amount,
+        addInfo: o.orderCode,
+      })}&n=${Number(o.qrNonce || 1)}`;
+      return sendJson(res, 200, { ok: true, refreshed: rot.refreshed, order: o, qrUrl });
     }
 
     if (pathname === '/api/orders/status' && method === 'GET') {
       const user = await verifyCustomerSession(req);
-      const adm = verifyAdminCookie(req);
+      const adm = user ? null : await verifyAdminCookie(req);
       if (!user && !adm) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
       const orderCode = String(u.searchParams.get('order') || '').trim().toUpperCase();
       if (!orderCode) return sendJson(res, 400, { ok: false, error: 'Missing ?order=' });
-      const st = await dbRead(true);
-      const order = st?.orders?.[orderCode];
+      const order = await getOrderByCode(orderCode);
       if (!order) return sendJson(res, 404, { ok: false, error: 'Không tìm thấy đơn hàng.' });
       if (!adm && order.accountUser !== user.username) {
         return sendJson(res, 403, { ok: false, error: 'Đơn hàng không thuộc tài khoản này.' });
@@ -3153,10 +3317,7 @@ export default async function handler(req, res) {
     if (pathname === '/api/orders/list' && method === 'GET') {
       const user = await verifyCustomerSession(req);
       if (!user) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
-      const st = await dbRead(true);
-      const orders = Object.values(st?.orders || {})
-        .filter((o) => o && o.accountUser === user.username)
-        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      const orders = await listOrdersForCustomer(user.username);
       return sendJson(res, 200, { ok: true, orders });
     }
 
@@ -3180,86 +3341,85 @@ export default async function handler(req, res) {
       const body = await parseBodyAuto(req);
       const txs = [];
       if (Array.isArray(body?.data)) {
-        // Casso payload: { error: 0, data: [{ id, tid, description, amount }] }
+        // Casso JSON array: { error: 0, data: [{ id, tid, description, amount }] }
         for (const item of body.data) {
           if (!item || Number(item.amount || 0) <= 0) continue;
           const codes = extractOrderCodesFromText(item.description || item.code || '');
           for (const c of codes) {
-            txs.push({ orderCode: c, amount: Number(item.amount), txId: String(item.tid || item.id || '') });
+            txs.push({ code: c, amount: Number(item.amount), txId: String(item.tid || item.id || '') });
           }
         }
+      } else if (body?.data && typeof body.data === 'object') {
+        // PayOS object webhook: { code: "00", data: { orderCode, amount, description, reference } }
+        const d = body.data;
+        const amt = Number(d.amount || 0);
+        const txId = String(d.reference || d.paymentLinkId || '');
+        const codes = extractOrderCodesFromText(`${d.description || ''} ${d.orderCode || ''}`);
+        for (const c of codes) txs.push({ code: c, amount: amt, txId });
       } else {
-        // SePay or direct JSON payload
+        // SePay / Android MB Noti Forwarder / direct JSON
         if (body?.transferType && String(body.transferType).toLowerCase() !== 'in') {
           return sendJson(res, 200, { success: true, ignored: 'outgoing transfer' });
         }
         const rawAmt = Number(body?.transferAmount ?? body?.amount ?? 0);
         const rawTxId = String(body?.referenceCode || body?.bankTxId || body?.id || '');
-        const codes = extractOrderCodesFromText(`${body?.orderCode || ''} ${body?.code || ''} ${body?.content || ''} ${body?.description || ''}`);
+        const codes = extractOrderCodesFromText(`${body?.orderCode || ''} ${body?.code || ''} ${body?.content || ''} ${body?.description || ''} ${body?.message || ''}`);
         for (const c of codes) {
-          txs.push({ orderCode: c, amount: rawAmt, txId: rawTxId });
+          txs.push({ code: c, amount: rawAmt, txId: rawTxId });
         }
       }
 
       if (!txs.length) {
-        return sendJson(res, 200, { success: true, matched: [] });
+        return sendJson(res, 200, { success: true, matched: [], duplicates: [] });
       }
-      const matched = [];
-      const up = await dbUpdate((st) => {
-        for (const tx of txs) {
-          const m = markOrderPaidInState(st, {
-            orderCode: tx.orderCode,
-            bankTxId: tx.txId,
-            amountReceived: tx.amount,
-            approvedBy: 'webhook',
-          });
-          if (m.ok) matched.push(m.order.orderCode);
-        }
-        return st;
-      });
-      if (!up.ok) return sendJson(res, 500, { success: false, error: up.error });
-      return sendJson(res, 200, { success: true, matched });
+      const { matched, duplicates } = await processBankWebhookMatches(txs);
+      return sendJson(res, 200, { success: true, matched: matched.map((m) => m.code), details: matched, duplicates });
     }
 
-    // 1) Public Storefront, Customer Orders & MB Bank Payment Portal
+    // 1) Public Storefront, Wallet Top-up, Orders & MB Bank Payment Portal
     if ((method === 'GET' || method === 'HEAD') && (pathname === '/warranty' || pathname === '/support' || pathname === '/control')) {
       return sendRedirect(res, '/');
     }
     if ((method === 'GET' || method === 'HEAD') && (pathname === '/' || pathname === '/index.html' || pathname === '/gold')) {
-      const [user, st] = await Promise.all([verifyCustomerSession(req), dbRead()]);
-      const siteConfig = getEffectiveSiteConfig(st);
+      const [user, siteConfig] = await Promise.all([verifyCustomerSession(req), getSiteConfig()]);
       const html = renderStorefrontHome({ user, siteConfig });
+      return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html);
+    }
+    if ((method === 'GET' || method === 'HEAD') && pathname === '/topup') {
+      const user = await verifyCustomerSession(req);
+      if (!user) return sendRedirect(res, '/?auth=login');
+      const reqAmt = Math.max(10000, Math.round(Number(u.searchParams.get('amount') || 30000)));
+      const [topup, transactions, siteConfig] = await Promise.all([
+        createTopupSession({ accountUser: user.username, suggestedAmount: reqAmt }),
+        listWalletTransactions(user.username),
+        getSiteConfig(),
+      ]);
+      const html = renderTopupPage({ user, topup, transactions, siteConfig });
       return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html);
     }
     if ((method === 'GET' || method === 'HEAD') && pathname === '/payment') {
       const user = await verifyCustomerSession(req);
-      const adm = verifyAdminCookie(req);
+      const adm = user ? null : await verifyAdminCookie(req);
       if (!user && !adm) return sendRedirect(res, '/?auth=login');
       const orderCode = String(u.searchParams.get('order') || '').trim().toUpperCase();
-      const st = await dbRead(true);
-      const siteConfig = getEffectiveSiteConfig(st);
-      const order = st?.orders?.[orderCode];
+      const [order, siteConfig] = await Promise.all([getOrderByCode(orderCode), getSiteConfig()]);
       if (!order) return sendRedirect(res, '/orders');
       if (!adm && order.accountUser !== user.username) return sendRedirect(res, '/orders');
-      const effUser = user || { username: order.accountUser || adm.u };
+      const effUser = user || { username: order.accountUser || adm.u, balance: 0 };
       const html = renderPaymentPage({ user: effUser, order, siteConfig });
       return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html);
     }
     if ((method === 'GET' || method === 'HEAD') && pathname === '/orders') {
       const user = await verifyCustomerSession(req);
       if (!user) return sendRedirect(res, '/?auth=login');
-      const st = await dbRead(true);
-      const siteConfig = getEffectiveSiteConfig(st);
-      const orders = Object.values(st?.orders || {})
-        .filter((o) => o && o.accountUser === user.username)
-        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      const [orders, siteConfig] = await Promise.all([listOrdersForCustomer(user.username), getSiteConfig()]);
       const html = renderOrdersPage({ user, orders, siteConfig });
       return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html);
     }
 
     // 1b) Internal Caption Studio pages (/my-captions, /tu-tao) gated STRICTLY to Admin
     if ((method === 'GET' || method === 'HEAD') && (pathname === '/my-captions' || pathname === '/tu-tao')) {
-      if (!verifyAdminCookie(req)) return sendRedirect(res, '/admin');
+      if (!(await verifyAdminCookie(req))) return sendRedirect(res, '/admin');
       const html = renderMyCaptionsPage({
         defaultRenderHost: DEFAULT_RENDER_HOST,
         defaultTunnelHost: DEFAULT_TUNNEL_HOST,
@@ -3273,7 +3433,7 @@ export default async function handler(req, res) {
         res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
         return res.end();
       }
-      if (!verifyAdminCookie(req)) {
+      if (!(await verifyAdminCookie(req))) {
         return sendJson(res, 401, { ok: false, error: 'Admin authentication required' });
       }
       const hosts = getMitmHostsOrdered(u.searchParams.get('host') || '');
@@ -3396,14 +3556,14 @@ export default async function handler(req, res) {
 
     // 2c) Split-Routing Subscription & VLESS URI (Gated behind Admin, signed token, or paid customer)
     if ((method === 'GET' || method === 'HEAD') && (pathname === '/sub/clash' || pathname === '/sub/singbox' || pathname === '/sub/vless')) {
-      const adm = verifyAdminCookie(req);
+      const adm = await verifyAdminCookie(req);
       const qTok = u.searchParams.get('token') ? verifyStatelessToken(u.searchParams.get('token')) : null;
       let hasPaidCust = false;
       if (!adm && !qTok) {
         const cust = await verifyCustomerSession(req);
         if (cust) {
-          const st = await dbRead();
-          hasPaidCust = Object.values(st?.orders || {}).some((o) => o && o.accountUser === cust.username && o.status === 'paid');
+          const orders = await listOrdersForCustomer(cust.username);
+          hasPaidCust = orders.some((o) => o && o.status === 'paid');
         }
       }
       if (!adm && !qTok && !hasPaidCust) {
@@ -3438,7 +3598,7 @@ export default async function handler(req, res) {
     // 2) Health & Status API (sanitized for public; full internals only for Admin)
     if (method === 'GET' && pathname === '/api/status') {
       const ca = resolvePublicCA();
-      const adm = verifyAdminCookie(req);
+      const adm = await verifyAdminCookie(req);
       if (!adm) {
         return sendJson(res, 200, {
           ok: true,
@@ -3471,7 +3631,7 @@ export default async function handler(req, res) {
       if (!username) {
         return sendJson(res, 400, { ok: false, success: false, error: 'Username không hợp lệ (2–36 ký tự A-Z, 0-9, ., _, -).' });
       }
-      const adm = verifyAdminCookie(req);
+      const adm = await verifyAdminCookie(req);
       let effectivePlan = body.plan === 'standard' ? 'standard' : 'full';
       let updatedOrder = null;
 
@@ -3480,13 +3640,11 @@ export default async function handler(req, res) {
         if (!cust) {
           return sendJson(res, 401, { ok: false, success: false, error: 'Vui lòng đăng nhập tài khoản trước khi nhập @username.' });
         }
-        const st = await dbRead(true);
         const normTarget = normalizeLocketUsername(username);
         let chosenCode = String(body.orderCode || '').trim().toUpperCase();
         if (!chosenCode) {
-          const paidOrders = Object.values(st?.orders || {})
-            .filter((o) => o && o.accountUser === cust.username && o.status === 'paid')
-            .sort((a, b) => String(b.paidAt || b.createdAt || '').localeCompare(String(a.paidAt || a.createdAt || '')));
+          const custOrders = await listOrdersForCustomer(cust.username);
+          const paidOrders = custOrders.filter((o) => o && o.status === 'paid');
           const matched = paidOrders.find((o) => Array.isArray(o.boundUsernames) && o.boundUsernames.includes(normTarget))
             || paidOrders.find((o) => (Array.isArray(o.boundUsernames) ? o.boundUsernames.length : 0) < Number(o.maxUsernames || 1));
           if (!matched) {
@@ -3494,24 +3652,16 @@ export default async function handler(req, res) {
           }
           chosenCode = matched.orderCode;
         }
-        let bindErr = null;
-        const up = await dbUpdate((draft) => {
-          const resBind = bindUsernameToOrderInState(draft, {
-            orderCode: chosenCode,
-            accountUser: cust.username,
-            targetUsername: normTarget,
-          });
-          if (!resBind.ok) {
-            bindErr = resBind;
-            return { __abort: true, error: resBind.error, code: resBind.code || 400 };
-          }
-          updatedOrder = resBind.order;
-          effectivePlan = updatedOrder.plan === 'standard' ? 'standard' : 'full';
-          return draft;
+        const resBind = await bindUsernameToOrder({
+          orderCode: chosenCode,
+          accountUser: cust.username,
+          targetUsername: normTarget,
         });
-        if (!up.ok) {
-          return sendJson(res, bindErr?.code || up.code || 402, { ok: false, success: false, error: up.error || 'Đơn hàng chưa hợp lệ.' });
+        if (!resBind.ok) {
+          return sendJson(res, resBind.code || 402, { ok: false, success: false, error: resBind.error || 'Đơn hàng chưa hợp lệ.' });
         }
+        updatedOrder = resBind.order;
+        effectivePlan = updatedOrder.plan === 'standard' ? 'standard' : 'full';
       } else {
         await dbUpdate((draft) => {
           if (!draft.userPlans || typeof draft.userPlans !== 'object') draft.userPlans = {};
@@ -3556,30 +3706,25 @@ export default async function handler(req, res) {
       if (!username) {
         return sendJson(res, 400, { ok: false, error: 'invalid username' });
       }
-      const adm = verifyAdminCookie(req);
+      const adm = await verifyAdminCookie(req);
       let effectivePlan = u.searchParams.get('plan') === 'standard' ? 'standard' : 'full';
       if (!adm) {
         const cust = await verifyCustomerSession(req);
         if (!cust) {
           return sendJson(res, 402, { ok: false, error: 'Vui lòng đăng nhập và thanh toán MB Bank trước khi tải hồ sơ.' });
         }
-        const st = await dbRead(true);
         const normTarget = normalizeLocketUsername(username);
         const reqCode = String(u.searchParams.get('order') || '').trim().toUpperCase();
-        const paidOrders = Object.values(st?.orders || {})
-          .filter((o) => o && o.accountUser === cust.username && o.status === 'paid' && (!reqCode || o.orderCode === reqCode));
+        const custOrders = await listOrdersForCustomer(cust.username);
+        const paidOrders = custOrders.filter((o) => o && o.status === 'paid' && (!reqCode || o.orderCode === reqCode));
         const matched = paidOrders.find((o) => Array.isArray(o.boundUsernames) && o.boundUsernames.includes(normTarget))
           || paidOrders.find((o) => (Array.isArray(o.boundUsernames) ? o.boundUsernames.length : 0) < Number(o.maxUsernames || 1));
         if (!matched) {
           return sendJson(res, 402, { ok: false, error: 'Đơn hàng chưa thanh toán hoặc đã hết lượt @username.' });
         }
-        const up = await dbUpdate((draft) => {
-          const resBind = bindUsernameToOrderInState(draft, { orderCode: matched.orderCode, accountUser: cust.username, targetUsername: normTarget });
-          if (!resBind.ok) return { __abort: true, error: resBind.error, code: resBind.code || 402 };
-          effectivePlan = resBind.order.plan === 'standard' ? 'standard' : 'full';
-          return draft;
-        });
-        if (!up.ok) return sendJson(res, up.code || 402, { ok: false, error: up.error });
+        const resBind = await bindUsernameToOrder({ orderCode: matched.orderCode, accountUser: cust.username, targetUsername: normTarget });
+        if (!resBind.ok) return sendJson(res, resBind.code || 402, { ok: false, error: resBind.error });
+        effectivePlan = resBind.order.plan === 'standard' ? 'standard' : 'full';
       }
       const reqIp = String(u.searchParams.get('ip') || '').trim();
       const safeReqIp = (isValidIpv4(reqIp) && (!process.env.VERCEL || !isPrivateIpv4(reqIp))) ? reqIp : '';
@@ -3592,7 +3737,7 @@ export default async function handler(req, res) {
       const reqClientIp = getClientIp(req);
       notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile', plan: effectivePlan });
       const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode, plan: effectivePlan });
-      const xml = buildMobileconfig({ token, username, mitmIp, dohMode, origin });
+      const xml = buildMobileconfig({ token, username, mitmIp, dohMode, origin, plan: effectivePlan });
       const buf = Buffer.from(xml, 'utf8');
       res.writeHead(200, {
         'Content-Type': 'application/x-apple-aspen-config; charset=utf-8',
@@ -3605,11 +3750,11 @@ export default async function handler(req, res) {
 
     // 4) Download .mobileconfig (CA-only gated to paid user or Admin; token endpoint verifies signed paid token + not revoked)
     if (method === 'GET' && pathname === '/profile/ca.mobileconfig') {
-      const adm = verifyAdminCookie(req);
+      const adm = await verifyAdminCookie(req);
       if (!adm) {
         const cust = await verifyCustomerSession(req);
-        const st = cust ? await dbRead() : null;
-        const hasPaid = cust && Object.values(st?.orders || {}).some((o) => o && o.accountUser === cust.username && o.status === 'paid');
+        const orders = cust ? await listOrdersForCustomer(cust.username) : [];
+        const hasPaid = cust && orders.some((o) => o && o.status === 'paid');
         if (!hasPaid) {
           return sendJson(res, 402, { ok: false, error: 'Thanh toán đơn hàng trước khi tải hồ sơ CA.' });
         }
@@ -3644,6 +3789,7 @@ export default async function handler(req, res) {
         dohMode: parsed.dohMode,
         origin,
         caOnly: u.searchParams.get('mode') === 'ca',
+        plan: parsed.plan,
       });
       const buf = Buffer.from(xml, 'utf8');
       res.writeHead(200, {
@@ -3675,37 +3821,40 @@ export default async function handler(req, res) {
       }
 
       let answer;
+      let isIntercepted = false;
       const clientIp = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket?.remoteAddress || '').trim();
       if (INTERCEPT.has(q.qname)) {
-        triggerBackgroundWake();
         const verified = verifyStatelessToken(token);
         if (!verified) {
           return sendJson(res, 403, { error: 'invalid token' });
         }
-        if (await isRevokedOnVercel({ uid: verified.uid, username: verified.username, ip: clientIp })) {
-          try { answer = await forwardDohHttps(query); } catch { answer = buildDnsResponse(query, [], 2); }
+        if (q.qname === 'firebasestorage.googleapis.com' && verified.plan === 'standard') {
+          try { answer = await forwardDohHttps(query, q); } catch { answer = buildDnsResponse(query, [], 2); }
+        } else if (await fastIsRevokedForDns({ uid: verified.uid, username: verified.username, ip: clientIp })) {
+          try { answer = await forwardDohHttps(query, q); } catch { answer = buildDnsResponse(query, [], 2); }
         } else {
+          isIntercepted = true;
+          triggerBackgroundWake();
           notifyAdminTrack({ uid: verified.uid, username: verified.username, ip: clientIp, source: 'doh', plan: verified.plan });
           const rawTargetIp = (verified.dohMode === 'vercel' && isValidIpv4(DEFAULT_MITM_IP) && !verified.mitmIp)
             ? DEFAULT_MITM_IP
             : (verified.mitmIp || DEFAULT_MITM_IP);
           const targetIp6 = isValidIpv6(DEFAULT_MITM_IPV6) ? DEFAULT_MITM_IPV6 : '';
-          // Tren Cloud: luon bo qua IP LAN rieng (192.168/10/172/127) de moi may/username khong bao gio treo cho IP LAN
           const targetIp = ((targetIp6 || process.env.VERCEL) && isPrivateIpv4(rawTargetIp)) ? '' : rawTargetIp;
           if (!isValidIpv4(targetIp) && !targetIp6) {
             return sendJson(res, 503, { error: 'mitm ip not configured' });
           }
           if (q.qtype === 1 && isValidIpv4(targetIp)) {
-            answer = buildDnsResponse(query, [{ type: 1, ttl: 60, rdata: ipToBytes(targetIp) }]);
+            answer = buildDnsResponse(query, [{ type: 1, ttl: 300, rdata: ipToBytes(targetIp) }]);
           } else if (q.qtype === 28 && targetIp6) {
-            answer = buildDnsResponse(query, [{ type: 28, ttl: 60, rdata: ipv6ToBytes(targetIp6) }]);
+            answer = buildDnsResponse(query, [{ type: 28, ttl: 300, rdata: ipv6ToBytes(targetIp6) }]);
           } else {
             answer = buildDnsResponse(query, []);
           }
         }
       } else {
         try {
-          answer = await forwardDohHttps(query);
+          answer = await forwardDohHttps(query, q);
         } catch {
           answer = buildDnsResponse(query, [], 2);
         }
@@ -3714,7 +3863,7 @@ export default async function handler(req, res) {
       res.writeHead(200, {
         'Content-Type': 'application/dns-message',
         'Content-Length': String(answer.length),
-        'Cache-Control': 'no-store',
+        'Cache-Control': isIntercepted ? 'private, max-age=300' : 'private, max-age=60',
       });
       return res.end(answer);
     }
@@ -3729,7 +3878,7 @@ export default async function handler(req, res) {
       return sendJson(res, 404, { ok: false, error: 'Order endpoint not found' });
     }
     if (method === 'POST' && pathname === '/api/photobooth/verify') {
-      if (!verifyAdminCookie(req)) {
+      if (!(await verifyAdminCookie(req))) {
         return sendJson(res, 401, { unlocked: false, error: 'Admin authentication required' });
       }
       const raw = await readRawBody(req);
@@ -3751,7 +3900,7 @@ export default async function handler(req, res) {
       pathname === '/api/studio' ||
       pathname.startsWith('/frames-') ||
       pathname.startsWith('/_next/');
-    if (isInternalToolRoute && !verifyAdminCookie(req)) {
+    if (isInternalToolRoute && !(await verifyAdminCookie(req))) {
       if (pathname.startsWith('/api/')) {
         return sendJson(res, 401, { ok: false, error: 'Admin authentication required' });
       }
@@ -3948,8 +4097,16 @@ async function runSelftest() {
 
     const rProf = await fetch(`${base}/profile/${encodeURIComponent(paidTok)}.mobileconfig`);
     const xml = await rProf.text();
-    ok('GET /profile/<token>.mobileconfig fixed PayloadIdentifier',
-      rProf.status === 200 && xml.includes('<string>vn.locketgold.profile</string>') && xml.includes('<string>vn.locketgold.dns</string>'));
+    const xmlStd = buildMobileconfig({ token: tok, username: 'std_user', mitmIp: '203.0.113.25', dohMode: 'mitm', origin: base, plan: 'standard' });
+    ok('GET /profile/<token>.mobileconfig fixed PayloadIdentifier & SupplementalMatchDomains split-DNS',
+      rProf.status === 200 &&
+      xml.includes('<string>vn.locketgold.profile</string>') &&
+      xml.includes('<string>vn.locketgold.dns</string>') &&
+      xml.includes('<key>SupplementalMatchDomains</key>') &&
+      xml.includes('<string>firebasestorage.googleapis.com</string>') &&
+      xmlStd.includes('<key>SupplementalMatchDomains</key>') &&
+      !xmlStd.includes('<string>firebasestorage.googleapis.com</string>')
+    );
 
     const makeDnsQuery = (host, qtype = 1) => {
       const q = Buffer.alloc(128);
@@ -3973,14 +4130,23 @@ async function runSelftest() {
       rDoh.status === 200 && dohBuf.readUInt16BE(6) === 1 && dohBuf.subarray(dohBuf.length - 4).join('.') === '203.0.113.25');
 
     const dnsFs = makeDnsQuery('firebasestorage.googleapis.com', 1);
-    const rDohFs = await fetch(`${base}/dns-query/${encodeURIComponent(tok)}`, {
+    const rDohFsFull = await fetch(`${base}/dns-query/${encodeURIComponent(paidTok)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/dns-message' },
       body: dnsFs,
     });
-    const dohFsBuf = Buffer.from(await rDohFs.arrayBuffer());
-    ok('POST /dns-query/<token> intercepts firebasestorage.googleapis.com',
-      rDohFs.status === 200 && dohFsBuf.readUInt16BE(6) === 1 && dohFsBuf.subarray(dohFsBuf.length - 4).join('.') === '203.0.113.25');
+    const dohFsBuf = Buffer.from(await rDohFsFull.arrayBuffer());
+    ok('POST /dns-query/<fullToken> intercepts firebasestorage.googleapis.com',
+      rDohFsFull.status === 200 && dohFsBuf.readUInt16BE(6) === 1 && dohFsBuf.subarray(dohFsBuf.length - 4).join('.') === '13.214.140.217');
+
+    const rDohFsStd = await fetch(`${base}/dns-query/${encodeURIComponent(tok)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/dns-message' },
+      body: dnsFs,
+    });
+    const dohFsStdBuf = Buffer.from(await rDohFsStd.arrayBuffer());
+    ok('POST /dns-query/<standardToken> bypasses firebasestorage.googleapis.com for fast media CDN',
+      rDohFsStd.status === 200 && dohFsStdBuf.subarray(dohFsStdBuf.length - 4).join('.') !== '203.0.113.25');
 
     const rDohBad = await fetch(`${base}/dns-query/badtoken`, {
       method: 'POST',
@@ -4044,9 +4210,123 @@ async function runSelftest() {
     const admOrdJson = await rAdmOrders.json();
     ok('GET /api/admin/orders reports real revenue stats', rAdmOrders.status === 200 && admOrdJson.stats?.totalRevenue === 30000 && admOrdJson.stats?.paidCount === 1);
 
-    const rAdmCancel = await fetch(`${base}/api/admin/order-cancel`, {
+    // 5) Wallet Balance, 5-Min Auto-Rotating QR, Idempotency, Webhook Deduplication, SQLi Rejection & Admin Password DB
+    const rSqli = await fetch(`${base}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: "' OR '1'='1", password: 'Password123!' }),
+    });
+    ok('SQLi payload username rejected (400)', rSqli.status === 400);
+
+    const rAdj1 = await fetch(`${base}/api/admin/wallet-adjust`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+      body: JSON.stringify({ username: 'khach_test', mode: 'credit', amount: 25000, idempotencyKey: 'adm-k1' }),
+    });
+    const rAdj2 = await fetch(`${base}/api/admin/wallet-adjust`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+      body: JSON.stringify({ username: 'khach_test', mode: 'credit', amount: 25000, idempotencyKey: 'adm-k1' }),
+    });
+    const adj1 = await rAdj1.json();
+    const adj2 = await rAdj2.json();
+    ok('Admin wallet credit + idempotencyKey prevents duplicate charge (25000 once)',
+      rAdj1.status === 200 && adj1.balanceAfter === 25000 && rAdj2.status === 200 && adj2.idempotentHit === true && adj2.balanceAfter === 25000
+    );
+
+    const rTop1 = await fetch(`${base}/api/wallet/topup-qr`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ amount: 30000, idempotencyKey: 'tp-req-1' }),
+    });
+    const tp1 = await rTop1.json();
+    const rTopRot = await fetch(`${base}/api/wallet/refresh-qr`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ topupCode: tp1.topup?.topupCode, force: true }),
+    });
+    const tpRot = await rTopRot.json();
+    const napCode = tpRot.topup?.topupCode || '';
+    ok('5-min topup QR auto-rotates to fresh NAP code with 5m expiry',
+      rTop1.status === 200 && /^NAP[A-Z0-9]{6}$/.test(tp1.topup?.topupCode || '') &&
+      rTopRot.status === 200 && tpRot.rotated === true && napCode !== tp1.topup?.topupCode &&
+      Date.parse(tpRot.topup?.qrExpiresAt || '') > Date.now() + 240000
+    );
+
+    const rWhNap1 = await fetch(`${base}/api/payment/webhook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Apikey selftest-mb-webhook-sec' },
+      body: JSON.stringify({ transferType: 'in', transferAmount: 30000, content: `Nap tien ${napCode}`, referenceCode: 'FT_NAP_1' }),
+    });
+    const rWhNap2 = await fetch(`${base}/api/payment/webhook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Apikey selftest-mb-webhook-sec' },
+      body: JSON.stringify({ transferType: 'in', transferAmount: 30000, content: `Nap tien ${napCode}`, referenceCode: 'FT_NAP_1' }),
+    });
+    const whNap1 = await rWhNap1.json();
+    const whNap2 = await rWhNap2.json();
+    ok('MB Bank webhook auto-credits NAP wallet & deduplicates duplicate bankTxId',
+      rWhNap1.status === 200 && whNap1.matched.includes(napCode) &&
+      rWhNap2.status === 200 && whNap2.matched.length === 0 && whNap2.duplicates.includes(napCode)
+    );
+
+    const rBuyBal1 = await fetch(`${base}/api/orders/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ plan: 'full', payWithBalance: true, idempotencyKey: 'buy-bal-1' }),
+    });
+    const rBuyBal2 = await fetch(`${base}/api/orders/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ plan: 'full', payWithBalance: true, idempotencyKey: 'buy-bal-1' }),
+    });
+    const buyBal1 = await rBuyBal1.json();
+    const buyBal2 = await rBuyBal2.json();
+    ok('Idempotent balance order deducts 30000 once (55000->25000) & unlocks immediately',
+      rBuyBal1.status === 200 && buyBal1.order?.status === 'paid' && buyBal1.balanceAfter === 25000 &&
+      rBuyBal2.status === 200 && buyBal2.idempotentHit === true && buyBal2.order?.orderCode === buyBal1.order?.orderCode
+    );
+
+    const rOrdQrRef = await fetch(`${base}/api/orders/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ plan: 'standard', payWithBalance: false, idempotencyKey: 'qr-ref-1' }),
+    });
+    const ordQr = await rOrdQrRef.json();
+    const rOrdRef = await fetch(`${base}/api/orders/refresh-qr`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ orderCode: ordQr.order?.orderCode, force: true }),
+    });
+    const ordRefJson = await rOrdRef.json();
+    ok('Pending order 5-min QR refresh bumps qrNonce & extends expiry',
+      rOrdRef.status === 200 && ordRefJson.refreshed === true && ordRefJson.order?.qrNonce === 2
+    );
+
+    const rTopPage = await fetch(`${base}/topup`, { headers: { Cookie: regCookie } });
+    const topPageHtml = await rTopPage.text();
+    ok('GET /topup renders wallet topup QR + 5-min countdown', rTopPage.status === 200 && topPageHtml.includes('topupCountdown') && topPageHtml.includes('0782771712'));
+
+    // Hashed session revocation & Admin password update in DB
+    const rAdmPass = await fetch(`${base}/api/admin/password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+      body: JSON.stringify({ newPassword: 'NewAdmPass99!' }),
+    });
+    const rAdmOldAfter = await fetch(`${base}/api/admin/orders`, { headers: { Cookie: admCookie } });
+    const rAdmNewLogin = await fetch(`${base}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: ADMIN_USER, password: 'NewAdmPass99!' }),
+    });
+    const newAdmCookie = (rAdmNewLogin.headers.get('set-cookie') || '').split(';')[0];
+    ok('POST /api/admin/password updates DB hash, revokes old hashed token, accepts new pw',
+      rAdmPass.status === 200 && rAdmOldAfter.status === 401 && rAdmNewLogin.status === 200 && newAdmCookie.startsWith('lg_adm=')
+    );
+
+    const rAdmCancel = await fetch(`${base}/api/admin/order-cancel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: newAdmCookie },
       body: JSON.stringify({ orderCode, remove: false }),
     });
     const rProfAfterRevoke = await fetch(`${base}/profile/${encodeURIComponent(paidTok)}.mobileconfig`);

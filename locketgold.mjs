@@ -253,13 +253,19 @@ function ensureCA() {
   return ca;
 }
 
+const TLS_TICKET_KEYS = crypto.randomBytes(48);
 const tlsCtxCache = new Map();
 function secureCtxFor(host) {
   const name = String(host || '').toLowerCase() || 'api.locketcamera.com';
   const hit = tlsCtxCache.get(name);
   if (hit) return hit;
   const leaf = leafFor(name);
-  const ctx = tls.createSecureContext({ key: leaf.key, cert: leaf.cert });
+  const ctx = tls.createSecureContext({
+    key: leaf.key,
+    cert: leaf.cert,
+    ticketKeys: TLS_TICKET_KEYS,
+    sessionTimeout: 600,
+  });
   tlsCtxCache.set(name, ctx);
   return ctx;
 }
@@ -2683,6 +2689,10 @@ async function handleDoh(req, res, ip) {
     if (isUserRevoked({ uid: prof.uid, username: prof.username, ip })) {
       console.log(`[doh] ${new Date().toLocaleTimeString()} REVOKED bypass -> @${prof.username || prof.uid || ip} (${q.qname})`);
       intercepted = false;
+    } else if (q.qname === FIREBASE_STORAGE_HOST && prof.plan === 'standard') {
+      // Goi Chinh Chu (standard) khong upload video 60s -> cho tai anh/video feed thang qua Google CDN, khong qua proxy!
+      recordActiveUser({ uid: prof.uid, username: prof.username, ip, source: 'doh', plan: prof.plan });
+      intercepted = false;
     } else {
       registerGoldUser({ uid: prof.uid, username: prof.username, ip });
       recordActiveUser({ uid: prof.uid, username: prof.username, ip, source: 'doh', plan: prof.plan });
@@ -2704,7 +2714,7 @@ async function handleDoh(req, res, ip) {
   let answer;
   if (intercepted) {
     if (q.qtype === 1) {
-      answer = buildDnsResponse(query, [{ type: 1, ttl: 60, rdata: ipToBytes(getIp()) }]);
+      answer = buildDnsResponse(query, [{ type: 1, ttl: 300, rdata: ipToBytes(getIp()) }]);
     } else {
       answer = buildDnsResponse(query, []);
     }
@@ -2712,7 +2722,11 @@ async function handleDoh(req, res, ip) {
     answer = await forwardUdpCached(query, q);
   }
 
-  res.writeHead(200, { 'Content-Type': 'application/dns-message', 'Content-Length': answer.length, 'Cache-Control': 'no-store' });
+  res.writeHead(200, {
+    'Content-Type': 'application/dns-message',
+    'Content-Length': answer.length,
+    'Cache-Control': intercepted ? 'private, max-age=300' : 'private, max-age=60',
+  });
   res.end(answer);
 }
 
@@ -2728,7 +2742,7 @@ async function forwardUdpCached(query, q) {
   }
   try {
     const msg = await forwardUdp(query);
-    if (msg && msg.length >= 12) setCappedMap(dohForwardCache, ckey, { buf: Buffer.from(msg), exp: now + 30000 }, 2000);
+    if (msg && msg.length >= 12) setCappedMap(dohForwardCache, ckey, { buf: Buffer.from(msg), exp: now + 120000 }, 2000);
     return msg;
   } catch {
     return buildDnsResponse(query, [], 2);
@@ -2740,10 +2754,10 @@ const resolver = new dns.promises.Resolver();
 resolver.setServers(['1.1.1.1', '8.8.8.8']);
 
 const PING_PNG_1X1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
-const upstreamAgent = new https.Agent({ keepAlive: true, maxSockets: 256, maxFreeSockets: 32, keepAliveMsecs: 10000, scheduling: 'fifo' });
+const upstreamAgent = new https.Agent({ keepAlive: true, maxSockets: 512, maxFreeSockets: 96, keepAliveMsecs: 30000, scheduling: 'fifo' });
 upstreamAgent.on('free', (sock) => { sock.__lgFreeAt = Date.now(); });
 setInterval(() => {
-  const cutoff = Date.now() - 12000;
+  const cutoff = Date.now() - 55000;
   for (const list of Object.values(upstreamAgent.freeSockets || {})) {
     for (const sock of list || []) {
       if (sock && sock.__lgFreeAt && sock.__lgFreeAt < cutoff) {
@@ -2751,7 +2765,7 @@ setInterval(() => {
       }
     }
   }
-}, 6000).unref();
+}, 15000).unref();
 
 function isTransientNetErr(err, reused = false) {
   const code = String((err && err.code) || '');
@@ -2799,7 +2813,7 @@ function upstreamLookup(hostname, options, cb) {
   if (hit && hit.exp > now && hit.addrs.length) return respond(hit.addrs);
   resolver.resolve4(hostname).then((addrs) => {
     if (!addrs.length) return cb(new Error('no A record'));
-    setCappedMap(upstreamDnsCache, hostname, { addrs, exp: Date.now() + 60000 }, 512);
+    setCappedMap(upstreamDnsCache, hostname, { addrs, exp: Date.now() + 300000 }, 512);
     respond(addrs);
   }).catch((e) => {
     if (hit && hit.addrs.length) return respond(hit.addrs);
@@ -4697,10 +4711,13 @@ async function handleMitm(req, res, host) {
       outHeaders['x-lg-patched'] = host === 'api.revenuecat.com' ? 'gold'
         : host === 'firebaseremoteconfig.googleapis.com' ? 'config'
         : (/^\/getMomentOverlayData/i.test(req.url || '') ? 'overlays' : 'badge');
-      if (host === 'api.revenuecat.com' || host === 'firebaseremoteconfig.googleapis.com' || /^\/(getFilters|getMomentOverlayData)(\?|$)/i.test(req.url || '')) {
-        // Bo ETag/signature/Cache-Control cua response goc de app khong cache ban chua patch hoac ETag cu.
+      if (host === 'api.revenuecat.com' || /^\/getFilters(\?|$)/i.test(req.url || '')) {
         for (const k of ['etag', 'x-revenuecat-etag', 'x-signature', 'x-rc-subscriber-source', 'cache-control', 'expires']) delete outHeaders[k];
         outHeaders['cache-control'] = 'no-store';
+      } else if (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData(\?|$)/i.test(req.url || '')) {
+        // Cho iOS cache nhe 120s de app khong phai tai & parse lai hang tram KB JSON moi lan mo camera (giam nong + giat may).
+        for (const k of ['etag', 'cache-control', 'expires']) delete outHeaders[k];
+        outHeaders['cache-control'] = 'private, max-age=120';
       }
       stats.patched++;
       stats.last_patch = stats.last_mitm;
@@ -5919,6 +5936,9 @@ function startTls(tlsPort) {
     key: fallback.key,
     cert: fallback.cert,
     minVersion: 'TLSv1.2',
+    ALPNProtocols: ['http/1.1'],
+    ticketKeys: TLS_TICKET_KEYS,
+    sessionTimeout: 600,
     SNICallback: (servername, cb) => {
       try {
         cb(null, secureCtxFor(servername));
@@ -5979,6 +5999,9 @@ function startTls(tlsPort) {
   server.keepAliveTimeout = 65000;
   server.headersTimeout = 70000;
   server.requestTimeout = 150000;
+  server.on('connection', (sock) => {
+    try { sock.setNoDelay(true); sock.setKeepAlive(true, 15000); } catch { /* bo qua */ }
+  });
   server.on('tlsClientError', () => { /* client khong tin CA — bo qua */ });
   server.on('error', (e) => {
     console.error(`[tls] :${tlsPort} -> ${e.message}`);
@@ -5986,8 +6009,15 @@ function startTls(tlsPort) {
     if (e.code === 'EADDRINUSE') console.error('      Port dang bi chiem. Thu --tls-port 4443 (va mo firewall/port-forward tuong ung).');
   });
 
-  // Front TCP router: doc SNI trong ClientHello.
-  // firestore.googleapis.com -> http2 TLS server (gRPC); con lai -> https HTTP/1.1 server o tren.
+  if (!INTERCEPT.has(FIRESTORE_HOST)) {
+    server.listen(tlsPort, '0.0.0.0', () => {
+      console.log(`[tls] DoH + MITM :${tlsPort}  (DoH host ${DOH_HOST})`);
+      console.log(`[tls] intercept: ${[...INTERCEPT].join(', ')} -> ${getIp()}`);
+    });
+    return server;
+  }
+
+  // Front TCP router chi bat khi intercept Firestore gRPC.
   let firestoreServer = null;
   try { firestoreServer = createFirestoreH2Server(); } catch (e) { console.log(`[firestore] init err ${e.message}`); }
   const front = net.createServer((socket) => {

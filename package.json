@@ -14,5 +14,8 @@
     "build:vercel": "node build-vercel.mjs",
     "vercel-env": "node export-vercel-env.mjs",
     "deploy": "node build-vercel.mjs && npx vercel deploy --prebuilt --prod"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
