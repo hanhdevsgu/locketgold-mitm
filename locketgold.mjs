@@ -1490,6 +1490,34 @@ let gistLastSyncAt = 0;
 let gistLastErr = '';
 let gistLastSaveAt = '';
 let gistLoadedOnce = false;
+let gistPreservedTopKeys = {};
+const GIST_MANAGED_KEYS = new Set(['updatedAt', 'customCaptions', 'trackedUsers', 'revoked', 'userPlans']);
+
+function extractExtraGistKeys(state) {
+  const extra = {};
+  if (!state || typeof state !== 'object') return extra;
+  for (const [k, v] of Object.entries(state)) {
+    if (!GIST_MANAGED_KEYS.has(k)) extra[k] = v;
+  }
+  return extra;
+}
+
+async function fetchRemoteGistState() {
+  const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
+    headers: {
+      Authorization: `Bearer ${GIST_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'locketgold-state',
+    },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!r.ok) return { ok: false, status: r.status, state: null };
+  const j = await r.json();
+  const content = j?.files?.['locketgold-state.json']?.content;
+  if (!content) return { ok: true, status: 200, state: {} };
+  const state = JSON.parse(content.replace(/^\uFEFF/, ''));
+  return { ok: true, status: 200, state };
+}
 
 async function flushGistSaveNow() {
   if (gistSaveTimer) {
@@ -1499,7 +1527,17 @@ async function flushGistSaveNow() {
   if (!GIST_ID || !GIST_TOKEN) return false;
   if (!gistLoadedOnce) return false; // Never overwrite Gist before initial load succeeds
   try {
-    // Merge voi Gist hien tai de khong bao gio vo tinh ghi de du lieu moi hon
+    // Re-read Gist right before PATCH so Vercel-owned keys (accounts, orders, siteConfig) and newer captions are preserved
+    const pre = await fetchRemoteGistState();
+    if (!pre.ok) {
+      gistLastErr = `pre-read HTTP ${pre.status}`;
+      console.log(`[gist] pre-read failed status=${pre.status}`);
+      return false;
+    }
+    const remoteState = pre.state || {};
+    const remoteExtra = extractExtraGistKeys(remoteState);
+    if (Object.keys(remoteExtra).length) gistPreservedTopKeys = remoteExtra;
+
     let mergedCaptions = {
       items: customCaptions.items,
       overrides: customCaptions.overrides,
@@ -1507,12 +1545,40 @@ async function flushGistSaveNow() {
       onlyCustom: Boolean(customCaptions.onlyCustom),
       updatedAt: customCaptions.updatedAt || new Date().toISOString(),
     };
+    const rCc = remoteState.customCaptions;
+    if (rCc && shouldAcceptRemoteCaptions(rCc) && String(rCc.updatedAt || '') > String(mergedCaptions.updatedAt || '')) {
+      mergedCaptions = {
+        items: Array.isArray(rCc.items) ? rCc.items : mergedCaptions.items,
+        overrides: rCc.overrides && typeof rCc.overrides === 'object' ? rCc.overrides : mergedCaptions.overrides,
+        hiddenIds: Array.isArray(rCc.hiddenIds) ? rCc.hiddenIds : mergedCaptions.hiddenIds,
+        onlyCustom: Boolean(rCc.onlyCustom),
+        updatedAt: String(rCc.updatedAt),
+      };
+      applyCustomCaptionsState(mergedCaptions);
+      writeFileAtomic(CUSTOM_CAPTIONS_FILE, JSON.stringify(customCaptions)).catch(() => {});
+    }
+
+    const mergedPlans = {};
+    if (remoteState.userPlans && typeof remoteState.userPlans === 'object') {
+      for (const [k, v] of Object.entries(remoteState.userPlans)) {
+        if (k && (v === 'standard' || v === 'full')) {
+          mergedPlans[k] = v;
+          if (!userPlans.has(k)) setCappedMap(userPlans, k, v, 2000);
+        }
+      }
+    }
+    for (const [k, v] of userPlans.entries()) {
+      if (k && (v === 'standard' || v === 'full')) mergedPlans[k] = v;
+    }
+
     const stateObj = {
+      ...gistPreservedTopKeys,
+      ...remoteExtra,
       updatedAt: new Date().toISOString(),
       customCaptions: mergedCaptions,
       trackedUsers: [...trackedUsers.values()].slice(-500),
       revoked: [...revokedUsers.values()],
-      userPlans: Object.fromEntries([...userPlans.entries()].slice(-1000)),
+      userPlans: Object.fromEntries(Object.entries(mergedPlans).slice(-1000)),
     };
     const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
       method: 'PATCH',
@@ -1568,19 +1634,11 @@ async function loadStateFromGist(force = false) {
   if (!force && Date.now() - gistLastSyncAt < 20000) return false;
   try {
     gistLastSyncAt = Date.now();
-    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
-      headers: {
-        Authorization: `Bearer ${GIST_TOKEN}`,
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'locketgold-state',
-      },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!r.ok) { gistLastErr = `load HTTP ${r.status}`; return false; }
-    const j = await r.json();
-    const content = j?.files?.['locketgold-state.json']?.content;
-    if (!content) { gistLoadedOnce = true; return false; }
-    const state = JSON.parse(content.replace(/^\uFEFF/, ''));
+    const res = await fetchRemoteGistState();
+    if (!res.ok) { gistLastErr = `load HTTP ${res.status}`; return false; }
+    const state = res.state;
+    if (!state || !Object.keys(state).length) { gistLoadedOnce = true; return false; }
+    gistPreservedTopKeys = extractExtraGistKeys(state);
     if (state.customCaptions && shouldAcceptRemoteCaptions(state.customCaptions)) {
       const capPayload = { ...state.customCaptions, updatedAt: state.customCaptions.updatedAt || state.updatedAt || '' };
       applyCustomCaptionsState(capPayload);
@@ -1599,7 +1657,7 @@ async function loadStateFromGist(force = false) {
     }
     if (state.userPlans && typeof state.userPlans === 'object') {
       for (const [k, v] of Object.entries(state.userPlans)) {
-        if (k && (v === 'standard' || v === 'full') && !userPlans.has(k)) setCappedMap(userPlans, k, v, 2000);
+        if (k && (v === 'standard' || v === 'full')) setCappedMap(userPlans, k, v, 2000);
       }
     }
     gistLoadedOnce = true;
@@ -5204,13 +5262,25 @@ function startWeb(webPort) {
           return res.end(JSON.stringify({ ok: false, error: 'Unauthorized' }));
         }
         if (req.method === 'GET' && u.pathname === '/api/admin/users') {
+          const nowTs = Date.now();
           const users = [...trackedUsers.values()]
             .sort((a, b) => String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')))
-            .map((x) => ({ ...x, revoked: isUserRevoked({ uid: x.uid, username: x.username, ip: x.ip }) }));
+            .map((x) => {
+              const uname = String(x.username || '').toLowerCase();
+              const resolvedPlan = (uname && userPlans.get(uname)) || (x.uid && userPlans.get(x.uid)) || (x.ip && userPlans.get(x.ip)) || x.plan || 'full';
+              const lastMs = x.lastSeen ? Date.parse(x.lastSeen) : 0;
+              return {
+                ...x,
+                plan: resolvedPlan,
+                lastSeenMsAgo: lastMs > 0 ? Math.max(0, nowTs - lastMs) : 9999999,
+                revoked: isUserRevoked({ uid: x.uid, username: x.username, ip: x.ip }),
+              };
+            });
           res.writeHead(200, admHeaders);
           return res.end(JSON.stringify({
             ok: true,
             users,
+            userPlans: Object.fromEntries(userPlans),
             revoked: [...revokedUsers.values()],
             stats,
             gist: { hasId: Boolean(GIST_ID), hasToken: Boolean(GIST_TOKEN), lastSaveAt: gistLastSaveAt, lastErr: gistLastErr },
@@ -5284,6 +5354,27 @@ function startWeb(webPort) {
           saveRevokedUsers();
           res.writeHead(200, admHeaders);
           return res.end(JSON.stringify({ ok: true, revoked: [...revokedUsers.values()] }));
+        }
+        if (req.method === 'POST' && u.pathname === '/api/admin/user-plan') {
+          let body = {};
+          try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
+          const rawTarget = String(body.target || body.username || body.uid || body.ip || '').trim().replace(/^@/, '').toLowerCase();
+          const plan = body.plan === 'standard' ? 'standard' : 'full';
+          if (!rawTarget) {
+            res.writeHead(400, admHeaders);
+            return res.end(JSON.stringify({ ok: false, error: 'Missing target' }));
+          }
+          setCappedMap(userPlans, rawTarget, plan, 2000);
+          for (const item of trackedUsers.values()) {
+            if (String(item.username || '').toLowerCase() === rawTarget || String(item.uid || '').toLowerCase() === rawTarget || item.ip === rawTarget) {
+              item.plan = plan;
+              if (item.uid) setCappedMap(userPlans, item.uid, plan, 2000);
+            }
+          }
+          patchedResCache.clear();
+          scheduleGistSave();
+          res.writeHead(200, admHeaders);
+          return res.end(JSON.stringify({ ok: true, target: rawTarget, plan }));
         }
         res.writeHead(404, admHeaders);
         return res.end(JSON.stringify({ ok: false, error: 'Not found' }));

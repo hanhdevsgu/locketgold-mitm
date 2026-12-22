@@ -7,6 +7,30 @@ import https from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  hashPassword,
+  verifyPassword,
+  signHardenedJwt,
+  verifyHardenedJwt,
+  timingSafeEqualStr,
+  parseCookies as secParseCookies,
+  serializeCookie,
+  getClientIp,
+  checkRateLimit,
+} from './_lib/security.mjs';
+import {
+  setInMemoryTestDb,
+  getEffectiveSiteConfig,
+  dbRead,
+  dbUpdate,
+  normalizeAccountUsername,
+  normalizeLocketUsername,
+  createOrderRecord,
+  markOrderPaidInState,
+  bindUsernameToOrderInState,
+} from './_lib/db.mjs';
+import { renderStorefrontHome, renderPaymentPage, renderOrdersPage } from './_lib/storefront.mjs';
+import { renderAdminLoginHtml, renderAdminPanelHtml } from './_lib/admin.mjs';
 
 const THIS_FILE = fileURLToPath(import.meta.url);
 const ROOT_DIR = path.resolve(path.dirname(THIS_FILE), '..');
@@ -48,39 +72,22 @@ const DEFAULT_FLY_HOST = cleanExternalHost(process.env.LOCKETGOLD_FLY_HOST || 'l
 const ADMIN_USER = (process.env.LOCKETGOLD_ADMIN_USER || 'admin').trim();
 const ADMIN_PASS_HASH = (process.env.LOCKETGOLD_ADMIN_PASS_HASH || '91b4d142823f7d20c5f08df69122de43f35f057a988d9619f6d3138485c9a203').trim();
 const ADMIN_API_KEY = (process.env.LOCKETGOLD_ADMIN_API_KEY || '').trim();
+const WEBHOOK_SECRET = (process.env.LOCKETGOLD_WEBHOOK_SECRET || process.env.LOCKETGOLD_ADMIN_API_KEY || '').trim();
 const VERCEL_GIST_ID = (process.env.LOCKETGOLD_GIST_ID || '').trim();
 const VERCEL_GIST_TOKEN = (process.env.LOCKETGOLD_GIST_TOKEN || '').trim();
 const adminLoginAttempts = new Map(); // ip -> { count, resetAt }
 const vercelRevokedCache = { list: [], fetchedAt: 0 };
 
 async function vercelGistRead() {
-  if (!VERCEL_GIST_ID || !VERCEL_GIST_TOKEN) return null;
-  try {
-    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(VERCEL_GIST_ID)}`, {
-      headers: { Authorization: `Bearer ${VERCEL_GIST_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'locketgold-vercel' },
-      signal: AbortSignal.timeout(4500),
-    });
-    if (!r.ok) return null;
-    const j = await r.json();
-    const c = j?.files?.['locketgold-state.json']?.content;
-    return c ? JSON.parse(String(c).replace(/^\uFEFF/, '')) : null;
-  } catch { return null; }
+  return dbRead();
 }
 
 async function vercelGistUpdate(mutator) {
-  if (!VERCEL_GIST_ID || !VERCEL_GIST_TOKEN) return false;
-  try {
-    const cur = (await vercelGistRead()) || { customCaptions: { items: [], overrides: {}, hiddenIds: [], onlyCustom: false, updatedAt: '' }, trackedUsers: [], revoked: [] };
+  const res = await dbUpdate((cur) => {
     mutator(cur);
-    cur.updatedAt = new Date().toISOString();
-    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(VERCEL_GIST_ID)}`, {
-      method: 'PATCH',
-      headers: { Authorization: `Bearer ${VERCEL_GIST_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'locketgold-vercel', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ files: { 'locketgold-state.json': { content: JSON.stringify(cur, null, 2) } } }),
-      signal: AbortSignal.timeout(5500),
-    });
-    return r.ok;
-  } catch { return false; }
+    return cur;
+  });
+  return Boolean(res && res.ok);
 }
 
 // ===================== PERMANENT CAPTION ENGINE (GIST + VPS SYNC) =====================
@@ -216,43 +223,96 @@ function getAdminSessionSecret() {
 }
 
 function safeEqualStr(a, b) {
-  const ba = Buffer.from(String(a || ''), 'utf8');
-  const bb = Buffer.from(String(b || ''), 'utf8');
-  return ba.length === bb.length && ba.length > 0 && crypto.timingSafeEqual(ba, bb);
+  return timingSafeEqualStr(a, b);
 }
 
 function parseCookies(req) {
-  const out = {};
-  const raw = String((req && req.headers && req.headers.cookie) || '');
-  for (const part of raw.split(';')) {
-    const i = part.indexOf('=');
-    if (i <= 0) continue;
-    const k = part.slice(0, i).trim();
-    const v = part.slice(i + 1).trim();
-    try { out[k] = decodeURIComponent(v); } catch { out[k] = v; }
+  return secParseCookies(req);
+}
+
+function checkAdminPassword(plain) {
+  const pw = String(plain || '');
+  if (!pw) return false;
+  if (ADMIN_PASS_HASH.startsWith('lgp2$')) return verifyPassword(pw, ADMIN_PASS_HASH);
+  const pHash = crypto.createHash('sha256').update(pw).digest('hex');
+  return timingSafeEqualStr(pHash, ADMIN_PASS_HASH);
+}
+
+function signAdminCookie(username) {
+  return signHardenedJwt({ u: String(username || ADMIN_USER), role: 'admin' }, 'adm', 12 * 3600);
+}
+
+function verifyAdminCookie(req) {
+  const tok = secParseCookies(req).lg_adm || '';
+  if (!tok) return null;
+  const obj = verifyHardenedJwt(tok, 'adm');
+  if (!obj || typeof obj.u !== 'string') return null;
+  return obj;
+}
+
+async function verifyCustomerSession(req) {
+  const tok = secParseCookies(req).lg_usr || '';
+  if (!tok) return null;
+  const payload = verifyHardenedJwt(tok, 'usr');
+  if (!payload || !payload.u) return null;
+  const st = await dbRead();
+  const acc = st?.accounts?.[String(payload.u).toLowerCase()];
+  if (!acc || acc.banned) return null;
+  if (Number(acc.tokenVersion || 1) !== Number(payload.tv || 1)) return null;
+  return { username: acc.username, email: acc.email || '' };
+}
+
+async function parseBodyAuto(req) {
+  const raw = await readRawBody(req);
+  const txt = raw.toString('utf8');
+  const ct = String(req.headers['content-type'] || '').toLowerCase();
+  if (ct.includes('application/x-www-form-urlencoded')) {
+    const params = new URLSearchParams(txt);
+    return Object.fromEntries(params.entries());
+  }
+  try {
+    return JSON.parse(txt || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function normalizeAdminTargetBody(body = {}) {
+  const raw = String(body.target || '').trim();
+  const out = { ...body };
+  if (raw) {
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(raw) || raw.includes(':')) {
+      if (!out.ip) out.ip = raw;
+    } else if (/^[a-z0-9]{24,36}$/i.test(raw) && !raw.startsWith('@')) {
+      if (!out.uid) out.uid = raw;
+    } else {
+      const cleanU = cleanUsernameInput(raw) || raw.replace(/^@+/, '').toLowerCase();
+      if (!out.username) out.username = cleanU;
+    }
   }
   return out;
 }
 
-function signAdminCookie(username) {
-  const payload = Buffer.from(JSON.stringify({ u: username, exp: Date.now() + 12 * 60 * 60 * 1000 }), 'utf8').toString('base64url');
-  const sig = crypto.createHmac('sha256', getAdminSessionSecret()).update(payload).digest('base64url');
-  return `${payload}.${sig}`;
+function extractOrderCodesFromText(text) {
+  const matches = String(text || '').toUpperCase().match(/\bLG[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}\b/g);
+  return matches ? [...new Set(matches)] : [];
 }
 
-function verifyAdminCookie(req) {
-  const tok = parseCookies(req).lg_adm || '';
-  const dot = tok.indexOf('.');
-  if (dot <= 0) return null;
-  const payload = tok.slice(0, dot);
-  const sig = tok.slice(dot + 1);
-  const expected = crypto.createHmac('sha256', getAdminSessionSecret()).update(payload).digest('base64url');
-  if (!safeEqualStr(sig, expected)) return null;
-  try {
-    const obj = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    if (!obj || typeof obj.u !== 'string' || !obj.exp || Date.now() > Number(obj.exp)) return null;
-    return obj;
-  } catch { return null; }
+function sendHtml(res, status, html, extraHeaders = {}) {
+  const buf = Buffer.from(String(html || ''), 'utf8');
+  res.writeHead(status, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Length': String(buf.length),
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    ...extraHeaders,
+  });
+  return res.end(buf);
+}
+
+function sendRedirect(res, location, extraHeaders = {}) {
+  res.writeHead(302, { Location: location, 'Cache-Control': 'no-store', ...extraHeaders });
+  return res.end();
 }
 
 function toControlOrigin(hostOrUrl) {
@@ -318,16 +378,20 @@ function matchesRevokedList(list, { uid, username, ip } = {}) {
   const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
   for (const r of list) {
     if (!r) continue;
-    if (cleanUid && r.uid && r.uid === cleanUid) return true;
-    if (cleanU && r.username && r.username === cleanU) return true;
-    if (cleanIp && cleanIp !== '127.0.0.1' && cleanIp !== '::1' && r.ip && r.ip === cleanIp) return true;
+    const rId = String(r.id || '').trim().replace(/^@/, '').toLowerCase();
+    const rU = String(r.username || '').trim().replace(/^@/, '').toLowerCase();
+    if (cleanUid && ((r.uid && r.uid === cleanUid) || (rId && rId === cleanUid.toLowerCase()))) return true;
+    if (cleanU && ((rU && rU === cleanU) || (rId && rId === cleanU))) return true;
+    if (cleanIp && cleanIp !== '127.0.0.1' && cleanIp !== '::1' && ((r.ip && r.ip === cleanIp) || (rId && rId === cleanIp))) return true;
   }
   return false;
 }
 
 async function isRevokedOnVercel({ uid, username, ip } = {}) {
-  await refreshVercelRevokedCache(false);
-  return matchesRevokedList(vercelRevokedCache.list, { uid, username, ip });
+  const [st] = await Promise.all([dbRead(), refreshVercelRevokedCache(false)]);
+  if (matchesRevokedList(vercelRevokedCache.list, { uid, username, ip })) return true;
+  if (st?.revoked && matchesRevokedList(st.revoked, { uid, username, ip })) return true;
+  return false;
 }
 
 function notifyAdminTrack({ uid, username, ip, source, plan } = {}) {
@@ -2705,67 +2769,78 @@ export default async function handler(req, res) {
     const method = (req.method || 'GET').toUpperCase();
     const activeUser = getUnlockedUser(req);
 
-    // 0) Admin Panel & Server-Side Auth API (/admin, /api/admin/*)
+    // 0) Admin Panel & Server-Side Auth API (/admin, /admin/login, /admin/logout, /api/admin/*)
     if (pathname === '/admin') {
       const adm = verifyAdminCookie(req);
-      const html = adm ? renderAdminDashboardPage() : renderAdminLoginPage();
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      return res.end(html);
-    }
-    if (pathname === '/api/admin/login' && method === 'POST') {
-      const rawIp = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket?.remoteAddress || 'unknown').trim();
-      const now = Date.now();
-      const att = adminLoginAttempts.get(rawIp) || { count: 0, resetAt: now + 5 * 60 * 1000 };
-      if (now > att.resetAt) { att.count = 0; att.resetAt = now + 5 * 60 * 1000; }
-      if (att.count >= 6) {
-        return sendJson(res, 429, { ok: false, error: 'Quá nhiều lần thử sai. Đợi 5 phút nhé.' });
+      if (!adm) {
+        return sendHtml(res, 200, renderAdminLoginHtml(), { 'X-Robots-Tag': 'noindex, nofollow' });
       }
-      const raw = await readRawBody(req);
-      let body = {};
-      try { body = JSON.parse(raw.toString('utf8') || '{}'); } catch { body = {}; }
+      const st = await dbRead();
+      const siteConfig = getEffectiveSiteConfig(st);
+      const html = renderAdminPanelHtml({
+        customCaptionHtml: renderCustomCaptionStudioBlock({ standalone: true }),
+        customCaptionScript: renderCustomCaptionScript(),
+        siteConfig,
+        origin,
+        hasWebhookSecret: Boolean(process.env.LOCKETGOLD_WEBHOOK_SECRET || WEBHOOK_SECRET),
+      });
+      return sendHtml(res, 200, html, { 'X-Robots-Tag': 'noindex, nofollow' });
+    }
+    if ((pathname === '/admin/login' || pathname === '/api/admin/login') && method === 'POST') {
+      const rawIp = getClientIp(req);
+      const isForm = pathname === '/admin/login';
+      if (!checkRateLimit('adm_login', rawIp, 12, 5 * 60 * 1000)) {
+        return isForm
+          ? sendHtml(res, 429, renderAdminLoginHtml('Quá nhiều lần thử sai. Vui lòng đợi 5 phút.'), { 'X-Robots-Tag': 'noindex, nofollow' })
+          : sendJson(res, 429, { ok: false, error: 'Quá nhiều lần thử sai. Đợi 5 phút nhé.' });
+      }
+      const body = await parseBodyAuto(req);
       const uIn = String(body.username || '').trim();
-      const pHash = crypto.createHash('sha256').update(String(body.password || '')).digest('hex');
-      if (!safeEqualStr(uIn, ADMIN_USER) || !safeEqualStr(pHash, ADMIN_PASS_HASH)) {
-        att.count++;
-        adminLoginAttempts.set(rawIp, att);
-        return sendJson(res, 401, { ok: false, error: 'Sai tài khoản hoặc mật khẩu' });
+      const pIn = String(body.password || '');
+      if (!timingSafeEqualStr(uIn, ADMIN_USER) || !checkAdminPassword(pIn)) {
+        return isForm
+          ? sendHtml(res, 401, renderAdminLoginHtml('Sai tài khoản hoặc mật khẩu quản trị.'), { 'X-Robots-Tag': 'noindex, nofollow' })
+          : sendJson(res, 401, { ok: false, error: 'Sai tài khoản hoặc mật khẩu' });
       }
-      adminLoginAttempts.delete(rawIp);
       const tok = signAdminCookie(ADMIN_USER);
-      const secureFlag = process.env.VERCEL || String(req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
-      return sendJson(res, 200, { ok: true }, {
-        'Set-Cookie': `lg_adm=${tok}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200${secureFlag}`,
-      });
+      const cookieHdr = serializeCookie(req, 'lg_adm', tok, 12 * 3600);
+      return isForm
+        ? sendRedirect(res, '/admin', { 'Set-Cookie': cookieHdr })
+        : sendJson(res, 200, { ok: true }, { 'Set-Cookie': cookieHdr });
     }
-    if (pathname === '/api/admin/logout' && method === 'POST') {
-      const secureFlag = process.env.VERCEL ? '; Secure' : '';
-      return sendJson(res, 200, { ok: true }, {
-        'Set-Cookie': `lg_adm=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secureFlag}`,
-      });
+    if ((pathname === '/admin/logout' || pathname === '/api/admin/logout') && method === 'POST') {
+      const cookieHdr = serializeCookie(req, 'lg_adm', '', 0);
+      return pathname === '/admin/logout'
+        ? sendRedirect(res, '/admin', { 'Set-Cookie': cookieHdr })
+        : sendJson(res, 200, { ok: true }, { 'Set-Cookie': cookieHdr });
     }
     if (pathname.startsWith('/api/admin/')) {
       const adm = verifyAdminCookie(req);
       if (!adm) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
       const hosts = getMitmHostsOrdered();
-      if (!hosts.length) return sendJson(res, 500, { ok: false, error: 'No MITM host configured' });
+
       if (pathname === '/api/admin/users' && method === 'GET') {
         const [mitmResults, gistSt] = await Promise.all([
-          Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'GET', '/api/admin/users', null, 5500))),
+          hosts.length ? Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'GET', '/api/admin/users', null, 5500))) : Promise.resolve([]),
           vercelGistRead(),
         ]);
         const liveMitms = mitmResults
           .filter((x) => x.status === 'fulfilled' && x.value && x.value.status === 200 && x.value.json)
           .map((x) => x.value.json);
         if (liveMitms.length || gistSt) {
+          const planLookup = { ...(gistSt?.userPlans || {}) };
+          for (const m of liveMitms) {
+            if (m.userPlans && typeof m.userPlans === 'object') Object.assign(planLookup, m.userPlans);
+          }
           const mergedMap = new Map();
-          for (const u of (Array.isArray(gistSt?.trackedUsers) ? gistSt.trackedUsers : [])) {
-            if (u && u.key) mergedMap.set(u.key, { ...u, revoked: false });
+          for (const uItem of (Array.isArray(gistSt?.trackedUsers) ? gistSt.trackedUsers : [])) {
+            if (uItem && uItem.key) mergedMap.set(uItem.key, { ...uItem, revoked: false });
           }
           for (const m of liveMitms) {
-            for (const u of (Array.isArray(m.users) ? m.users : [])) {
-              if (!u || !u.key) continue;
-              const prev = mergedMap.get(u.key);
-              mergedMap.set(u.key, prev && String(prev.lastSeen || '') > String(u.lastSeen || '') ? prev : u);
+            for (const uItem of (Array.isArray(m.users) ? m.users : [])) {
+              if (!uItem || !uItem.key) continue;
+              const prev = mergedMap.get(uItem.key);
+              mergedMap.set(uItem.key, prev && String(prev.lastSeen || '') > String(uItem.lastSeen || '') ? prev : uItem);
             }
           }
           const revMap = new Map();
@@ -2778,8 +2853,19 @@ export default async function handler(req, res) {
             }
           }
           const revArr = [...revMap.values()];
+          const nowTs = Date.now();
           const usersArr = [...mergedMap.values()]
-            .map((u) => ({ ...u, revoked: matchesRevokedList(revArr, { uid: u.uid, username: u.username, ip: u.ip }) }))
+            .map((uItem) => {
+              const uname = String(uItem.username || '').toLowerCase();
+              const resolvedPlan = (uname && planLookup[uname]) || (uItem.uid && planLookup[uItem.uid]) || uItem.plan || 'full';
+              const lastMs = uItem.lastSeen ? Date.parse(uItem.lastSeen) : 0;
+              return {
+                ...uItem,
+                plan: resolvedPlan === 'standard' ? 'standard' : 'full',
+                lastSeenMsAgo: lastMs > 0 ? Math.max(0, nowTs - lastMs) : 9999999,
+                revoked: matchesRevokedList(revArr, { uid: uItem.uid, username: uItem.username, ip: uItem.ip }),
+              };
+            })
             .sort((a, b) => String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')));
           vercelRevokedCache.list = revArr;
           vercelRevokedCache.fetchedAt = Date.now();
@@ -2788,96 +2874,403 @@ export default async function handler(req, res) {
         }
         return sendJson(res, 502, { ok: false, error: 'MITM server unreachable' });
       }
-      if ((pathname === '/api/admin/revoke' || pathname === '/api/admin/restore' || pathname === '/api/admin/delete-user') && method === 'POST') {
-        const raw = await readRawBody(req);
-        let body = {};
-        try { body = JSON.parse(raw.toString('utf8') || '{}'); } catch { body = {}; }
-        if (pathname === '/api/admin/revoke' && body.username && !body.uid) {
+
+      if ((pathname === '/api/admin/revoke' || pathname === '/api/admin/restore' || pathname === '/api/admin/unrevoke' || pathname === '/api/admin/delete-user') && method === 'POST') {
+        const rawBody = await parseBodyAuto(req);
+        const body = normalizeAdminTargetBody(rawBody);
+        const isRevoke = pathname === '/api/admin/revoke';
+        const isDelete = pathname === '/api/admin/delete-user';
+        if (isRevoke && body.username && !body.uid) {
           try {
             const found = await lookupLocket(cleanUsernameInput(body.username) || body.username);
             if (found && found.uid) body.uid = found.uid;
           } catch { /* bo qua */ }
         }
-        const sub = pathname === '/api/admin/revoke' ? '/api/admin/revoke' : (pathname === '/api/admin/delete-user' ? '/api/admin/delete-user' : '/api/admin/restore');
-        const callResults = await Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'POST', sub, body, 6500)));
+        const sub = isRevoke ? '/api/admin/revoke' : (isDelete ? '/api/admin/delete-user' : '/api/admin/restore');
+        const callResults = hosts.length ? await Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'POST', sub, body, 6500))) : [];
         const okRes = callResults.find((x) => x.status === 'fulfilled' && x.value && x.value.status === 200 && x.value.json)?.value;
-        if (okRes && Array.isArray(okRes.json.revoked)) {
-          vercelRevokedCache.list = okRes.json.revoked;
+
+        let finalRevoked = okRes && Array.isArray(okRes.json.revoked) ? okRes.json.revoked : null;
+        await vercelGistUpdate((st) => {
+          if (finalRevoked) {
+            st.revoked = finalRevoked;
+          } else {
+            if (!Array.isArray(st.revoked)) st.revoked = [];
+            const id = String(body.username || body.uid || body.ip || body.key || '').trim().toLowerCase();
+            if (isRevoke && id) {
+              st.revoked = st.revoked.filter((r) => String(r?.id || '').toLowerCase() !== id);
+              st.revoked.push({ id, reason: String(body.reason || 'Admin revoked'), at: new Date().toISOString() });
+            } else if (!isRevoke && id) {
+              st.revoked = st.revoked.filter((r) => String(r?.id || '').toLowerCase() !== id);
+            }
+            finalRevoked = st.revoked;
+          }
+          if (isDelete) {
+            const cKey = String(body.key || '').trim();
+            const cUid = String(body.uid || '').trim();
+            const cU = String(body.username || '').trim().replace(/^@/, '').toLowerCase();
+            const cIp = String(body.ip || '').trim();
+            st.trackedUsers = (Array.isArray(st.trackedUsers) ? st.trackedUsers : []).filter((uItem) => !(
+              (cKey && uItem.key === cKey) || (cUid && uItem.uid === cUid) || (cU && uItem.username === cU) || (cIp && uItem.ip === cIp)
+            ));
+          }
+        });
+        if (finalRevoked) {
+          vercelRevokedCache.list = finalRevoked;
           vercelRevokedCache.fetchedAt = Date.now();
-          const tasks = [
-            vercelGistUpdate((st) => {
-              st.revoked = okRes.json.revoked;
-              if (pathname === '/api/admin/delete-user') {
-                const cKey = String(body.key || '').trim();
-                const cUid = String(body.uid || '').trim();
-                const cU = String(body.username || '').trim().replace(/^@/, '').toLowerCase();
-                const cIp = String(body.ip || '').trim();
-                st.trackedUsers = (Array.isArray(st.trackedUsers) ? st.trackedUsers : []).filter((u) => !(
-                  (cKey && u.key === cKey) || (cUid && u.uid === cUid) || (cU && u.username === cU) || (cIp && u.ip === cIp)
-                ));
-              }
-            }),
-            ...hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/revoked-replace', { revoked: okRes.json.revoked }, 5000)),
-          ];
-          await Promise.allSettled(tasks);
-          return sendJson(res, 200, okRes.json);
+          if (okRes && hosts.length) {
+            await Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/revoked-replace', { revoked: finalRevoked }, 5000)));
+          }
+          return sendJson(res, 200, { ok: true, revoked: finalRevoked });
         }
-        const firstRes = callResults.find((x) => x.status === 'fulfilled')?.value;
-        if (firstRes) {
-          res.writeHead(firstRes.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-          return res.end(firstRes.txt);
-        }
-        return sendJson(res, 502, { ok: false, error: 'MITM server unreachable' });
+        return sendJson(res, 502, { ok: false, error: 'Database / MITM unreachable' });
       }
+
+      if (pathname === '/api/admin/user-plan' && method === 'POST') {
+        const body = await parseBodyAuto(req);
+        const cleanTarget = String(body.target || body.username || '').trim().replace(/^@+/, '').toLowerCase();
+        const plan = body.plan === 'standard' ? 'standard' : 'full';
+        if (!cleanTarget) return sendJson(res, 400, { ok: false, error: 'Thiếu username hoặc đối tượng.' });
+        await Promise.allSettled([
+          dbUpdate((st) => {
+            if (!st.userPlans || typeof st.userPlans !== 'object') st.userPlans = {};
+            st.userPlans[cleanTarget] = plan;
+            return st;
+          }),
+          ...hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/user-plan', { target: cleanTarget, plan }, 5000)),
+        ]);
+        return sendJson(res, 200, { ok: true, target: cleanTarget, plan });
+      }
+
+      if (pathname === '/api/admin/orders' && method === 'GET') {
+        const st = await dbRead(true);
+        const cfg = getEffectiveSiteConfig(st);
+        const orders = Object.values(st?.orders || {}).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        let totalRevenue = 0;
+        let paidCount = 0;
+        let pendingCount = 0;
+        for (const o of orders) {
+          if (o.status === 'paid') {
+            paidCount += 1;
+            totalRevenue += Number(o.amount || 0);
+          } else if (o.status === 'pending') {
+            pendingCount += 1;
+          }
+        }
+        const accountCount = Object.keys(st?.accounts || {}).length;
+        return sendJson(res, 200, {
+          ok: true,
+          orders,
+          stats: { totalRevenue, paidCount, pendingCount, accountCount },
+          siteConfig: cfg,
+        });
+      }
+
+      if (pathname === '/api/admin/order-approve' && method === 'POST') {
+        const body = await parseBodyAuto(req);
+        const orderCode = String(body.orderCode || '').trim().toUpperCase();
+        if (!orderCode) return sendJson(res, 400, { ok: false, error: 'Thiếu mã đơn hàng.' });
+        let resultOrder = null;
+        const up = await dbUpdate((st) => {
+          const m = markOrderPaidInState(st, { orderCode, approvedBy: adm.u || 'admin' });
+          if (!m.ok) return { __abort: true, error: m.error, code: 404 };
+          resultOrder = m.order;
+          return st;
+        });
+        if (!up.ok) return sendJson(res, up.code || 400, { ok: false, error: up.error });
+        return sendJson(res, 200, { ok: true, order: resultOrder });
+      }
+
+      if (pathname === '/api/admin/order-cancel' && method === 'POST') {
+        const body = await parseBodyAuto(req);
+        const orderCode = String(body.orderCode || '').trim().toUpperCase();
+        const remove = Boolean(body.remove);
+        if (!orderCode) return sendJson(res, 400, { ok: false, error: 'Thiếu mã đơn hàng.' });
+        let toRevoke = [];
+        const up = await dbUpdate((st) => {
+          const o = st.orders?.[orderCode];
+          if (!o) return { __abort: true, error: 'Không tìm thấy đơn hàng.', code: 404 };
+          toRevoke = Array.isArray(o.boundUsernames) ? [...o.boundUsernames] : [];
+          if (!Array.isArray(st.revoked)) st.revoked = [];
+          for (const uname of toRevoke) {
+            const cleanU = String(uname || '').toLowerCase();
+            if (!cleanU) continue;
+            st.revoked = st.revoked.filter((r) => String(r?.id || '').toLowerCase() !== cleanU);
+            st.revoked.push({ id: cleanU, username: cleanU, reason: `Order ${orderCode} revoked`, at: new Date().toISOString() });
+          }
+          if (remove) {
+            delete st.orders[orderCode];
+          } else {
+            o.status = 'cancelled';
+            o.updatedAt = new Date().toISOString();
+          }
+          return st;
+        });
+        if (!up.ok) return sendJson(res, up.code || 400, { ok: false, error: up.error });
+        vercelRevokedCache.list = up.state.revoked || [];
+        vercelRevokedCache.fetchedAt = Date.now();
+        if (toRevoke.length && hosts.length) {
+          await Promise.allSettled(
+            toRevoke.flatMap((uname) => hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/revoke', { username: uname, reason: `Order ${orderCode} revoked` }, 5000)))
+          );
+        }
+        return sendJson(res, 200, { ok: true, orderCode, revokedCount: toRevoke.length });
+      }
+
+      if (pathname === '/api/admin/config' && method === 'POST') {
+        const body = await parseBodyAuto(req);
+        const up = await dbUpdate((st) => {
+          const cur = getEffectiveSiteConfig(st);
+          st.siteConfig = getEffectiveSiteConfig({
+            siteConfig: {
+              ...cur,
+              stdPrice: body.stdPrice ?? cur.stdPrice,
+              stdMaxUsers: body.stdMaxUsers ?? cur.stdMaxUsers,
+              fullPrice: body.fullPrice ?? cur.fullPrice,
+              fullMaxUsers: body.fullMaxUsers ?? cur.fullMaxUsers,
+              bankAccount: body.bankAccount ?? cur.bankAccount,
+              bankOwner: body.bankOwner ?? cur.bankOwner,
+              noticeText: body.noticeText ?? cur.noticeText,
+              noticeActive: body.noticeActive !== undefined ? Boolean(body.noticeActive) : Boolean(String(body.noticeText || '').trim()),
+            },
+          });
+          return st;
+        });
+        if (!up.ok) return sendJson(res, 500, { ok: false, error: up.error });
+        return sendJson(res, 200, { ok: true, siteConfig: up.state.siteConfig });
+      }
+
       return sendJson(res, 404, { ok: false, error: 'Not found' });
     }
 
-    // 1) Native 1-step Free Gold + Photobooth Installer Page (/gold) + redirect paid routes
-    if ((method === 'GET' || method === 'HEAD') && (pathname === '/orders' || pathname === '/warranty' || pathname === '/support')) {
-      res.writeHead(302, { Location: '/gold', 'Cache-Control': 'no-store' });
-      return res.end();
+    // 0b) Customer Auth APIs (/api/auth/*)
+    if (pathname === '/api/auth/register' && method === 'POST') {
+      const ip = getClientIp(req);
+      if (!checkRateLimit('usr_reg', ip, 15, 15 * 60 * 1000)) {
+        return sendJson(res, 429, { ok: false, error: 'Quá nhiều yêu cầu đăng ký. Vui lòng thử lại sau.' });
+      }
+      const body = await parseBodyAuto(req);
+      const username = normalizeAccountUsername(body.username);
+      const password = String(body.password || '');
+      const email = String(body.email || '').trim().slice(0, 120);
+      if (!username) {
+        return sendJson(res, 400, { ok: false, error: 'Tên đăng nhập gồm 3–32 ký tự chữ thường, số, ., _, -.' });
+      }
+      if (password.length < 6 || password.length > 128) {
+        return sendJson(res, 400, { ok: false, error: 'Mật khẩu phải từ 6 đến 128 ký tự.' });
+      }
+      const pwHash = hashPassword(password);
+      const now = new Date().toISOString();
+      const up = await dbUpdate((st) => {
+        if (!st.accounts || typeof st.accounts !== 'object') st.accounts = {};
+        if (st.accounts[username]) {
+          return { __abort: true, error: 'Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác hoặc đăng nhập.', code: 409 };
+        }
+        st.accounts[username] = {
+          username,
+          passwordHash: pwHash,
+          email,
+          tokenVersion: 1,
+          banned: false,
+          createdAt: now,
+        };
+        return st;
+      });
+      if (!up.ok) return sendJson(res, up.code || 400, { ok: false, error: up.error });
+      const tok = signHardenedJwt({ u: username, tv: 1 }, 'usr', 30 * 86400);
+      return sendJson(res, 200, { ok: true, user: { username, email } }, {
+        'Set-Cookie': serializeCookie(req, 'lg_usr', tok, 30 * 86400),
+      });
     }
+
+    if (pathname === '/api/auth/login' && method === 'POST') {
+      const ip = getClientIp(req);
+      if (!checkRateLimit('usr_login', ip, 20, 10 * 60 * 1000)) {
+        return sendJson(res, 429, { ok: false, error: 'Quá nhiều lần đăng nhập sai. Đợi 10 phút nhé.' });
+      }
+      const body = await parseBodyAuto(req);
+      const username = normalizeAccountUsername(body.username);
+      const password = String(body.password || '');
+      if (!username || !password) {
+        return sendJson(res, 401, { ok: false, error: 'Sai tên đăng nhập hoặc mật khẩu.' });
+      }
+      const st = await dbRead();
+      const acc = st?.accounts?.[username];
+      if (!acc || acc.banned || !verifyPassword(password, acc.passwordHash)) {
+        return sendJson(res, 401, { ok: false, error: 'Sai tên đăng nhập hoặc mật khẩu.' });
+      }
+      const tok = signHardenedJwt({ u: acc.username, tv: Number(acc.tokenVersion || 1) }, 'usr', 30 * 86400);
+      return sendJson(res, 200, { ok: true, user: { username: acc.username, email: acc.email || '' } }, {
+        'Set-Cookie': serializeCookie(req, 'lg_usr', tok, 30 * 86400),
+      });
+    }
+
+    if (pathname === '/api/auth/logout' && method === 'POST') {
+      return sendJson(res, 200, { ok: true }, {
+        'Set-Cookie': serializeCookie(req, 'lg_usr', '', 0),
+      });
+    }
+
+    if (pathname === '/api/auth/me' && method === 'GET') {
+      const user = await verifyCustomerSession(req);
+      return sendJson(res, 200, { ok: true, user });
+    }
+
+    // 0c) Customer Orders & Automated MB Bank Payment Webhook (/api/orders/*, /api/payment/webhook)
+    if (pathname === '/api/orders/create' && method === 'POST') {
+      const user = await verifyCustomerSession(req);
+      if (!user) return sendJson(res, 401, { ok: false, error: 'Vui lòng đăng nhập tài khoản trước khi mua gói.' });
+      const body = await parseBodyAuto(req);
+      const plan = body.plan === 'full' ? 'full' : 'standard';
+      let createdOrder = null;
+      const up = await dbUpdate((st) => {
+        createdOrder = createOrderRecord(st, { accountUser: user.username, plan });
+        return st;
+      });
+      if (!up.ok || !createdOrder) return sendJson(res, 500, { ok: false, error: up.error || 'Không tạo được đơn hàng.' });
+      return sendJson(res, 200, { ok: true, order: createdOrder });
+    }
+
+    if (pathname === '/api/orders/status' && method === 'GET') {
+      const user = await verifyCustomerSession(req);
+      const adm = verifyAdminCookie(req);
+      if (!user && !adm) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+      const orderCode = String(u.searchParams.get('order') || '').trim().toUpperCase();
+      if (!orderCode) return sendJson(res, 400, { ok: false, error: 'Missing ?order=' });
+      const st = await dbRead(true);
+      const order = st?.orders?.[orderCode];
+      if (!order) return sendJson(res, 404, { ok: false, error: 'Không tìm thấy đơn hàng.' });
+      if (!adm && order.accountUser !== user.username) {
+        return sendJson(res, 403, { ok: false, error: 'Đơn hàng không thuộc tài khoản này.' });
+      }
+      return sendJson(res, 200, { ok: true, order });
+    }
+
+    if (pathname === '/api/orders/list' && method === 'GET') {
+      const user = await verifyCustomerSession(req);
+      if (!user) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+      const st = await dbRead(true);
+      const orders = Object.values(st?.orders || {})
+        .filter((o) => o && o.accountUser === user.username)
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      return sendJson(res, 200, { ok: true, orders });
+    }
+
+    if (pathname === '/api/payment/webhook' && method === 'POST') {
+      const expectedSec = (process.env.LOCKETGOLD_WEBHOOK_SECRET || WEBHOOK_SECRET || process.env.LOCKETGOLD_ADMIN_API_KEY || '').trim();
+      if (!expectedSec) {
+        return sendJson(res, 503, { success: false, error: 'Webhook secret not configured on server' });
+      }
+      const authHdr = String(req.headers['authorization'] || '').trim();
+      const authToken = authHdr.replace(/^(Apikey|Bearer)\s+/i, '').trim();
+      const headerSecret = String(
+        req.headers['x-webhook-secret'] ||
+        req.headers['x-locketgold-webhook-key'] ||
+        req.headers['secure-token'] ||
+        authToken || ''
+      ).trim();
+      if (!timingSafeEqualStr(headerSecret, expectedSec)) {
+        return sendJson(res, 401, { success: false, error: 'Invalid webhook secret' });
+      }
+
+      const body = await parseBodyAuto(req);
+      const txs = [];
+      if (Array.isArray(body?.data)) {
+        // Casso payload: { error: 0, data: [{ id, tid, description, amount }] }
+        for (const item of body.data) {
+          if (!item || Number(item.amount || 0) <= 0) continue;
+          const codes = extractOrderCodesFromText(item.description || item.code || '');
+          for (const c of codes) {
+            txs.push({ orderCode: c, amount: Number(item.amount), txId: String(item.tid || item.id || '') });
+          }
+        }
+      } else {
+        // SePay or direct JSON payload
+        if (body?.transferType && String(body.transferType).toLowerCase() !== 'in') {
+          return sendJson(res, 200, { success: true, ignored: 'outgoing transfer' });
+        }
+        const rawAmt = Number(body?.transferAmount ?? body?.amount ?? 0);
+        const rawTxId = String(body?.referenceCode || body?.bankTxId || body?.id || '');
+        const codes = extractOrderCodesFromText(`${body?.orderCode || ''} ${body?.code || ''} ${body?.content || ''} ${body?.description || ''}`);
+        for (const c of codes) {
+          txs.push({ orderCode: c, amount: rawAmt, txId: rawTxId });
+        }
+      }
+
+      if (!txs.length) {
+        return sendJson(res, 200, { success: true, matched: [] });
+      }
+      const matched = [];
+      const up = await dbUpdate((st) => {
+        for (const tx of txs) {
+          const m = markOrderPaidInState(st, {
+            orderCode: tx.orderCode,
+            bankTxId: tx.txId,
+            amountReceived: tx.amount,
+            approvedBy: 'webhook',
+          });
+          if (m.ok) matched.push(m.order.orderCode);
+        }
+        return st;
+      });
+      if (!up.ok) return sendJson(res, 500, { success: false, error: up.error });
+      return sendJson(res, 200, { success: true, matched });
+    }
+
+    // 1) Public Storefront, Customer Orders & MB Bank Payment Portal
+    if ((method === 'GET' || method === 'HEAD') && (pathname === '/warranty' || pathname === '/support' || pathname === '/control')) {
+      return sendRedirect(res, '/');
+    }
+    if ((method === 'GET' || method === 'HEAD') && (pathname === '/' || pathname === '/index.html' || pathname === '/gold')) {
+      const [user, st] = await Promise.all([verifyCustomerSession(req), dbRead()]);
+      const siteConfig = getEffectiveSiteConfig(st);
+      const html = renderStorefrontHome({ user, siteConfig });
+      return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html);
+    }
+    if ((method === 'GET' || method === 'HEAD') && pathname === '/payment') {
+      const user = await verifyCustomerSession(req);
+      const adm = verifyAdminCookie(req);
+      if (!user && !adm) return sendRedirect(res, '/?auth=login');
+      const orderCode = String(u.searchParams.get('order') || '').trim().toUpperCase();
+      const st = await dbRead(true);
+      const siteConfig = getEffectiveSiteConfig(st);
+      const order = st?.orders?.[orderCode];
+      if (!order) return sendRedirect(res, '/orders');
+      if (!adm && order.accountUser !== user.username) return sendRedirect(res, '/orders');
+      const effUser = user || { username: order.accountUser || adm.u };
+      const html = renderPaymentPage({ user: effUser, order, siteConfig });
+      return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html);
+    }
+    if ((method === 'GET' || method === 'HEAD') && pathname === '/orders') {
+      const user = await verifyCustomerSession(req);
+      if (!user) return sendRedirect(res, '/?auth=login');
+      const st = await dbRead(true);
+      const siteConfig = getEffectiveSiteConfig(st);
+      const orders = Object.values(st?.orders || {})
+        .filter((o) => o && o.accountUser === user.username)
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      const html = renderOrdersPage({ user, orders, siteConfig });
+      return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html);
+    }
+
+    // 1b) Internal Caption Studio pages (/my-captions, /tu-tao) gated STRICTLY to Admin
     if ((method === 'GET' || method === 'HEAD') && (pathname === '/my-captions' || pathname === '/tu-tao')) {
+      if (!verifyAdminCookie(req)) return sendRedirect(res, '/admin');
       const html = renderMyCaptionsPage({
         defaultRenderHost: DEFAULT_RENDER_HOST,
         defaultTunnelHost: DEFAULT_TUNNEL_HOST,
       });
-      const buf = Buffer.from(html, 'utf8');
-      res.writeHead(200, {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Content-Length': String(buf.length),
-        'Cache-Control': 'no-store',
-      });
-      return method === 'HEAD' ? res.end() : res.end(buf);
-    }
-    if ((method === 'GET' || method === 'HEAD') && (pathname === '/' || pathname === '/index.html' || pathname === '/gold' || pathname === '/control')) {
-      const isHome = pathname === '/' || pathname === '/index.html';
-      const html = renderGoldPage({
-        origin,
-        defaultMitmIp: DEFAULT_MITM_IP,
-        defaultMitmIpv6: DEFAULT_MITM_IPV6,
-        defaultRenderHost: DEFAULT_RENDER_HOST,
-        defaultTunnelHost: DEFAULT_TUNNEL_HOST,
-        ca: resolvePublicCA(),
-        assets: getAssetsSummary(),
-        savedUser: activeUser,
-        activeNav: isHome ? 'home' : 'gold',
-        includeRuntimeMarker: isHome,
-      });
-      const buf = Buffer.from(html, 'utf8');
-      res.writeHead(200, {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Content-Length': String(buf.length),
-        'Cache-Control': 'no-store',
-      });
-      return method === 'HEAD' ? res.end() : res.end(buf);
+      return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html, { 'X-Robots-Tag': 'noindex, nofollow' });
     }
 
-    // 2b) Quan ly Caption tu chinh: Gist la nguon backup vĩnh viễn + dong bo AWS EC2 24/7 + Render/Fly (/api/custom-captions)
+    // 2b) Quan ly Caption tu chinh: CHI ADMIN DUOC TRUY CAP (/api/custom-captions)
     if (pathname === '/api/custom-captions') {
       if (method === 'OPTIONS') {
         res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
         return res.end();
+      }
+      if (!verifyAdminCookie(req)) {
+        return sendJson(res, 401, { ok: false, error: 'Admin authentication required' });
       }
       const hosts = getMitmHostsOrdered(u.searchParams.get('host') || '');
       const hasGist = Boolean(VERCEL_GIST_ID && VERCEL_GIST_TOKEN);
@@ -2997,8 +3390,21 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2c) Render Free + Karing / sing-box / V2Box Split-Routing Subscription & VLESS URI
+    // 2c) Split-Routing Subscription & VLESS URI (Gated behind Admin, signed token, or paid customer)
     if ((method === 'GET' || method === 'HEAD') && (pathname === '/sub/clash' || pathname === '/sub/singbox' || pathname === '/sub/vless')) {
+      const adm = verifyAdminCookie(req);
+      const qTok = u.searchParams.get('token') ? verifyStatelessToken(u.searchParams.get('token')) : null;
+      let hasPaidCust = false;
+      if (!adm && !qTok) {
+        const cust = await verifyCustomerSession(req);
+        if (cust) {
+          const st = await dbRead();
+          hasPaidCust = Object.values(st?.orders || {}).some((o) => o && o.accountUser === cust.username && o.status === 'paid');
+        }
+      }
+      if (!adm && !qTok && !hasPaidCust) {
+        return sendJson(res, 402, { ok: false, error: 'Payment or valid profile token required' });
+      }
       const rHost = cleanExternalHost(u.searchParams.get('host')) || DEFAULT_TUNNEL_HOST;
       if (!rHost) {
         return sendJson(res, 400, { ok: false, error: 'missing ?host=<server-host>' });
@@ -3025,9 +3431,18 @@ export default async function handler(req, res) {
       return method === 'HEAD' ? res.end() : res.end(buf);
     }
 
-    // 2) Health & Status API
+    // 2) Health & Status API (sanitized for public; full internals only for Admin)
     if (method === 'GET' && pathname === '/api/status') {
       const ca = resolvePublicCA();
+      const adm = verifyAdminCookie(req);
+      if (!adm) {
+        return sendJson(res, 200, {
+          ok: true,
+          status: 'operational',
+          assets_ready: getAssetsSummary().ready,
+          ca_paired: ca.paired,
+        });
+      }
       return sendJson(res, 200, {
         ok: true,
         platform: process.env.VERCEL ? 'vercel' : 'node',
@@ -3045,63 +3460,134 @@ export default async function handler(req, res) {
       });
     }
 
-    // 3) Create stateless signed profile token + auto-unlock Web Studio cookie (1 buoc duy nhat)
+    // 3) Create stateless signed profile token (GATED BEHIND PAID ORDER OR ADMIN)
     if (method === 'POST' && pathname === '/api/profile') {
-      const raw = await readRawBody(req);
-      let body = {};
-      try { body = JSON.parse(raw.toString('utf8') || '{}'); } catch { body = {}; }
+      const body = await parseBodyAuto(req);
       const username = cleanUsernameInput(body.username);
       if (!username) {
-        return sendJson(res, 400, { success: false, msg: 'Username không hợp lệ (2–36 ký tự A-Z, 0-9, ., _, -).' });
+        return sendJson(res, 400, { ok: false, success: false, error: 'Username không hợp lệ (2–36 ký tự A-Z, 0-9, ., _, -).' });
       }
-      const plan = body.plan === 'standard' ? 'standard' : 'full';
+      const adm = verifyAdminCookie(req);
+      let effectivePlan = body.plan === 'standard' ? 'standard' : 'full';
+      let updatedOrder = null;
+
+      if (!adm) {
+        const cust = await verifyCustomerSession(req);
+        if (!cust) {
+          return sendJson(res, 401, { ok: false, success: false, error: 'Vui lòng đăng nhập tài khoản trước khi nhập @username.' });
+        }
+        const st = await dbRead(true);
+        const normTarget = normalizeLocketUsername(username);
+        let chosenCode = String(body.orderCode || '').trim().toUpperCase();
+        if (!chosenCode) {
+          const paidOrders = Object.values(st?.orders || {})
+            .filter((o) => o && o.accountUser === cust.username && o.status === 'paid')
+            .sort((a, b) => String(b.paidAt || b.createdAt || '').localeCompare(String(a.paidAt || a.createdAt || '')));
+          const matched = paidOrders.find((o) => Array.isArray(o.boundUsernames) && o.boundUsernames.includes(normTarget))
+            || paidOrders.find((o) => (Array.isArray(o.boundUsernames) ? o.boundUsernames.length : 0) < Number(o.maxUsernames || 1));
+          if (!matched) {
+            return sendJson(res, 402, { ok: false, success: false, error: 'Bạn chưa có đơn đã thanh toán hoặc đã dùng hết lượt @username.' });
+          }
+          chosenCode = matched.orderCode;
+        }
+        let bindErr = null;
+        const up = await dbUpdate((draft) => {
+          const resBind = bindUsernameToOrderInState(draft, {
+            orderCode: chosenCode,
+            accountUser: cust.username,
+            targetUsername: normTarget,
+          });
+          if (!resBind.ok) {
+            bindErr = resBind;
+            return { __abort: true, error: resBind.error, code: resBind.code || 400 };
+          }
+          updatedOrder = resBind.order;
+          effectivePlan = updatedOrder.plan === 'standard' ? 'standard' : 'full';
+          return draft;
+        });
+        if (!up.ok) {
+          return sendJson(res, bindErr?.code || up.code || 402, { ok: false, success: false, error: up.error || 'Đơn hàng chưa hợp lệ.' });
+        }
+      } else {
+        await dbUpdate((draft) => {
+          if (!draft.userPlans || typeof draft.userPlans !== 'object') draft.userPlans = {};
+          draft.userPlans[username.toLowerCase()] = effectivePlan;
+          return draft;
+        }).catch(() => {});
+      }
+
       const reqMitmIp = String(body.mitm_ip || '').trim();
       const safeReqIp = (isValidIpv4(reqMitmIp) && (!process.env.VERCEL || !isPrivateIpv4(reqMitmIp))) ? reqMitmIp : '';
       const mitmIp = safeReqIp || (isValidIpv4(DEFAULT_MITM_IP) ? DEFAULT_MITM_IP : '');
       const dohMode = (body.doh_mode === 'mitm' && mitmIp) ? 'mitm' : 'vercel';
       const found = await lookupLocket(username);
       if (await isRevokedOnVercel({ uid: found.uid, username })) {
-        return sendJson(res, 403, { success: false, msg: 'Tài khoản này đã bị Admin vô hiệu hóa Locket Gold.' });
+        return sendJson(res, 403, { ok: false, success: false, error: 'Tài khoản này đã bị Admin vô hiệu hóa Locket Gold.' });
       }
-      const reqClientIp = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket?.remoteAddress || '').trim();
-      notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile', plan });
-      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode, plan });
+      const reqClientIp = getClientIp(req);
+      notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile', plan: effectivePlan });
+      const hosts = getMitmHostsOrdered();
+      if (hosts.length) {
+        Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/user-plan', { target: username, plan: effectivePlan }, 4500))).catch(() => {});
+      }
+      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode, plan: effectivePlan });
+      const downloadUrl = `${origin}/profile/${encodeURIComponent(token)}.mobileconfig`;
       return sendJson(res, 200, {
+        ok: true,
         success: true,
         username,
         uid: found.uid,
         avatar: found.avatar,
-        plan,
-        mitm_ip: mitmIp || null,
-        mitm_ipv6: DEFAULT_MITM_IPV6 || null,
-        doh_mode: dohMode,
-        studio_unlocked: true,
+        plan: effectivePlan,
+        order: updatedOrder,
         token,
-        profile_url: `${origin}/profile/${encodeURIComponent(token)}.mobileconfig`,
-      }, {
-        'Set-Cookie': `lg_gold_user=${encodeURIComponent(username)}; Path=/; Max-Age=31536000; SameSite=Lax`,
+        downloadUrl,
+        profile_url: downloadUrl,
       });
     }
 
-    // 3b) Direct 1-click download by username: GET /profile?u=<username>
+    // 3b) Direct 1-click download by username: GET /profile?u=<username> (GATED BEHIND PAID ORDER OR ADMIN)
     if (method === 'GET' && pathname === '/profile' && u.searchParams.get('u')) {
       const username = cleanUsernameInput(u.searchParams.get('u'));
       if (!username) {
-        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
-        return res.end('invalid username');
+        return sendJson(res, 400, { ok: false, error: 'invalid username' });
       }
-      const plan = u.searchParams.get('plan') === 'standard' ? 'standard' : 'full';
+      const adm = verifyAdminCookie(req);
+      let effectivePlan = u.searchParams.get('plan') === 'standard' ? 'standard' : 'full';
+      if (!adm) {
+        const cust = await verifyCustomerSession(req);
+        if (!cust) {
+          return sendJson(res, 402, { ok: false, error: 'Vui lòng đăng nhập và thanh toán MB Bank trước khi tải hồ sơ.' });
+        }
+        const st = await dbRead(true);
+        const normTarget = normalizeLocketUsername(username);
+        const reqCode = String(u.searchParams.get('order') || '').trim().toUpperCase();
+        const paidOrders = Object.values(st?.orders || {})
+          .filter((o) => o && o.accountUser === cust.username && o.status === 'paid' && (!reqCode || o.orderCode === reqCode));
+        const matched = paidOrders.find((o) => Array.isArray(o.boundUsernames) && o.boundUsernames.includes(normTarget))
+          || paidOrders.find((o) => (Array.isArray(o.boundUsernames) ? o.boundUsernames.length : 0) < Number(o.maxUsernames || 1));
+        if (!matched) {
+          return sendJson(res, 402, { ok: false, error: 'Đơn hàng chưa thanh toán hoặc đã hết lượt @username.' });
+        }
+        const up = await dbUpdate((draft) => {
+          const resBind = bindUsernameToOrderInState(draft, { orderCode: matched.orderCode, accountUser: cust.username, targetUsername: normTarget });
+          if (!resBind.ok) return { __abort: true, error: resBind.error, code: resBind.code || 402 };
+          effectivePlan = resBind.order.plan === 'standard' ? 'standard' : 'full';
+          return draft;
+        });
+        if (!up.ok) return sendJson(res, up.code || 402, { ok: false, error: up.error });
+      }
       const reqIp = String(u.searchParams.get('ip') || '').trim();
       const safeReqIp = (isValidIpv4(reqIp) && (!process.env.VERCEL || !isPrivateIpv4(reqIp))) ? reqIp : '';
       const mitmIp = safeReqIp || (isValidIpv4(DEFAULT_MITM_IP) ? DEFAULT_MITM_IP : '');
       const dohMode = (u.searchParams.get('dm') === 'mitm' && mitmIp) ? 'mitm' : 'vercel';
       const found = await lookupLocket(username);
       if (await isRevokedOnVercel({ uid: found.uid, username })) {
-        return sendJson(res, 403, { success: false, msg: 'Tài khoản này đã bị Admin vô hiệu hóa Locket Gold.' });
+        return sendJson(res, 403, { ok: false, msg: 'Tài khoản này đã bị Admin vô hiệu hóa Locket Gold.' });
       }
-      const reqClientIp = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket?.remoteAddress || '').trim();
-      notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile', plan });
-      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode, plan });
+      const reqClientIp = getClientIp(req);
+      notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile', plan: effectivePlan });
+      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode, plan: effectivePlan });
       const xml = buildMobileconfig({ token, username, mitmIp, dohMode, origin });
       const buf = Buffer.from(xml, 'utf8');
       res.writeHead(200, {
@@ -3109,13 +3595,21 @@ export default async function handler(req, res) {
         'Content-Disposition': `attachment; filename="LocketGold-${username}.mobileconfig"`,
         'Content-Length': String(buf.length),
         'Cache-Control': 'no-store',
-        'Set-Cookie': `lg_gold_user=${encodeURIComponent(username)}; Path=/; Max-Age=31536000; SameSite=Lax`,
       });
       return res.end(buf);
     }
 
-    // 4) Download .mobileconfig (full DoH+CA hoac CA-only cho Render/Karing)
+    // 4) Download .mobileconfig (CA-only gated to paid user or Admin; token endpoint verifies signed paid token + not revoked)
     if (method === 'GET' && pathname === '/profile/ca.mobileconfig') {
+      const adm = verifyAdminCookie(req);
+      if (!adm) {
+        const cust = await verifyCustomerSession(req);
+        const st = cust ? await dbRead() : null;
+        const hasPaid = cust && Object.values(st?.orders || {}).some((o) => o && o.accountUser === cust.username && o.status === 'paid');
+        if (!hasPaid) {
+          return sendJson(res, 402, { ok: false, error: 'Thanh toán đơn hàng trước khi tải hồ sơ CA.' });
+        }
+      }
       const xml = buildMobileconfig({ token: '', username: 'ca', mitmIp: '', dohMode: 'vercel', origin, caOnly: true });
       const buf = Buffer.from(xml, 'utf8');
       res.writeHead(200, {
@@ -3132,6 +3626,10 @@ export default async function handler(req, res) {
       if (!parsed) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end('invalid or expired profile token');
+      }
+      if (await isRevokedOnVercel({ uid: parsed.uid, username: parsed.username })) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('revoked');
       }
       const rawIp = parsed.mitmIp || DEFAULT_MITM_IP;
       const mitmIp = (process.env.VERCEL && isPrivateIpv4(rawIp)) ? '' : rawIp;
@@ -3222,8 +3720,14 @@ export default async function handler(req, res) {
       return serveAsset(req, res, pathname.slice('/lg-assets/'.length));
     }
 
-    // 7) Photobooth Studio Verify Unlock + Free Orders Stub
+    // 7) Gated Internal Tools & Photobooth Proxy (/photobooth, /caption, /stickers, /widget, /customize, /api/studio, /api/photobooth/verify) — Admin ONLY
+    if (pathname === '/api/orders' || pathname.startsWith('/api/orders/')) {
+      return sendJson(res, 404, { ok: false, error: 'Order endpoint not found' });
+    }
     if (method === 'POST' && pathname === '/api/photobooth/verify') {
+      if (!verifyAdminCookie(req)) {
+        return sendJson(res, 401, { unlocked: false, error: 'Admin authentication required' });
+      }
       const raw = await readRawBody(req);
       let uname = activeUser;
       try {
@@ -3231,17 +3735,26 @@ export default async function handler(req, res) {
         const cleaned = cleanUsernameInput(j.username);
         if (cleaned) uname = cleaned;
       } catch { /* bo qua */ }
-      return sendJson(res, 200, { unlocked: true, username: uname, error: '' }, {
-        'Set-Cookie': `lg_gold_user=${encodeURIComponent(uname)}; Path=/; Max-Age=31536000; SameSite=Lax`,
-      });
-    }
-    if (pathname === '/api/orders' || pathname.startsWith('/api/orders/')) {
-      return sendJson(res, 200, {
-        order: { status: 'completed', username: activeUser, install_url: `${origin}/gold` },
-      });
+      return sendJson(res, 200, { unlocked: true, username: uname, error: '' });
     }
 
-    // 8) Full locketgoldvn.cloud UI & Studio Proxy (/, /photobooth, /caption, /stickers, /widget, /customize, /_next/*, /frames-*, /api/studio)
+    const isInternalToolRoute =
+      pathname === '/photobooth' ||
+      pathname === '/caption' ||
+      pathname === '/stickers' ||
+      pathname === '/widget' ||
+      pathname === '/customize' ||
+      pathname === '/api/studio' ||
+      pathname.startsWith('/frames-') ||
+      pathname.startsWith('/_next/');
+    if (isInternalToolRoute && !verifyAdminCookie(req)) {
+      if (pathname.startsWith('/api/')) {
+        return sendJson(res, 401, { ok: false, error: 'Admin authentication required' });
+      }
+      return sendRedirect(res, '/admin');
+    }
+
+    // 8) Internal Photobooth & Caption Upstream Proxy (chỉ Admin hợp lệ mới đi qua tới đây)
     const isHome = pathname === '/' || pathname === '/index.html';
     const upstreamPath = isHome ? ('/' + u.search) : (pathname + u.search);
     const sendOpts = { activeUser, isHome, pathname };
@@ -3258,19 +3771,6 @@ export default async function handler(req, res) {
         return pbSend(res, up.status, up.headers, up.body, sendOpts, { 'x-pb-cache': 'miss' });
       } catch (e) {
         if (cached) return pbSend(res, cached.meta.status, cached.meta.headers, cached.body, sendOpts, { 'x-pb-cache': 'stale' });
-        if (isHome) {
-          const fallbackHtml = renderGoldPage({
-            origin,
-            defaultMitmIp: DEFAULT_MITM_IP,
-            defaultMitmIpv6: DEFAULT_MITM_IPV6,
-            ca: resolvePublicCA(),
-            assets: getAssetsSummary(),
-            savedUser: activeUser,
-          });
-          const fbuf = Buffer.from(fallbackHtml, 'utf8');
-          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(fbuf.length), 'Cache-Control': 'no-store' });
-          return method === 'HEAD' ? res.end() : res.end(fbuf);
-        }
         res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end('photobooth upstream: ' + e.message);
       }
@@ -3300,6 +3800,19 @@ async function runSelftest() {
   const ca = resolvePublicCA();
   ok('CA resolved (DER non-empty)', Buffer.isBuffer(ca.der) && ca.der.length > 200);
 
+  const pwHash = hashPassword('MySecretPass123!');
+  ok('hashPassword + verifyPassword multi-round scrypt+pbkdf2', pwHash.startsWith('lgp2$') && verifyPassword('MySecretPass123!', pwHash) && !verifyPassword('WrongPass', pwHash));
+
+  const usrJwt = signHardenedJwt({ u: 'khach01', tv: 1 }, 'usr', 3600);
+  const admJwt = signHardenedJwt({ u: 'admin', role: 'admin' }, 'adm', 3600);
+  ok('hardened AES-GCM+HMACx8 JWT signed (5 segments) & opaque', usrJwt.split('.').length === 5 && !Buffer.from(usrJwt.split('.')[2], 'base64url').toString('utf8').includes('khach01'));
+  ok('verifyHardenedJwt accepts valid & rejects tamper/cross-typ',
+    Boolean(verifyHardenedJwt(usrJwt, 'usr')?.u === 'khach01') &&
+    verifyHardenedJwt(usrJwt, 'adm') === null &&
+    verifyHardenedJwt(usrJwt.slice(0, -3) + 'abc', 'usr') === null &&
+    Boolean(verifyHardenedJwt(admJwt, 'adm')?.u === 'admin')
+  );
+
   const tok = signStatelessToken({ username: 'other_user_99', mitmIp: '203.0.113.25', dohMode: 'vercel', plan: 'standard' });
   const ver = verifyStatelessToken(tok);
   ok('stateless token sign + verify (with plan)', Boolean(ver && ver.username === 'other_user_99' && ver.mitmIp === '203.0.113.25' && ver.dohMode === 'vercel' && ver.plan === 'standard'));
@@ -3311,31 +3824,125 @@ async function runSelftest() {
   ok('firebasestorage intercepted in DoH', INTERCEPT.has('firebasestorage.googleapis.com'));
   ok('firestore NOT intercepted in DoH', !INTERCEPT.has('firestore.googleapis.com'));
 
+  const prevWebhookSec = process.env.LOCKETGOLD_WEBHOOK_SECRET;
+  process.env.LOCKETGOLD_WEBHOOK_SECRET = 'selftest-mb-webhook-sec';
+  setInMemoryTestDb({});
+
   const srv = http.createServer((req, res) => handler(req, res));
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const port = srv.address().port;
   const base = `http://127.0.0.1:${port}`;
 
   try {
-    const rGold = await fetch(`${base}/gold`);
-    const goldHtml = await rGold.text();
-    ok('GET /gold native 1-step pastel UI', rGold.status === 200 && goldHtml.includes('Locket Gold') && goldHtml.includes('checkPhoneReady') && goldHtml.includes('/photobooth') && goldHtml.includes('/caption') && goldHtml.includes('/stickers') && goldHtml.includes('/widget') && goldHtml.includes('customCapCard'));
-
-    const rMyCap = await fetch(`${base}/my-captions`);
-    const myCapHtml = await rMyCap.text();
-    ok('GET /my-captions dedicated custom caption studio UI',
-      rMyCap.status === 200 && myCapHtml.includes('ccOnlyCustom') && myCapHtml.includes('ccPreviewPill') && myCapHtml.includes('ccBatchText'));
-
+    // 1) Storefront & no secret/internal leaks
     const rHome = await fetch(`${base}/`);
     const homeHtml = await rHome.text();
-    ok('GET / new 2-card UI + lg-cloud-runtime + 0d free (no fake pricing)',
-      rHome.status === 200 && homeHtml.includes('lg-cloud-runtime') && homeHtml.includes('cardPlanStandard') && homeHtml.includes('cardPlanFull') && !homeHtml.includes('50.000đ') && !homeHtml.includes('30.000 đ'));
+    ok('GET / storefront (20K & 30K, no admin/caption/internal IP/function leaks)',
+      rHome.status === 200 &&
+      homeHtml.includes('20.000') &&
+      homeHtml.includes('30.000') &&
+      homeHtml.includes('Locket Gold Chính Chủ') &&
+      homeHtml.includes('Locket Gold 60s + Full Features') &&
+      !homeHtml.includes('/admin') &&
+      !homeHtml.includes('customCapCard') &&
+      !homeHtml.includes('13.214.140.217') &&
+      !homeHtml.includes('moment_views_v2') &&
+      !homeHtml.includes('max_friends_count')
+    );
+
+    // 2) Public gate checks on internal tools & unpaid endpoints
+    const rMyCapAnon = await fetch(`${base}/my-captions`, { redirect: 'manual' });
+    const rPbAnon = await fetch(`${base}/photobooth`, { redirect: 'manual' });
+    const rCapApiAnon = await fetch(`${base}/api/custom-captions`);
+    const rStudioAnon = await fetch(`${base}/api/studio`);
+    const rVerifyAnon = await fetch(`${base}/api/photobooth/verify`, { method: 'POST', body: '{}' });
+    const rProfAnon = await fetch(`${base}/api/profile`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"username":"panhtuan"}' });
+    const rCaAnon = await fetch(`${base}/profile/ca.mobileconfig`);
+    const rClashAnon = await fetch(`${base}/sub/clash`);
+    ok('Unauthenticated gates block /my-captions, /photobooth, caption/studio APIs, /api/profile, CA, /sub',
+      rMyCapAnon.status === 302 && rPbAnon.status === 302 && rCapApiAnon.status === 401 && rStudioAnon.status === 401 &&
+      rVerifyAnon.status === 401 && rProfAnon.status === 401 && rCaAnon.status === 402 && rClashAnon.status === 402
+    );
+
+    // 3) Customer Register -> Create Order -> Unpaid Block (402) -> MB Webhook -> Download Unlocked + Slot Enforcement
+    const rReg = await fetch(`${base}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'khach_test', password: 'Password123!' }),
+    });
+    const regCookie = (rReg.headers.get('set-cookie') || '').split(';')[0];
+    const regJson = await rReg.json();
+    ok('POST /api/auth/register issues lg_usr cookie', rReg.status === 200 && regJson.ok && regCookie.startsWith('lg_usr='));
+
+    const rOrd = await fetch(`${base}/api/orders/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ plan: 'full' }),
+    });
+    const ordJson = await rOrd.json();
+    const orderCode = ordJson.order?.orderCode || '';
+    ok('POST /api/orders/create returns pending 30K order (1 maxUsername)',
+      rOrd.status === 200 && ordJson.ok && /^LG[A-Z0-9]{6}$/.test(orderCode) && ordJson.order.amount === 30000 && ordJson.order.maxUsernames === 1 && ordJson.order.status === 'pending'
+    );
+
+    const rPayPend = await fetch(`${base}/payment?order=${orderCode}`, { headers: { Cookie: regCookie } });
+    const payPendHtml = await rPayPend.text();
+    ok('GET /payment (pending) shows MB Bank 0782771712 VietQR & locked @username state',
+      rPayPend.status === 200 && payPendHtml.includes('0782771712') && payPendHtml.includes('PHAN THANH DAT') && payPendHtml.includes('locked-gate') && !payPendHtml.includes('id="locketUserInput"')
+    );
+
+    const rProfUnpaid = await fetch(`${base}/api/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ orderCode, username: 'other_user_99' }),
+    });
+    ok('POST /api/profile BEFORE paying returns 402 Payment Required', rProfUnpaid.status === 402);
+
+    const rWhBad = await fetch(`${base}/api/payment/webhook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Apikey wrong' },
+      body: JSON.stringify({ transferType: 'in', transferAmount: 30000, content: orderCode }),
+    });
+    ok('POST /api/payment/webhook rejects wrong secret (401)', rWhBad.status === 401);
+
+    const rWhOk = await fetch(`${base}/api/payment/webhook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Apikey selftest-mb-webhook-sec' },
+      body: JSON.stringify({ transferType: 'in', transferAmount: 30000, content: `Thanh toan ${orderCode}`, referenceCode: 'FT998877' }),
+    });
+    const whJson = await rWhOk.json();
+    ok('POST /api/payment/webhook matches MB Bank transfer & unlocks order', rWhOk.status === 200 && whJson.success && whJson.matched.includes(orderCode));
+
+    const rPayPaid = await fetch(`${base}/payment?order=${orderCode}`, { headers: { Cookie: regCookie } });
+    const payPaidHtml = await rPayPaid.text();
+    ok('GET /payment (paid) unlocks @username input', rPayPaid.status === 200 && payPaidHtml.includes('id="locketUserInput"'));
+
+    const rProfPaid = await fetch(`${base}/api/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ orderCode, username: 'other_user_99' }),
+    });
+    const profJson = await rProfPaid.json();
+    const paidTok = profJson.token || '';
+    ok('POST /api/profile AFTER paying binds @other_user_99 & signs token', rProfPaid.status === 200 && profJson.ok && profJson.plan === 'full' && Boolean(paidTok));
+
+    const rProfRedownload = await fetch(`${base}/api/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ orderCode, username: 'other_user_99' }),
+    });
+    const rProfSecond = await fetch(`${base}/api/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ orderCode, username: 'second_user' }),
+    });
+    ok('Order slot enforcement allows re-download & blocks 2nd username (409)', rProfRedownload.status === 200 && rProfSecond.status === 409);
 
     const rStatus = await fetch(`${base}/api/status`);
     const st = await rStatus.json();
-    ok('GET /api/status JSON + assets + firebasestorage', rStatus.status === 200 && st.ok === true && st.assets.ready === true && st.intercept_hosts.includes('firebasestorage.googleapis.com'));
+    ok('GET /api/status sanitized publicly (no raw IP/intercept_hosts leak)', rStatus.status === 200 && st.ok === true && !st.default_mitm_ip && !st.intercept_hosts);
 
-    const rProf = await fetch(`${base}/profile/${encodeURIComponent(tok)}.mobileconfig`);
+    const rProf = await fetch(`${base}/profile/${encodeURIComponent(paidTok)}.mobileconfig`);
     const xml = await rProf.text();
     ok('GET /profile/<token>.mobileconfig fixed PayloadIdentifier',
       rProf.status === 200 && xml.includes('<string>vn.locketgold.profile</string>') && xml.includes('<string>vn.locketgold.dns</string>'));
@@ -3382,33 +3989,16 @@ async function runSelftest() {
     const pbMap = await rAsset.json();
     ok('GET /lg-assets/real/pb-map.json', rAsset.status === 200 && Object.keys(pbMap.frames || {}).length >= 20);
 
-    const rVerify = await fetch(`${base}/api/photobooth/verify`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: '@other_user_99' }),
-    });
-    const vj = await rVerify.json();
-    ok('POST /api/photobooth/verify unlocks Gold for any username', rVerify.status === 200 && vj.unlocked === true && vj.username === 'other_user_99');
+    const rCaPaid = await fetch(`${base}/profile/ca.mobileconfig`, { headers: { Cookie: regCookie } });
+    const caXml = await rCaPaid.text();
+    ok('GET /profile/ca.mobileconfig allowed after payment without DoH', rCaPaid.status === 200 && caXml.includes('LocketGold Root CA') && !caXml.includes('dnsSettings'));
 
-    const rStudio = await fetch(`${base}/api/studio`);
-    const sj = await rStudio.json();
-    ok('GET /api/studio full 237+ frames with price_vnd=0', rStudio.status === 200 && sj.settings && sj.settings.price_vnd === 0 && Array.isArray(sj.vpsFrames) && sj.vpsFrames.length >= 200);
-
-    const rCaOnly = await fetch(`${base}/profile/ca.mobileconfig`);
-    const caXml = await rCaOnly.text();
-    ok('GET /profile/ca.mobileconfig contains Root CA without DoH', rCaOnly.status === 200 && caXml.includes('LocketGold Root CA') && !caXml.includes('dnsSettings'));
-
-    const rClashDef = await fetch(`${base}/sub/clash`);
-    const clashDef = await rClashDef.text();
-    ok('GET /sub/clash without ?host falls back to default tunnel host + fallback 80',
-      rClashDef.status === 200 && clashDef.includes(`server: ${DEFAULT_TUNNEL_HOST}`) && clashDef.includes('skip-cert-verify: true') && clashDef.includes('LocketGold-80') && clashDef.includes('AND,((NETWORK,UDP),(DST-PORT,443),(DOMAIN,api.locketcamera.com)),REJECT') && clashDef.includes('sniffer:\n  enable: false') && clashDef.includes('IP-CIDR,192.168.0.0/16,DIRECT,no-resolve') && clashDef.includes('enhanced-mode: redir-host') && !/default-nameserver:\n(?:\s+-[^\n]+\n)*?\s+-\s*system\b/.test(clashDef));
-
-    const rClash = await fetch(`${base}/sub/clash?host=demo.onrender.com`);
+    const rClash = await fetch(`${base}/sub/clash?host=demo.onrender.com&token=${encodeURIComponent(paidTok)}`);
     const clashYaml = await rClash.text();
     ok('GET /sub/clash splits only Locket domains via Render WS (verified TLS)',
       rClash.status === 200 && clashYaml.includes('type: vless') && clashYaml.includes('skip-cert-verify: false') && clashYaml.includes('path: "/lg-ws"') && clashYaml.includes('DOMAIN,api.revenuecat.com,LocketGold') && clashYaml.includes('MATCH,DIRECT'));
 
-    const rSb = await fetch(`${base}/sub/singbox?host=demo.onrender.com&lite=1`);
+    const rSb = await fetch(`${base}/sub/singbox?host=demo.onrender.com&lite=1&token=${encodeURIComponent(paidTok)}`);
     const sbJson = await rSb.json();
     const sbRules = (sbJson.route && sbJson.route.rules) || [];
     const sbRuleDomains = sbRules.find((x) => Array.isArray(x.domain) && x.outbound === 'LocketGold-Proxy')?.domain || [];
@@ -3418,14 +4008,40 @@ async function runSelftest() {
     ok('GET /sub/singbox valid JSON + QUIC reject + LAN bypass + lite omits firebasestorage',
       rSb.status === 200 && sbJson.route.final === 'direct' && sbJson.dns.strategy === 'prefer_ipv4' && Boolean(sbQuicRule) && Boolean(sbPrivRule) && sbTunExclude.includes('192.168.0.0/16') && sbRuleDomains.includes('api.locketcamera.com') && !sbRuleDomains.includes('firebasestorage.googleapis.com'));
 
-    const rVless = await fetch(`${base}/sub/vless?host=demo.onrender.com`);
+    const rVless = await fetch(`${base}/sub/vless?host=demo.onrender.com&token=${encodeURIComponent(paidTok)}`);
     const vlessUri = await rVless.text();
     ok('GET /sub/vless returns matching deterministic UUID', rVless.status === 200 && vlessUri.startsWith(`vless://${deriveVlessUuid(ca.der)}@demo.onrender.com:443`) && !vlessUri.includes('allowInsecure=1'));
 
-    const rVlessFly = await fetch(`${base}/sub/vless`);
-    const vlessFlyUri = await rVlessFly.text();
-    ok('GET /sub/vless defaults to Fly tunnel with allowInsecure=1', rVlessFly.status === 200 && vlessFlyUri.startsWith(`vless://${deriveVlessUuid(ca.der)}@${DEFAULT_TUNNEL_HOST}:443`) && vlessFlyUri.includes('allowInsecure=1'));
+    // 4) Admin Auth + 4-tab console + Order revoke immediately kicks profile
+    const rAdmLogin = await fetch(`${base}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: ADMIN_USER, password: process.env.SELFTEST_ADMIN_PW || '000000' }),
+    });
+    const admCookie = (rAdmLogin.headers.get('set-cookie') || '').split(';')[0];
+    ok('POST /api/admin/login issues hardened lg_adm cookie', rAdmLogin.status === 200 && admCookie.startsWith('lg_adm='));
+
+    const rAdmPage = await fetch(`${base}/admin`, { headers: { Cookie: admCookie } });
+    const admHtml = await rAdmPage.text();
+    ok('GET /admin renders 4-tab console with embedded Caption Studio & noindex',
+      rAdmPage.status === 200 && admHtml.includes('tab-orders') && admHtml.includes('customCapCard') && admHtml.includes('tab-tools') && (rAdmPage.headers.get('x-robots-tag') || '').includes('noindex')
+    );
+
+    const rAdmOrders = await fetch(`${base}/api/admin/orders`, { headers: { Cookie: admCookie } });
+    const admOrdJson = await rAdmOrders.json();
+    ok('GET /api/admin/orders reports real revenue stats', rAdmOrders.status === 200 && admOrdJson.stats?.totalRevenue === 30000 && admOrdJson.stats?.paidCount === 1);
+
+    const rAdmCancel = await fetch(`${base}/api/admin/order-cancel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+      body: JSON.stringify({ orderCode, remove: false }),
+    });
+    const rProfAfterRevoke = await fetch(`${base}/profile/${encodeURIComponent(paidTok)}.mobileconfig`);
+    ok('POST /api/admin/order-cancel revokes bound user & blocks profile download (403)', rAdmCancel.status === 200 && rProfAfterRevoke.status === 403);
   } finally {
+    setInMemoryTestDb(null);
+    if (prevWebhookSec === undefined) delete process.env.LOCKETGOLD_WEBHOOK_SECRET;
+    else process.env.LOCKETGOLD_WEBHOOK_SECRET = prevWebhookSec;
     await new Promise((r) => srv.close(r));
   }
 
