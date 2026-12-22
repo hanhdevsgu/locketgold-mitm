@@ -483,8 +483,8 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
 
     .lg-plan h3 { margin: 14px 0 8px; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
     .lg-plan-desc { margin: 0 0 18px; font-size: 14px; color: var(--muted); min-height: 44px; }
-    .lg-price-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px dashed var(--line); }
-    .lg-price { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; color: var(--gold); }
+    .lg-price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px dashed var(--line); }
+    .lg-price { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; color: var(--gold); white-space: nowrap; flex-shrink: 0; }
     .lg-plan-std .lg-price { color: var(--emerald); }
     .lg-price-sub { font-size: 13px; color: var(--muted); font-weight: 600; }
 
@@ -575,6 +575,14 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
       .lg-nav-actions .lg-theme-btn { padding: 7px 9px; font-size: 11.5px; }
       #lgThemeLabel { display: none; }
       .lg-nav-actions .lg-bal-pill { padding: 6px 8px; font-size: 11px; }
+      .lg-sec { padding: 32px 0; }
+      .lg-plan { padding: 22px 18px; border-radius: 22px; }
+      .lg-plan h3 { font-size: 21px; }
+      .lg-plan-desc { min-height: 0; }
+      .lg-price { font-size: 29px; }
+      .lg-seg-btn { padding: 7px 12px; font-size: 12px; }
+      .lg-device { width: 288px; }
+      .lg-table th, .lg-table td { padding: 11px 12px; font-size: 13px; }
     }
   </style>
 </head>`;
