@@ -58,29 +58,154 @@ async function vercelGistRead() {
   try {
     const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(VERCEL_GIST_ID)}`, {
       headers: { Authorization: `Bearer ${VERCEL_GIST_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'locketgold-vercel' },
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(4500),
     });
     if (!r.ok) return null;
     const j = await r.json();
     const c = j?.files?.['locketgold-state.json']?.content;
-    return c ? JSON.parse(c) : null;
+    return c ? JSON.parse(String(c).replace(/^\uFEFF/, '')) : null;
   } catch { return null; }
 }
 
 async function vercelGistUpdate(mutator) {
   if (!VERCEL_GIST_ID || !VERCEL_GIST_TOKEN) return false;
   try {
-    const cur = (await vercelGistRead()) || { customCaptions: { items: [], overrides: {}, hiddenIds: [], onlyCustom: false }, trackedUsers: [], revoked: [] };
+    const cur = (await vercelGistRead()) || { customCaptions: { items: [], overrides: {}, hiddenIds: [], onlyCustom: false, updatedAt: '' }, trackedUsers: [], revoked: [] };
     mutator(cur);
     cur.updatedAt = new Date().toISOString();
     const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(VERCEL_GIST_ID)}`, {
       method: 'PATCH',
       headers: { Authorization: `Bearer ${VERCEL_GIST_TOKEN}`, Accept: 'application/vnd.github+json', 'User-Agent': 'locketgold-vercel', 'Content-Type': 'application/json' },
       body: JSON.stringify({ files: { 'locketgold-state.json': { content: JSON.stringify(cur, null, 2) } } }),
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(5500),
     });
     return r.ok;
   } catch { return false; }
+}
+
+// ===================== PERMANENT CAPTION ENGINE (GIST + VPS SYNC) =====================
+function normalizeCapHex(hexStr, fallback = '#FFF3B8') {
+  const m = String(hexStr || '').trim().match(/^#?([0-9a-f]{6})/i);
+  return m ? ('#' + m[1].toUpperCase()) : fallback;
+}
+function normalizeCapTc(tc, fallback = '#3D2921FF') {
+  const m = String(tc || '').trim().match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);
+  return m ? ('#' + m[1].toUpperCase() + (m[2] ? m[2].toUpperCase() : 'FF')) : fallback;
+}
+function sanitizeVercelCaption(raw, fallbackId = null) {
+  if (!raw || typeof raw !== 'object') return null;
+  const text = String(raw.text || raw.vi || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
+  if (!text) return null;
+  const emoji = String(raw.emoji || '✨').trim().slice(0, 12) || '✨';
+  let bg = ['#FFF3B8', '#FFE58F'];
+  if (Array.isArray(raw.bg) && raw.bg.length >= 2) {
+    bg = [normalizeCapHex(raw.bg[0], '#FFF3B8'), normalizeCapHex(raw.bg[1], '#FFE58F')];
+  } else if (raw.bgColor || raw.bg1 || raw.bg2) {
+    const b1 = normalizeCapHex(raw.bg1 || raw.bgColor, '#FFF3B8');
+    const b2 = normalizeCapHex(raw.bg2 || raw.bgColor || b1, b1);
+    bg = [b1, b2];
+  }
+  const tc = normalizeCapTc(raw.tc || raw.textColor, '#3D2921FF');
+  let id = String(raw.id || fallbackId || ('caption:lg_u_' + crypto.randomBytes(4).toString('hex'))).trim();
+  if (!/^caption:[A-Za-z0-9_-]{2,64}$/.test(id)) {
+    id = 'caption:lg_u_' + crypto.randomBytes(4).toString('hex');
+  }
+  return { id, emoji, vi: text, en: String(raw.en || text).trim().slice(0, 80) || text, category: 'Tự tạo ✨', bg, tc };
+}
+function normalizeCaptionStateObj(raw) {
+  const src = (raw && typeof raw === 'object') ? raw : {};
+  const items = [];
+  for (const it of (Array.isArray(src.items) ? src.items : [])) {
+    const c = sanitizeVercelCaption(it);
+    if (c) items.push(c);
+    if (items.length >= 60) break;
+  }
+  const overrides = {};
+  for (const [k, v] of Object.entries(src.overrides || {})) {
+    if (!/^caption:[A-Za-z0-9_-]{2,64}$/.test(k)) continue;
+    const c = sanitizeVercelCaption(v, k);
+    if (c) overrides[k] = c;
+  }
+  const hiddenIds = [];
+  for (const hid of (Array.isArray(src.hiddenIds) ? src.hiddenIds : [])) {
+    const s = String(hid || '').trim();
+    if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(s) && !hiddenIds.includes(s)) hiddenIds.push(s);
+  }
+  return { onlyCustom: Boolean(src.onlyCustom), items, overrides, hiddenIds, updatedAt: String(src.updatedAt || '').trim() };
+}
+function capStateHasData(cc) {
+  if (!cc || typeof cc !== 'object') return false;
+  return Boolean((cc.items && cc.items.length) || (cc.overrides && Object.keys(cc.overrides).length) || (cc.hiddenIds && cc.hiddenIds.length) || cc.onlyCustom);
+}
+export function applyCaptionMutation(prevRaw, body = {}) {
+  const next = normalizeCaptionStateObj(prevRaw);
+  const action = String(body.action || (body.items || body.overrides ? 'replace_all' : 'upsert'));
+  if (action === 'replace_all') {
+    const rep = normalizeCaptionStateObj(body);
+    rep.updatedAt = new Date().toISOString();
+    return { ok: true, state: rep };
+  }
+  if (action === 'set_mode') {
+    next.onlyCustom = Boolean(body.onlyCustom);
+  } else if (action === 'clear_custom') {
+    next.items = [];
+    if (body.all) { next.overrides = {}; next.hiddenIds = []; }
+  } else if (action === 'hide_preset') {
+    const hid = String(body.id || '').trim();
+    if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(hid)) {
+      if (!next.hiddenIds.includes(hid)) next.hiddenIds.push(hid);
+      delete next.overrides[hid];
+    }
+  } else if (action === 'unhide_preset') {
+    const hid = String(body.id || '').trim();
+    next.hiddenIds = next.hiddenIds.filter((x) => x !== hid);
+  } else if (action === 'unhide_all') {
+    next.hiddenIds = [];
+  } else if (action === 'batch_upsert') {
+    const cleaned = [];
+    for (const raw of (Array.isArray(body.items) ? body.items : [])) {
+      const c = sanitizeVercelCaption(raw);
+      if (c) cleaned.push(c);
+    }
+    if (!cleaned.length) return { ok: false, error: 'Chưa có dòng caption hợp lệ nào' };
+    for (const c of cleaned.reverse()) {
+      const idx = next.items.findIndex((x) => x.vi === c.vi && x.emoji === c.emoji);
+      if (idx >= 0) next.items[idx] = c;
+      else next.items.unshift(c);
+    }
+    if (next.items.length > 60) next.items = next.items.slice(0, 60);
+    if (typeof body.onlyCustom === 'boolean') next.onlyCustom = body.onlyCustom;
+  } else if (action === 'override') {
+    const rawId = String(body.id || body.item?.id || '').trim();
+    const fullId = rawId.startsWith('caption:') ? rawId : `caption:lg_${rawId}`;
+    const clean = sanitizeVercelCaption(body.item || body, fullId);
+    if (!clean) return { ok: false, error: 'Nội dung caption không hợp lệ' };
+    next.overrides[clean.id] = clean;
+  } else if (action === 'delete') {
+    const delId = String(body.id || '').trim();
+    if (delId) {
+      next.items = next.items.filter((x) => x.id !== delId);
+      delete next.overrides[delId];
+      if (body.hide && !delId.startsWith('caption:lg_u_') && !next.hiddenIds.includes(delId)) {
+        next.hiddenIds.push(delId);
+      }
+    }
+  } else {
+    const clean = sanitizeVercelCaption(body.item || body, body.id || null);
+    if (!clean) return { ok: false, error: 'Nội dung caption không hợp lệ' };
+    const inItems = next.items.some((x) => x.id === clean.id);
+    if (!clean.id.startsWith('caption:lg_u_') && !inItems) {
+      next.overrides[clean.id] = clean;
+    } else {
+      const idx = next.items.findIndex((x) => x.id === clean.id);
+      if (idx >= 0) next.items[idx] = clean;
+      else next.items.unshift(clean);
+      if (next.items.length > 60) next.items = next.items.slice(0, 60);
+    }
+    if (typeof body.onlyCustom === 'boolean') next.onlyCustom = body.onlyCustom;
+  }
+  next.updatedAt = new Date().toISOString();
+  return { ok: true, state: next };
 }
 
 function getAdminSessionSecret() {
@@ -130,18 +255,34 @@ function verifyAdminCookie(req) {
   } catch { return null; }
 }
 
-function getMitmHostsOrdered() {
+function toControlOrigin(hostOrUrl) {
+  const s = String(hostOrUrl || '').trim().replace(/\/+$/, '');
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (/^\d{1,3}(\.\d{1,3}){3}(:\d+)?$/.test(s)) return s.includes(':') ? `http://${s}` : `http://${s}:8787`;
+  return `${isFlyTunnelHost(s) ? 'http' : 'https'}://${s}`;
+}
+
+function getMitmHostsOrdered(extraHost = '') {
   const list = [];
-  if (DEFAULT_RENDER_HOST) list.push(DEFAULT_RENDER_HOST);
-  if (DEFAULT_FLY_HOST && !list.includes(DEFAULT_FLY_HOST)) list.push(DEFAULT_FLY_HOST);
+  const add = (val) => {
+    const orig = toControlOrigin(val);
+    if (orig && !list.includes(orig)) list.push(orig);
+  };
+  const vpsOrig = (process.env.LOCKETGOLD_CONTROL_ORIGIN || '').trim()
+    || (DEFAULT_MITM_IP && !isPrivateIpv4(DEFAULT_MITM_IP) ? `http://${DEFAULT_MITM_IP}:8787` : '');
+  add(vpsOrig);
+  add(DEFAULT_RENDER_HOST);
+  if (extraHost) add(cleanExternalHost(extraHost));
+  add(DEFAULT_FLY_HOST);
   return list;
 }
 
 async function callMitmAdmin(host, method, subPath, bodyObj = null, timeoutMs = 7000) {
-  const proto = isFlyTunnelHost(host) ? 'http' : 'https';
+  const base = toControlOrigin(host);
   const headers = { 'Content-Type': 'application/json' };
   if (ADMIN_API_KEY) headers['X-LG-Admin-Key'] = ADMIN_API_KEY;
-  const r = await fetch(`${proto}://${host}${subPath}`, {
+  const r = await fetch(`${base}${subPath}`, {
     method,
     headers,
     body: bodyObj ? JSON.stringify(bodyObj) : undefined,
@@ -194,8 +335,9 @@ function notifyAdminTrack({ uid, username, ip, source } = {}) {
   const cleanUid = String(uid || '').trim();
   const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
   if (ADMIN_API_KEY) {
-    const hosts = getMitmHostsOrdered();
-    if (hosts.length) callMitmAdmin(hosts[0], 'POST', '/api/admin/track', { uid: cleanUid, username: cleanU, ip: cleanIp, source }, 2500).catch(() => {});
+    for (const h of getMitmHostsOrdered().slice(0, 2)) {
+      callMitmAdmin(h, 'POST', '/api/admin/track', { uid: cleanUid, username: cleanU, ip: cleanIp, source }, 2500).catch(() => {});
+    }
   }
   if (source === 'profile' && (cleanU || cleanUid) && VERCEL_GIST_ID && VERCEL_GIST_TOKEN) {
     vercelGistUpdate((st) => {
@@ -1665,6 +1807,14 @@ function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
       </div>
 
       <div id="ccMsg" style="margin-top:10px;font-size:12.5px;font-weight:800"></div>
+      <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:#065F46;font-weight:700;background:#ECFDF5;border:1px solid rgba(6,95,70,.2);border-radius:10px;padding:7px 10px">
+        <span>☁️ Sao lưu kép vĩnh viễn: GitHub Gist + AWS VPS 24/7</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" onclick="exportCustomCaps()" style="border:1.5px solid rgba(6,95,70,.35);background:#fff;color:#065F46;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">💾 Xuất Backup</button>
+          <button type="button" onclick="document.getElementById('ccImportFile').click()" style="border:1.5px solid rgba(6,95,70,.35);background:#fff;color:#065F46;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit">📥 Nhập Backup</button>
+          <input id="ccImportFile" type="file" accept="application/json,.json" style="display:none" onchange="importCustomCapsFile(this)">
+        </div>
+      </div>
 
       <div id="ccLegacyWrap" style="margin-top:14px;padding-top:12px;border-top:1.5px dashed rgba(101,72,61,.2)">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
@@ -1961,6 +2111,35 @@ async function clearCustomCaps(){
     const d=await r.json();
     if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();msg.innerHTML='<span style="color:#065F46">✓ Đã xóa toàn bộ danh sách caption tự tạo.</span>';}
   }catch(_){}
+}
+function exportCustomCaps(){
+  const payload={version:1,exportedAt:new Date().toISOString(),onlyCustom:Boolean(ccState.onlyCustom),items:ccState.items||[],overrides:ccState.overrides||{},hiddenIds:ccState.hiddenIds||[]};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='locketgold-captions-backup.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  const msg=document.getElementById('ccMsg');
+  if(msg)msg.innerHTML='<span style="color:#065F46">💾 Đã tải file backup vĩnh viễn về máy (locketgold-captions-backup.json).</span>';
+}
+async function importCustomCapsFile(inp){
+  const f=inp&&inp.files&&inp.files[0];
+  if(!f)return;
+  const msg=document.getElementById('ccMsg');
+  try{
+    const obj=JSON.parse(await f.text());
+    if(!obj||typeof obj!=='object'||(!Array.isArray(obj.items)&&typeof obj.overrides!=='object')){
+      msg.innerHTML='<span style="color:#DC2626">File backup không hợp lệ.</span>';
+      return;
+    }
+    msg.innerHTML='<span style="color:#92400E">⏳ Đang khôi phục từ file backup...</span>';
+    const r=await fetch(ccEndpoint(''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'replace_all',forceEmpty:true,items:obj.items||[],overrides:obj.overrides||{},hiddenIds:obj.hiddenIds||[],onlyCustom:Boolean(obj.onlyCustom)})});
+    const d=await r.json();
+    if(d&&d.ok){ccState=d;saveLocalCc(d);renderCcList();renderPresetCaps();msg.innerHTML='<span style="color:#065F46">✅ Đã khôi phục '+((d.items||[]).length)+' caption tự tạo lên Cloud & app Locket!</span>';}
+    else msg.innerHTML='<span style="color:#DC2626">Lỗi khôi phục: '+ccEsc(d&&d.error||'không rõ')+'</span>';
+  }catch(e){msg.innerHTML='<span style="color:#DC2626">Lỗi đọc file: '+ccEsc(e.message)+'</span>';}
+  finally{inp.value='';}
 }
 (async function initCustomCaps(){
   updateCcPreview();
@@ -2409,28 +2588,33 @@ export default async function handler(req, res) {
       const hosts = getMitmHostsOrdered();
       if (!hosts.length) return sendJson(res, 500, { ok: false, error: 'No MITM host configured' });
       if (pathname === '/api/admin/users' && method === 'GET') {
-        let mitmData = null;
-        for (const h of hosts) {
-          try {
-            const r = await callMitmAdmin(h, 'GET', '/api/admin/users', null, 7000);
-            if (r.status === 200 && r.json) { mitmData = r.json; break; }
-          } catch { /* thu host tiep */ }
-        }
-        const gistSt = await vercelGistRead();
-        if (mitmData) {
+        const [mitmResults, gistSt] = await Promise.all([
+          Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'GET', '/api/admin/users', null, 5500))),
+          vercelGistRead(),
+        ]);
+        const liveMitms = mitmResults
+          .filter((x) => x.status === 'fulfilled' && x.value && x.value.status === 200 && x.value.json)
+          .map((x) => x.value.json);
+        if (liveMitms.length || gistSt) {
           const mergedMap = new Map();
           for (const u of (Array.isArray(gistSt?.trackedUsers) ? gistSt.trackedUsers : [])) {
             if (u && u.key) mergedMap.set(u.key, { ...u, revoked: false });
           }
-          for (const u of (Array.isArray(mitmData.users) ? mitmData.users : [])) {
-            if (u && u.key) mergedMap.set(u.key, u);
+          for (const m of liveMitms) {
+            for (const u of (Array.isArray(m.users) ? m.users : [])) {
+              if (!u || !u.key) continue;
+              const prev = mergedMap.get(u.key);
+              mergedMap.set(u.key, prev && String(prev.lastSeen || '') > String(u.lastSeen || '') ? prev : u);
+            }
           }
           const revMap = new Map();
           for (const rv of (Array.isArray(gistSt?.revoked) ? gistSt.revoked : [])) {
             if (rv && rv.id) revMap.set(rv.id, rv);
           }
-          for (const rv of (Array.isArray(mitmData.revoked) ? mitmData.revoked : [])) {
-            if (rv && rv.id) revMap.set(rv.id, rv);
+          for (const m of liveMitms) {
+            for (const rv of (Array.isArray(m.revoked) ? m.revoked : [])) {
+              if (rv && rv.id) revMap.set(rv.id, rv);
+            }
           }
           const revArr = [...revMap.values()];
           const usersArr = [...mergedMap.values()]
@@ -2438,13 +2622,8 @@ export default async function handler(req, res) {
             .sort((a, b) => String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')));
           vercelRevokedCache.list = revArr;
           vercelRevokedCache.fetchedAt = Date.now();
-          return sendJson(res, 200, { ok: true, users: usersArr, revoked: revArr, stats: mitmData.stats, gist: mitmData.gist });
-        }
-        if (gistSt) {
-          const revArr = Array.isArray(gistSt.revoked) ? gistSt.revoked : [];
-          const usersArr = (Array.isArray(gistSt.trackedUsers) ? gistSt.trackedUsers : [])
-            .map((u) => ({ ...u, revoked: matchesRevokedList(revArr, { uid: u.uid, username: u.username, ip: u.ip }) }));
-          return sendJson(res, 200, { ok: true, users: usersArr, revoked: revArr });
+          const primaryMitm = liveMitms[0] || {};
+          return sendJson(res, 200, { ok: true, users: usersArr, revoked: revArr, stats: primaryMitm.stats, gist: primaryMitm.gist });
         }
         return sendJson(res, 502, { ok: false, error: 'MITM server unreachable' });
       }
@@ -2459,13 +2638,14 @@ export default async function handler(req, res) {
           } catch { /* bo qua */ }
         }
         const sub = pathname === '/api/admin/revoke' ? '/api/admin/revoke' : (pathname === '/api/admin/delete-user' ? '/api/admin/delete-user' : '/api/admin/restore');
-        const primary = await callMitmAdmin(hosts[0], 'POST', sub, body, 8000);
-        if (primary.status === 200 && primary.json && Array.isArray(primary.json.revoked)) {
-          vercelRevokedCache.list = primary.json.revoked;
+        const callResults = await Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'POST', sub, body, 6500)));
+        const okRes = callResults.find((x) => x.status === 'fulfilled' && x.value && x.value.status === 200 && x.value.json)?.value;
+        if (okRes && Array.isArray(okRes.json.revoked)) {
+          vercelRevokedCache.list = okRes.json.revoked;
           vercelRevokedCache.fetchedAt = Date.now();
           const tasks = [
             vercelGistUpdate((st) => {
-              st.revoked = primary.json.revoked;
+              st.revoked = okRes.json.revoked;
               if (pathname === '/api/admin/delete-user') {
                 const cKey = String(body.key || '').trim();
                 const cUid = String(body.uid || '').trim();
@@ -2476,14 +2656,17 @@ export default async function handler(req, res) {
                 ));
               }
             }),
+            ...hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/revoked-replace', { revoked: okRes.json.revoked }, 5000)),
           ];
-          if (hosts.length > 1) {
-            tasks.push(...hosts.slice(1).map((h) => callMitmAdmin(h, 'POST', '/api/admin/revoked-replace', { revoked: primary.json.revoked }, 5000)));
-          }
           await Promise.allSettled(tasks);
+          return sendJson(res, 200, okRes.json);
         }
-        res.writeHead(primary.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-        return res.end(primary.txt);
+        const firstRes = callResults.find((x) => x.status === 'fulfilled')?.value;
+        if (firstRes) {
+          res.writeHead(firstRes.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          return res.end(firstRes.txt);
+        }
+        return sendJson(res, 502, { ok: false, error: 'MITM server unreachable' });
       }
       return sendJson(res, 404, { ok: false, error: 'Not found' });
     }
@@ -2526,88 +2709,107 @@ export default async function handler(req, res) {
       return method === 'HEAD' ? res.end() : res.end(buf);
     }
 
-    // 2b) Proxy quan ly Caption tu chinh sang Render + dong bo Fly MITM (/api/custom-captions)
+    // 2b) Quan ly Caption tu chinh: Gist la nguon backup vĩnh viễn + dong bo AWS EC2 24/7 + Render/Fly (/api/custom-captions)
     if (pathname === '/api/custom-captions') {
       if (method === 'OPTIONS') {
         res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
         return res.end();
       }
-      const targetHost = cleanExternalHost(u.searchParams.get('host')) || DEFAULT_TUNNEL_HOST;
-      if (!targetHost) return sendJson(res, 400, { ok: false, error: 'missing tunnel host' });
+      const hosts = getMitmHostsOrdered(u.searchParams.get('host') || '');
+      const hasGist = Boolean(VERCEL_GIST_ID && VERCEL_GIST_TOKEN);
       const rawBody = (method === 'POST' || method === 'PUT') ? await readRawBody(req) : undefined;
-      const callHost = async (h, timeoutMs = 8000) => {
-        const proto = isFlyTunnelHost(h) ? 'http' : 'https';
-        const targetUrl = `${proto}://${h}/api/custom-captions${u.search}`;
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-        try {
-          const up = await fetch(targetUrl, {
-            method,
-            signal: ctrl.signal,
-            headers: { 'Content-Type': 'application/json' },
-            body: rawBody && rawBody.length ? rawBody : undefined,
-          });
-          return { status: up.status, txt: await up.text() };
-        } finally {
-          clearTimeout(timer);
-        }
+      const callCapHost = async (baseOrigin, reqMethod, qs, bodyStr, timeoutMs = 6000) => {
+        const up = await fetch(`${baseOrigin}/api/custom-captions${qs}`, {
+          method: reqMethod,
+          signal: AbortSignal.timeout(timeoutMs),
+          headers: { 'Content-Type': 'application/json' },
+          body: bodyStr || undefined,
+        });
+        const txt = await up.text();
+        let json = null;
+        try { json = JSON.parse(txt); } catch { json = null; }
+        return { status: up.status, txt, json };
       };
-      const hosts = [targetHost];
-      if (DEFAULT_RENDER_HOST && !hosts.includes(DEFAULT_RENDER_HOST)) hosts.push(DEFAULT_RENDER_HOST);
-      if (DEFAULT_FLY_HOST && !hosts.includes(DEFAULT_FLY_HOST)) hosts.push(DEFAULT_FLY_HOST);
+      const fanOutReplace = (capState) => {
+        if (!hosts.length) return Promise.resolve([]);
+        const syncPayload = JSON.stringify({ action: 'replace_all', skipGist: true, forceEmpty: true, ...capState });
+        return Promise.allSettled(hosts.map((h) => callCapHost(h, 'POST', '', syncPayload, 6000)));
+      };
+
       try {
         if (method === 'GET') {
+          if (hasGist) {
+            const [gst, ...srvSettled] = await Promise.all([
+              vercelGistRead(),
+              ...hosts.map((h) => callCapHost(h, 'GET', '', undefined, 5000).catch(() => null)),
+            ]);
+            const gistCap = normalizeCaptionStateObj(gst?.customCaptions ? { ...gst.customCaptions, updatedAt: gst.customCaptions.updatedAt || gst.updatedAt || '' } : {});
+            const srvCaps = srvSettled
+              .filter((r) => r && r.status === 200 && r.json && r.json.ok)
+              .map((r, idx) => ({ host: hosts[idx], state: normalizeCaptionStateObj(r.json) }));
+            const bestSrv = srvCaps.sort((a, b) => String(b.state.updatedAt || '').localeCompare(String(a.state.updatedAt || '')))[0]?.state;
+            let authCap = gistCap;
+            const useSrv = bestSrv && capStateHasData(bestSrv) && (!capStateHasData(gistCap) || (bestSrv.updatedAt && gistCap.updatedAt && bestSrv.updatedAt > gistCap.updatedAt));
+            if (useSrv) {
+              authCap = bestSrv;
+              vercelGistUpdate((st) => { st.customCaptions = authCap; }).catch(() => {});
+            }
+            if (capStateHasData(authCap)) {
+              const outOfSync = hosts.filter((_, i) => {
+                const sc = srvSettled[i]?.json ? normalizeCaptionStateObj(srvSettled[i].json) : null;
+                return !sc || !capStateHasData(sc) || sc.items.length !== authCap.items.length || (authCap.updatedAt && sc.updatedAt !== authCap.updatedAt);
+              });
+              if (outOfSync.length) {
+                const syncPayload = JSON.stringify({ action: 'replace_all', skipGist: true, forceEmpty: true, ...authCap });
+                Promise.allSettled(outOfSync.map((h) => callCapHost(h, 'POST', '', syncPayload, 5000))).catch(() => {});
+              }
+            }
+            return sendJson(res, 200, { ok: true, backed_up: true, ...authCap }, { 'Cache-Control': 'no-store' });
+          }
+
           let lastErr = null;
           for (const h of hosts) {
             try {
-              const r = await callHost(h, 8000);
-              let parsed = null;
-              try { parsed = JSON.parse(r.txt); } catch { parsed = null; }
-              const isSrvEmpty = parsed && parsed.ok && (!parsed.items || !parsed.items.length) && (!parsed.overrides || !Object.keys(parsed.overrides).length) && (!parsed.hiddenIds || !parsed.hiddenIds.length) && !parsed.onlyCustom;
-              if (isSrvEmpty && VERCEL_GIST_ID && VERCEL_GIST_TOKEN) {
-                const gst = await vercelGistRead();
-                const gc = gst && gst.customCaptions;
-                const gHas = gc && ((gc.items && gc.items.length) || (gc.overrides && Object.keys(gc.overrides).length) || (gc.hiddenIds && gc.hiddenIds.length) || gc.onlyCustom);
-                if (gHas) {
-                  const restoreBody = JSON.stringify({ action: 'replace_all', items: gc.items || [], overrides: gc.overrides || {}, hiddenIds: gc.hiddenIds || [], onlyCustom: Boolean(gc.onlyCustom) });
-                  const proto = isFlyTunnelHost(h) ? 'http' : 'https';
-                  fetch(`${proto}://${h}/api/custom-captions`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: restoreBody, signal: AbortSignal.timeout(4000) }).catch(() => {});
-                  return sendJson(res, 200, { ok: true, onlyCustom: Boolean(gc.onlyCustom), items: gc.items || [], overrides: gc.overrides || {}, hiddenIds: gc.hiddenIds || [] });
-                }
-              }
+              const r = await callCapHost(h, 'GET', u.search, undefined, 8000);
               res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
               return res.end(r.txt);
             } catch (e) { lastErr = e; }
           }
           throw lastErr || new Error('no host reachable');
         }
-        const primaryRes = await callHost(hosts[0], 8000);
-        if (primaryRes.status >= 200 && primaryRes.status < 300) {
-          let fullState = null;
-          try { fullState = JSON.parse(primaryRes.txt); } catch { fullState = null; }
-          if (fullState && fullState.ok) {
-            const capState = {
-              items: fullState.items || [],
-              overrides: fullState.overrides || {},
-              hiddenIds: fullState.hiddenIds || [],
-              onlyCustom: Boolean(fullState.onlyCustom),
-            };
-            const tasks = [vercelGistUpdate((st) => { st.customCaptions = capState; })];
-            if (hosts.length > 1) {
-              const syncPayload = JSON.stringify({ action: 'replace_all', ...capState });
-              tasks.push(...hosts.slice(1).map((h) => {
-                const proto = isFlyTunnelHost(h) ? 'http' : 'https';
-                return fetch(`${proto}://${h}/api/custom-captions`, {
-                  method: 'POST',
-                  signal: AbortSignal.timeout(6000),
-                  headers: { 'Content-Type': 'application/json' },
-                  body: syncPayload,
-                });
-              }));
-            }
-            await Promise.allSettled(tasks);
+
+        if (hasGist) {
+          let payload = {};
+          if (method === 'DELETE') {
+            payload = { action: 'delete', id: u.searchParams.get('id') || '', hide: u.searchParams.get('hide') === '1' };
+          } else {
+            try { payload = JSON.parse((rawBody ? rawBody.toString('utf8') : '') || '{}'); } catch { payload = {}; }
           }
+          const gst = await vercelGistRead();
+          let baseCap = normalizeCaptionStateObj(gst?.customCaptions ? { ...gst.customCaptions, updatedAt: gst.customCaptions.updatedAt || gst.updatedAt || '' } : {});
+          if (!capStateHasData(baseCap) && hosts.length) {
+            for (const h of hosts) {
+              try {
+                const r = await callCapHost(h, 'GET', '', undefined, 4500);
+                if (r.status === 200 && r.json && r.json.ok && capStateHasData(r.json)) {
+                  baseCap = normalizeCaptionStateObj(r.json);
+                  break;
+                }
+              } catch { /* thu host tiep */ }
+            }
+          }
+          const mutated = applyCaptionMutation(baseCap, payload);
+          if (!mutated.ok) return sendJson(res, 400, { ok: false, error: mutated.error || 'Dữ liệu caption không hợp lệ' });
+          const nextCap = mutated.state;
+          const [gistSaved] = await Promise.all([
+            vercelGistUpdate((st) => { st.customCaptions = nextCap; }),
+            fanOutReplace(nextCap),
+          ]);
+          return sendJson(res, 200, { ok: true, backed_up: Boolean(gistSaved), ...nextCap }, { 'Cache-Control': 'no-store' });
         }
+
+        if (!hosts.length) return sendJson(res, 400, { ok: false, error: 'missing tunnel host' });
+        const primaryRes = await callCapHost(hosts[0], method, u.search, rawBody && rawBody.length ? rawBody.toString('utf8') : undefined, 8000);
         res.writeHead(primaryRes.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end(primaryRes.txt);
       } catch (e) {
@@ -2934,6 +3136,10 @@ async function runSelftest() {
   const tok = signStatelessToken({ username: 'other_user_99', mitmIp: '203.0.113.25', dohMode: 'vercel' });
   const ver = verifyStatelessToken(tok);
   ok('stateless token sign + verify', Boolean(ver && ver.username === 'other_user_99' && ver.mitmIp === '203.0.113.25' && ver.dohMode === 'vercel'));
+  const m1 = applyCaptionMutation({ items: [] }, { action: 'upsert', item: { text: 'Test Backup', emoji: '🔥', bg: ['#112233', '#445566'], tc: '#FFFFFFFF' } });
+  const m2 = applyCaptionMutation(m1.state, { action: 'hide_preset', id: 'caption:lg_cap-1-1' });
+  ok('applyCaptionMutation upsert + hide_preset preserves state + updatedAt',
+    Boolean(m1.ok && m2.ok && m2.state.items.length === 1 && m2.state.items[0].vi === 'Test Backup' && m2.state.hiddenIds.includes('caption:lg_cap-1-1') && m2.state.updatedAt));
   ok('stateless token tamper rejected', verifyStatelessToken(tok.slice(0, -2) + 'xx') === null);
   ok('firebasestorage intercepted in DoH', INTERCEPT.has('firebasestorage.googleapis.com'));
   ok('firestore NOT intercepted in DoH', !INTERCEPT.has('firestore.googleapis.com'));

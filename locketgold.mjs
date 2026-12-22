@@ -1364,7 +1364,34 @@ function normalizeCaptionHex(hexStr, fallback = '#FFF3B8') {
 
 const CUSTOM_CAPTIONS_FILE = path.join(DATA_DIR, 'custom-captions.json');
 const SERVER_BOOT_ID = crypto.randomBytes(6).toString('hex');
-let customCaptions = { items: [], overrides: {}, hiddenIds: [], onlyCustom: false };
+let customCaptions = { items: [], overrides: {}, hiddenIds: [], onlyCustom: false, updatedAt: '' };
+
+function customCaptionsHasData(cc) {
+  if (!cc || typeof cc !== 'object') return false;
+  return Boolean(
+    (Array.isArray(cc.items) && cc.items.length)
+    || (cc.overrides && Object.keys(cc.overrides).length)
+    || (Array.isArray(cc.hiddenIds) && cc.hiddenIds.length)
+    || cc.onlyCustom
+  );
+}
+
+async function writeFileAtomic(filePath, content) {
+  const dir = path.dirname(filePath);
+  const tmp = `${filePath}.tmp.${process.pid}.${Date.now()}`;
+  await fs.promises.mkdir(dir, { recursive: true });
+  await fs.promises.writeFile(tmp, content, 'utf8');
+  await fs.promises.rename(tmp, filePath);
+}
+
+function writeFileAtomicSync(filePath, content) {
+  try {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    const tmp = `${filePath}.tmp.${process.pid}.${Date.now()}`;
+    fs.writeFileSync(tmp, content, 'utf8');
+    fs.renameSync(tmp, filePath);
+  } catch { /* bo qua */ }
+}
 
 function sanitizeCustomCaption(raw, fallbackId = null) {
   if (!raw || typeof raw !== 'object') return null;
@@ -1390,7 +1417,7 @@ function sanitizeCustomCaption(raw, fallbackId = null) {
 function loadCustomCaptions() {
   try {
     if (!fs.existsSync(CUSTOM_CAPTIONS_FILE)) return;
-    const raw = JSON.parse(fs.readFileSync(CUSTOM_CAPTIONS_FILE, 'utf8'));
+    const raw = JSON.parse(fs.readFileSync(CUSTOM_CAPTIONS_FILE, 'utf8').replace(/^\uFEFF/, ''));
     applyCustomCaptionsState(raw);
   } catch { /* bo qua */ }
 }
@@ -1413,7 +1440,8 @@ function applyCustomCaptionsState(raw) {
     const s = String(hid || '').trim();
     if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(s) && !nextHidden.includes(s)) nextHidden.push(s);
   }
-  customCaptions = { items: nextItems, overrides: nextOverrides, hiddenIds: nextHidden, onlyCustom: Boolean(raw.onlyCustom) };
+  const updatedAt = String(raw.updatedAt || customCaptions.updatedAt || '').trim();
+  customCaptions = { items: nextItems, overrides: nextOverrides, hiddenIds: nextHidden, onlyCustom: Boolean(raw.onlyCustom), updatedAt };
   return true;
 }
 loadCustomCaptions();
@@ -1429,13 +1457,13 @@ async function syncCustomCaptionsFromPrimary(force = false) {
   if (!force && now - lastCaptionSyncAt < 30000) return false;
   lastCaptionSyncAt = now;
   try {
-    const r = await fetch(CAPTION_SYNC_SOURCE, { signal: AbortSignal.timeout(3500) });
+    const r = await fetch(CAPTION_SYNC_SOURCE, { signal: AbortSignal.timeout(5000) });
     if (!r.ok) return false;
     const j = await r.json();
     if (!j || !j.ok) return false;
-    const hasData = (Array.isArray(j.items) && j.items.length) || (j.overrides && Object.keys(j.overrides).length) || (Array.isArray(j.hiddenIds) && j.hiddenIds.length) || j.onlyCustom;
-    if (hasData) {
+    if (customCaptionsHasData(j) && (!customCaptionsHasData(customCaptions) || String(j.updatedAt || '') > String(customCaptions.updatedAt || ''))) {
       applyCustomCaptionsState(j);
+      writeFileAtomic(CUSTOM_CAPTIONS_FILE, JSON.stringify(customCaptions)).catch(() => {});
       console.log(`[caption-sync] pulled ${customCaptions.items.length} custom, ${Object.keys(customCaptions.overrides).length} overrides from primary`);
       return true;
     }
@@ -1448,6 +1476,7 @@ function customCaptionsResponseObj() {
   return {
     ok: true,
     boot_id: SERVER_BOOT_ID,
+    updatedAt: customCaptions.updatedAt || '',
     onlyCustom: Boolean(customCaptions.onlyCustom),
     items: customCaptions.items,
     overrides: customCaptions.overrides,
@@ -1462,47 +1491,74 @@ let gistLastErr = '';
 let gistLastSaveAt = '';
 let gistLoadedOnce = false;
 
+async function flushGistSaveNow() {
+  if (gistSaveTimer) {
+    clearTimeout(gistSaveTimer);
+    gistSaveTimer = null;
+  }
+  if (!GIST_ID || !GIST_TOKEN) return false;
+  if (!gistLoadedOnce) return false; // Never overwrite Gist before initial load succeeds
+  try {
+    // Merge voi Gist hien tai de khong bao gio vo tinh ghi de du lieu moi hon
+    let mergedCaptions = {
+      items: customCaptions.items,
+      overrides: customCaptions.overrides,
+      hiddenIds: Array.isArray(customCaptions.hiddenIds) ? customCaptions.hiddenIds : [],
+      onlyCustom: Boolean(customCaptions.onlyCustom),
+      updatedAt: customCaptions.updatedAt || new Date().toISOString(),
+    };
+    const stateObj = {
+      updatedAt: new Date().toISOString(),
+      customCaptions: mergedCaptions,
+      trackedUsers: [...trackedUsers.values()].slice(-500),
+      revoked: [...revokedUsers.values()],
+    };
+    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${GIST_TOKEN}`,
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'locketgold-state',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ files: { 'locketgold-state.json': { content: JSON.stringify(stateObj, null, 2) } } }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) {
+      gistLastErr = `save HTTP ${r.status}`;
+      console.log(`[gist] save failed status=${r.status}`);
+      return false;
+    }
+    gistLastErr = '';
+    gistLastSaveAt = new Date().toISOString();
+    return true;
+  } catch (e) {
+    gistLastErr = e.message;
+    console.log(`[gist] save err=${e.message}`);
+    return false;
+  }
+}
+
 function scheduleGistSave() {
   if (!GIST_ID || !GIST_TOKEN) return;
   if (!gistLoadedOnce) return; // Never overwrite Gist before initial load succeeds
   if (gistSaveTimer) return;
-  gistSaveTimer = setTimeout(async () => {
+  gistSaveTimer = setTimeout(() => {
     gistSaveTimer = null;
-    try {
-      const stateObj = {
-        updatedAt: new Date().toISOString(),
-        customCaptions: {
-          items: customCaptions.items,
-          overrides: customCaptions.overrides,
-          hiddenIds: Array.isArray(customCaptions.hiddenIds) ? customCaptions.hiddenIds : [],
-          onlyCustom: Boolean(customCaptions.onlyCustom),
-        },
-        trackedUsers: [...trackedUsers.values()].slice(-500),
-        revoked: [...revokedUsers.values()],
-      };
-      const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${GIST_TOKEN}`,
-          Accept: 'application/vnd.github+json',
-          'User-Agent': 'locketgold-state',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ files: { 'locketgold-state.json': { content: JSON.stringify(stateObj) } } }),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!r.ok) {
-        gistLastErr = `save HTTP ${r.status}`;
-        console.log(`[gist] save failed status=${r.status}`);
-      } else {
-        gistLastErr = '';
-        gistLastSaveAt = new Date().toISOString();
-      }
-    } catch (e) {
-      gistLastErr = e.message;
-      console.log(`[gist] save err=${e.message}`);
-    }
-  }, 1200);
+    flushGistSaveNow().catch(() => {});
+  }, 350);
+}
+
+function shouldAcceptRemoteCaptions(remoteCc) {
+  if (!remoteCc || typeof remoteCc !== 'object') return false;
+  const rHas = customCaptionsHasData(remoteCc);
+  const lHas = customCaptionsHasData(customCaptions);
+  if (!lHas && rHas) return true;
+  const rTs = String(remoteCc.updatedAt || '');
+  const lTs = String(customCaptions.updatedAt || '');
+  if (rTs && lTs) return rTs >= lTs;
+  if (rTs && !lTs && rHas) return true;
+  return rHas && !lHas;
 }
 
 async function loadStateFromGist(force = false) {
@@ -1522,9 +1578,13 @@ async function loadStateFromGist(force = false) {
     if (!r.ok) { gistLastErr = `load HTTP ${r.status}`; return false; }
     const j = await r.json();
     const content = j?.files?.['locketgold-state.json']?.content;
-    if (!content) return false;
-    const state = JSON.parse(content);
-    if (state.customCaptions) applyCustomCaptionsState(state.customCaptions);
+    if (!content) { gistLoadedOnce = true; return false; }
+    const state = JSON.parse(content.replace(/^\uFEFF/, ''));
+    if (state.customCaptions && shouldAcceptRemoteCaptions(state.customCaptions)) {
+      const capPayload = { ...state.customCaptions, updatedAt: state.customCaptions.updatedAt || state.updatedAt || '' };
+      applyCustomCaptionsState(capPayload);
+      writeFileAtomic(CUSTOM_CAPTIONS_FILE, JSON.stringify(customCaptions)).catch(() => {});
+    }
     if (Array.isArray(state.trackedUsers)) {
       for (const u of state.trackedUsers) {
         if (u && u.key && !trackedUsers.has(u.key)) setCappedMap(trackedUsers, u.key, u, 2000);
@@ -1547,17 +1607,15 @@ async function loadStateFromGist(force = false) {
   }
 }
 
-function saveCustomCaptions() {
+function saveCustomCaptions(syncGist = true, explicitUpdatedAt = '') {
   RC_TARGET_VERSION = String(Date.now());
-  scheduleGistSave();
+  customCaptions.updatedAt = String(explicitUpdatedAt || new Date().toISOString());
+  if (syncGist) scheduleGistSave();
   if (customCaptionsSaveTimer) return;
   customCaptionsSaveTimer = setTimeout(() => {
     customCaptionsSaveTimer = null;
-    const payload = JSON.stringify(customCaptions);
-    fs.promises.mkdir(DATA_DIR, { recursive: true })
-      .then(() => fs.promises.writeFile(CUSTOM_CAPTIONS_FILE, payload))
-      .catch(() => {});
-  }, 400);
+    writeFileAtomic(CUSTOM_CAPTIONS_FILE, JSON.stringify(customCaptions)).catch(() => {});
+  }, 200);
 }
 
 function effectiveStudioCaptionSeeds() {
@@ -5137,6 +5195,9 @@ function startWeb(webPort) {
           let body = {};
           try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
           const action = String(body.action || (body.items || body.overrides ? 'replace_all' : 'upsert'));
+          if (action !== 'replace_all' && GIST_ID && GIST_TOKEN && !gistLoadedOnce) {
+            await loadStateFromGist(true);
+          }
           if (action === 'replace_all') {
             const nextItems = [];
             for (const it of (Array.isArray(body.items) ? body.items : [])) {
@@ -5155,7 +5216,15 @@ function startWeb(webPort) {
               const s = String(hid || '').trim();
               if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(s) && !nextHidden.includes(s)) nextHidden.push(s);
             }
-            customCaptions = { items: nextItems, overrides: nextOv, hiddenIds: nextHidden, onlyCustom: Boolean(body.onlyCustom) };
+            const incoming = { items: nextItems, overrides: nextOv, hiddenIds: nextHidden, onlyCustom: Boolean(body.onlyCustom), updatedAt: String(body.updatedAt || '') };
+            const keepExisting = !body.forceEmpty && !customCaptionsHasData(incoming) && customCaptionsHasData(customCaptions);
+            const staleTs = !body.forceEmpty && incoming.updatedAt && customCaptions.updatedAt && incoming.updatedAt < customCaptions.updatedAt;
+            if (keepExisting || staleTs) {
+              res.writeHead(200, corsHeaders);
+              return res.end(JSON.stringify(customCaptionsResponseObj()));
+            }
+            customCaptions = incoming;
+            if (GIST_ID && GIST_TOKEN && body.skipGist && !gistLoadedOnce) gistLoadedOnce = true;
           } else if (action === 'set_mode') {
             customCaptions.onlyCustom = Boolean(body.onlyCustom);
           } else if (action === 'clear_custom') {
@@ -5223,11 +5292,12 @@ function startWeb(webPort) {
             }
             if (typeof body.onlyCustom === 'boolean') customCaptions.onlyCustom = body.onlyCustom;
           }
-          saveCustomCaptions();
+          saveCustomCaptions(body.skipGist !== true, action === 'replace_all' ? String(body.updatedAt || '') : '');
           res.writeHead(200, corsHeaders);
           return res.end(JSON.stringify(customCaptionsResponseObj()));
         }
         if (req.method === 'DELETE') {
+          if (GIST_ID && GIST_TOKEN && !gistLoadedOnce) await loadStateFromGist(true);
           const delId = String(u.searchParams.get('id') || '').trim();
           const hidePreset = u.searchParams.get('hide') === '1';
           if (delId) {
@@ -6154,9 +6224,15 @@ async function main() {
   const gracefulExit = (sig) => {
     if (shuttingDown) return;
     shuttingDown = true;
-    console.log(`[shutdown] ${sig} received, draining in-flight uploads...`);
-    let pending = 2;
+    console.log(`[shutdown] ${sig} received, draining in-flight uploads & flushing state...`);
+    if (customCaptionsSaveTimer) {
+      clearTimeout(customCaptionsSaveTimer);
+      customCaptionsSaveTimer = null;
+      writeFileAtomicSync(CUSTOM_CAPTIONS_FILE, JSON.stringify(customCaptions));
+    }
+    let pending = 3;
     const doneOne = () => { if (--pending <= 0) process.exit(0); };
+    flushGistSaveNow().catch(() => false).finally(doneOne);
     try { frontSrv.close(doneOne); } catch { doneOne(); }
     try {
       webSrv.closeIdleConnections?.();
@@ -6181,10 +6257,15 @@ async function main() {
     detectIp().then((ip) => { if (ip && ip !== IP_OVERRIDE) { IP_OVERRIDE = ip; console.log(`  ip-detected: ${IP_OVERRIDE}`); } }).catch(() => {});
   }
   if (GIST_ID && GIST_TOKEN) {
-    await loadStateFromGist();
+    await loadStateFromGist(true);
+    setInterval(() => loadStateFromGist(true).catch(() => {}), 60000).unref();
   } else if (CAPTION_SYNC_SOURCE) {
     syncCustomCaptionsFromPrimary(true).catch(() => {});
     syncRevokedFromPrimary(true).catch(() => {});
+    setInterval(() => {
+      syncCustomCaptionsFromPrimary(true).catch(() => {});
+      syncRevokedFromPrimary(true).catch(() => {});
+    }, 60000).unref();
   }
 }
 
