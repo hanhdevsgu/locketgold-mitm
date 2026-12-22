@@ -2808,8 +2808,8 @@ async function handleDoh(req, res, ip) {
       return res.end(JSON.stringify({ error: 'invalid token' }));
     }
     if (CAPTION_SYNC_SOURCE && !revokedUsers.size) await syncRevokedFromPrimary();
-    if (isUserRevoked({ uid: prof.uid, username: prof.username, ip })) {
-      console.log(`[doh] ${new Date().toLocaleTimeString()} REVOKED bypass -> @${prof.username || prof.uid || ip} (${q.qname})`);
+    if (isUserRevoked({ uid: prof.uid, username: prof.username, ip }) && q.qname === FIREBASE_STORAGE_HOST) {
+      console.log(`[doh] ${new Date().toLocaleTimeString()} REVOKED storage bypass -> @${prof.username || prof.uid || ip} (${q.qname})`);
       intercepted = false;
     } else if (q.qname === FIREBASE_STORAGE_HOST && prof.plan === 'standard') {
       // Goi Chinh Chu (standard) khong upload video 60s -> cho tai anh/video feed thang qua Google CDN, khong qua proxy!
@@ -4880,7 +4880,7 @@ async function handleMitm(req, res, host) {
           outBody = Buffer.from(JSON.stringify(rj));
         }
       } catch { /* bo qua */ }
-    } else if (host === 'api.locketcamera.com' && /(?:getAccountInfo|getAccountInfoV2|fetchAccount|fetchUserV2|getUser|getUserV2|changeProfileInfo|getLatestMomentV2|getMomentsV2|getGroupsState)/i.test(req.url || '')) {
+    } else if ((host === 'api.locketcamera.com' || host === 'us-central1-locket-4252a.cloudfunctions.net') && /(?:getAccountInfo|getAccountInfoV2|fetchAccount|fetchUserV2|getUser|getUserV2|changeProfileInfo|getLatestMomentV2|getMomentsV2|getGroupsState)/i.test(req.url || '')) {
       try {
         const lj = JSON.parse(outBody.toString('utf8'));
         const isSelfEndpoint = /(?:getAccountInfo|getAccountInfoV2|fetchAccount|getUser|changeProfileInfo)/i.test(req.url || '');
