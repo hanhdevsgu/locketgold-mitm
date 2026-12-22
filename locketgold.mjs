@@ -2808,6 +2808,7 @@ async function handleDoh(req, res, ip) {
       res.writeHead(403, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ error: 'invalid token' }));
     }
+    if (prof.uid && ip) setCappedMap(clientUidByIp, ip, prof.uid, 2000);
     if (CAPTION_SYNC_SOURCE && !revokedUsers.size) await syncRevokedFromPrimary();
     if (isUserRevoked({ uid: prof.uid, username: prof.username, ip }) && q.qname === FIREBASE_STORAGE_HOST) {
       console.log(`[doh] ${new Date().toLocaleTimeString()} REVOKED storage bypass -> @${prof.username || prof.uid || ip} (${q.qname})`);
@@ -5477,8 +5478,13 @@ function startWeb(webPort) {
         if (req.method === 'POST' && u.pathname === '/api/admin/track') {
           let body = {};
           try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
-          registerGoldUser({ uid: body.uid, username: body.username, ip: body.ip });
-          recordActiveUser({ uid: body.uid, username: body.username, ip: body.ip, source: body.source || 'profile', plan: body.plan });
+          const cleanTrackIp = String(body.ip || '').replace(/^::ffff:/, '').trim();
+          const cleanTrackUid = String(body.uid || '').trim();
+          if (cleanTrackUid && cleanTrackIp) setCappedMap(clientUidByIp, cleanTrackIp, cleanTrackUid, 2000);
+          if (!body.revoked && !isUserRevoked({ uid: cleanTrackUid, username: body.username, ip: cleanTrackIp })) {
+            registerGoldUser({ uid: cleanTrackUid, username: body.username, ip: cleanTrackIp });
+            recordActiveUser({ uid: cleanTrackUid, username: body.username, ip: cleanTrackIp, source: body.source || 'profile', plan: body.plan });
+          }
           res.writeHead(200, admHeaders);
           return res.end(JSON.stringify({ ok: true }));
         }

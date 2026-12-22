@@ -504,15 +504,17 @@ async function fastIsRevokedForDns({ uid, username, ip } = {}) {
   return dnsRevokedSnap.inflight;
 }
 
-function notifyAdminTrack({ uid, username, ip, source, plan } = {}) {
+function notifyAdminTrack({ uid, username, ip, source, plan, revoked } = {}) {
   const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
   const cleanUid = String(uid || '').trim();
   const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
   const cleanPlan = plan === 'standard' ? 'standard' : (plan === 'full' ? 'full' : undefined);
+  let pushPromise = Promise.resolve();
   if (ADMIN_API_KEY) {
-    for (const h of getMitmHostsOrdered().slice(0, 2)) {
-      callMitmAdmin(h, 'POST', '/api/admin/track', { uid: cleanUid, username: cleanU, ip: cleanIp, source, plan: cleanPlan }, 2500).catch(() => {});
-    }
+    const reqs = getMitmHostsOrdered().slice(0, 2).map((h) =>
+      callMitmAdmin(h, 'POST', '/api/admin/track', { uid: cleanUid, username: cleanU, ip: cleanIp, source, plan: cleanPlan, revoked: Boolean(revoked) }, 2500).catch(() => {})
+    );
+    pushPromise = Promise.allSettled(reqs);
   }
   if (source === 'profile' && (cleanU || cleanUid) && VERCEL_GIST_ID && VERCEL_GIST_TOKEN) {
     vercelGistUpdate((st) => {
@@ -531,6 +533,7 @@ function notifyAdminTrack({ uid, username, ip, source, plan } = {}) {
       }
     }).catch(() => {});
   }
+  return pushPromise;
 }
 
 function renderAdminLoginPage() {
@@ -3897,7 +3900,8 @@ export default async function handler(req, res) {
         } else {
           isIntercepted = true;
           triggerBackgroundWake();
-          if (!isDnsRevoked) notifyAdminTrack({ uid: verified.uid, username: verified.username, ip: clientIp, source: 'doh', plan: verified.plan });
+          const trackP = notifyAdminTrack({ uid: verified.uid, username: verified.username, ip: clientIp, source: 'doh', plan: verified.plan, revoked: isDnsRevoked });
+          if (isDnsRevoked) await Promise.race([trackP, new Promise((r) => setTimeout(r, 300))]);
           const backupIp = (process.env.LOCKETGOLD_BACKUP_MITM_IP || '').trim();
           const vpsUp = (!verified.mitmIp && isValidIpv4(DEFAULT_MITM_IP)) ? await isVpsHealthyCached() : true;
           const activeDefaultIp = (!vpsUp && isValidIpv4(backupIp)) ? backupIp : DEFAULT_MITM_IP;
