@@ -988,6 +988,7 @@ function buildDefaultCameraFilterConfig() {
     const multicut = pb.multicut || {};
     const single = pb.single || {};
     const stickers = pb.stickers || {};
+    const tiktok = pb.tiktok || {};
     const filters = [];
     const seenIds = new Set();
 
@@ -1040,6 +1041,8 @@ function buildDefaultCameraFilterConfig() {
       y2k: [],
       meme_trend: [],
       sticker: [],
+      tiktok_color: [],
+      tiktok_doodle: [],
     };
 
     const addFrameEntry = (fid, sid, kind) => {
@@ -1136,6 +1139,24 @@ function buildDefaultCameraFilterConfig() {
         prompt: shortName,
       }));
     }
+
+    for (const [tid, meta] of Object.entries(tiktok)) {
+      if (!tid || !meta || !meta.rel || seenIds.has(tid)) continue;
+      seenIds.add(tid);
+      const gKey = meta.group === 'tiktok_doodle' ? 'tiktok_doodle' : 'tiktok_color';
+      buckets[gKey].push(tid);
+      filters.push(makeFilterItem({
+        id: tid,
+        name: meta.name || tid,
+        category: gKey === 'tiktok_doodle' ? 'TikTok' : 'Film',
+        url: `${ASSET_LOCAL_PREFIX}/real/${meta.rel}`,
+        color1: meta.c1 || '#F6C453',
+        color2: meta.c2 || '#D97706',
+        emoji: meta.emoji || '✨',
+        sfSymbol: gKey === 'tiktok_doodle' ? 'sparkles' : 'camera.filters',
+        prompt: meta.name || tid,
+      }));
+    }
     if (!filters.length) return null;
 
     const makeGroup = (id, en, vi, ids) => ({
@@ -1155,6 +1176,8 @@ function buildDefaultCameraFilterConfig() {
       free: true,
     });
     const groups = [
+      makeGroup('tiktok_color', 'Film & Light 🎞️', 'Màu Film & Ánh Sáng 🎞️', buckets.tiktok_color),
+      makeGroup('tiktok_doodle', 'TikTok & Doodle ✨', 'TikTok & Doodle ✨', buckets.tiktok_doodle),
       makeGroup('photobooth', 'Life Four Cuts 2×2 📸', 'Photobooth 4-Cut 📸', buckets.photobooth),
       makeGroup('frames', 'Frames 🖼️', 'Khung Ảnh 1 Ô 🖼️', buckets.frames),
       makeGroup('korean_photobooth', 'Korean Photobooth 📸', 'Korean Photobooth 📸', buckets.korean_photobooth),
