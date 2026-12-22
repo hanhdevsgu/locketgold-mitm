@@ -40,6 +40,7 @@ export function renderAdminPanelHtml({
   customCaptionScript = '',
   siteConfig,
   origin = 'https://locketgold-cloud.vercel.app',
+  defaultRenderHost = '',
   hasWebhookSecret = false,
 }) {
   const cleanOrigin = String(origin || 'https://locketgold-cloud.vercel.app').replace(/\/+$/, '');
@@ -529,7 +530,10 @@ export function renderAdminPanelHtml({
     refreshAll();
     setInterval(loadUsersData, 15000);
   </script>
-  ${customCaptionScript || ''}
+  <script>
+    var DEFAULT_RENDER_HOST = ${JSON.stringify(String(defaultRenderHost || ''))};
+    ${customCaptionScript || ''}
+  </script>
 </body>
 </html>`;
 }

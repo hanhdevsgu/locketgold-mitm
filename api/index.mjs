@@ -2785,6 +2785,7 @@ export default async function handler(req, res) {
         customCaptionScript: renderCustomCaptionScript(),
         siteConfig,
         origin,
+        defaultRenderHost: DEFAULT_RENDER_HOST,
         hasWebhookSecret: Boolean(process.env.LOCKETGOLD_WEBHOOK_SECRET || WEBHOOK_SECRET),
       });
       return sendHtml(res, 200, html, { 'X-Robots-Tag': 'noindex, nofollow' });
@@ -4035,8 +4036,8 @@ async function runSelftest() {
 
     const rAdmPage = await fetch(`${base}/admin`, { headers: { Cookie: admCookie } });
     const admHtml = await rAdmPage.text();
-    ok('GET /admin renders 4-tab console with embedded Caption Studio & noindex',
-      rAdmPage.status === 200 && admHtml.includes('tab-orders') && admHtml.includes('customCapCard') && admHtml.includes('tab-tools') && (rAdmPage.headers.get('x-robots-tag') || '').includes('noindex')
+    ok('GET /admin renders 4-tab console with properly scripted Caption Studio & noindex',
+      rAdmPage.status === 200 && admHtml.includes('tab-orders') && admHtml.includes('customCapCard') && admHtml.includes('tab-tools') && admHtml.includes('var DEFAULT_RENDER_HOST') && (rAdmPage.headers.get('x-robots-tag') || '').includes('noindex')
     );
 
     const rAdmOrders = await fetch(`${base}/api/admin/orders`, { headers: { Cookie: admCookie } });
