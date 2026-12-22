@@ -582,13 +582,17 @@ function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính
     }
     @media (max-width: 600px) {
       .lg-wrap { padding: 0 14px; }
-      .lg-nav-inner { min-height: 60px; gap: 8px; }
+      .lg-nav-inner { min-height: 60px; gap: 6px; }
+      .lg-brand { gap: 8px; }
+      .lg-brand-mark { width: 32px !important; height: 32px !important; border-radius: 9px; }
+      .lg-brand-mark svg { width: 32px !important; height: 32px !important; }
       .lg-brand-sub { display: none; }
-      .lg-brand-txt { font-size: 16px; }
-      .lg-nav-actions { gap: 6px; }
-      .lg-nav-actions .lg-btn { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
-      .lg-nav-actions .lg-theme-btn { padding: 7px 10px; font-size: 12px; }
-      .lg-nav-actions .lg-bal-pill { padding: 6px 9px; font-size: 11.5px; }
+      .lg-brand-txt { font-size: 15px; }
+      .lg-nav-actions { gap: 5px; }
+      .lg-nav-actions .lg-btn { padding: 7px 10px; font-size: 11.5px; border-radius: 10px; }
+      .lg-nav-actions .lg-theme-btn { padding: 7px 9px; font-size: 11.5px; }
+      #lgThemeLabel { display: none; }
+      .lg-nav-actions .lg-bal-pill { padding: 6px 8px; font-size: 11px; }
     }
   </style>
 </head>`;
