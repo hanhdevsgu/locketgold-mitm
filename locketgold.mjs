@@ -384,16 +384,17 @@ const NM_GOLD_PRODUCT = 'locket_1600_1y';
 const NM_ALT_PRODUCT = 'locket_2400_1y';
 const NM_PURCHASE = '2024-09-21T08:56:07Z';
 const NM_ORIG_PURCHASE = '2024-09-21T08:56:07Z';
-const NM_EXPIRES = '2099-01-09T10:10:14Z';
+const NM_EXPIRES_TTL_MS = 4 * 3600 * 1000; // Hạn ngắn hạn 4h tự gia hạn mỗi lần qua MITM, tránh khách tắt DNS dùng cache tới năm 2099
 function patchRevenueCat(json) {
   const sub = json?.subscriber;
   if (!sub || typeof sub !== 'object') return json;
+  const rollingExpires = new Date(Date.now() + NM_EXPIRES_TTL_MS).toISOString();
   sub.entitlements = sub.entitlements && typeof sub.entitlements === 'object' ? sub.entitlements : {};
   const entObj = (prod) => ({
     grace_period_expires_date: null,
     purchase_date: NM_PURCHASE,
     product_identifier: prod,
-    expires_date: NM_EXPIRES,
+    expires_date: rollingExpires,
   });
   sub.entitlements.Gold = entObj(NM_GOLD_PRODUCT);
   for (const k of ENTITLEMENT_KEYS) {
@@ -411,7 +412,7 @@ function patchRevenueCat(json) {
       management_url: 'https://apps.apple.com/account/subscriptions',
       period_type: 'normal',
       price: { amount: 399000.0, currency: 'VND' },
-      expires_date: NM_EXPIRES,
+      expires_date: rollingExpires,
       grace_period_expires_date: null,
       refunded_at: null,
       unsubscribe_detected_at: null,
@@ -6278,8 +6279,10 @@ async function selftest() {
 
   const rcIn = JSON.stringify({ subscriber: { entitlements: {}, subscriptions: {} } });
   const rcOut = JSON.parse(patchResponse('api.revenuecat.com', 'GET', '/v1/subscribers/u', Buffer.from(rcIn)).toString());
-  ok('RevenueCat Gold active (far-future expiry)', Date.parse(rcOut.subscriber.entitlements.Gold.expires_date) > Date.now() + 365 * 864e5
-    && Date.parse(rcOut.subscriber.subscriptions[NM_GOLD_PRODUCT].expires_date) > Date.now() + 365 * 864e5);
+  const rcExp = Date.parse(rcOut.subscriber.entitlements.Gold.expires_date);
+  const rcSubExp = Date.parse(rcOut.subscriber.subscriptions[NM_GOLD_PRODUCT].expires_date);
+  ok('RevenueCat Gold active (rolling 4h expiry, not 2099)', rcExp > Date.now() + 3 * 3600e3 && rcExp <= Date.now() + 5 * 3600e3
+    && rcSubExp > Date.now() + 3 * 3600e3 && rcSubExp <= Date.now() + 5 * 3600e3);
   ok('RevenueCat Gold product locket_1600_1y', rcOut.subscriber.entitlements.Gold.product_identifier === NM_GOLD_PRODUCT);
   const lkIn = JSON.stringify({ result: { data: { uid: SELF_UID, badge: null } } });
   const lkOut = JSON.parse(patchResponse('api.locketcamera.com', 'POST', '/fetchUserV2', Buffer.from(lkIn)).toString());
