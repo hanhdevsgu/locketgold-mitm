@@ -5543,15 +5543,18 @@ function startWeb(webPort) {
         if (req.method === 'POST' && u.pathname === '/api/admin/user-plan') {
           let body = {};
           try { body = JSON.parse((await readStream(req)).toString('utf8') || '{}'); } catch { body = {}; }
-          const rawTarget = String(body.target || body.username || body.uid || body.ip || '').trim().replace(/^@/, '').toLowerCase();
+          const rawTargetOrig = String(body.target || body.username || body.uid || body.ip || '').trim().replace(/^@/, '');
+          const rawTarget = rawTargetOrig.toLowerCase();
           const plan = body.plan === 'standard' ? 'standard' : 'full';
           if (!rawTarget) {
             res.writeHead(400, admHeaders);
             return res.end(JSON.stringify({ ok: false, error: 'Missing target' }));
           }
+          setCappedMap(userPlans, rawTargetOrig, plan, 2000);
           setCappedMap(userPlans, rawTarget, plan, 2000);
-          if (/^[a-z0-9._-]{2,40}$/i.test(rawTarget) && !rawTarget.includes(':')) {
+          if (/^[a-z0-9._-]{2,64}$/i.test(rawTargetOrig) && !rawTargetOrig.includes(':')) {
             setCappedMap(userPlans, `user:${rawTarget}`, plan, 2000);
+            setCappedMap(userPlans, `uid:${rawTargetOrig}`, plan, 2000);
             setCappedMap(userPlans, `uid:${rawTarget}`, plan, 2000);
           }
           for (const item of trackedUsers.values()) {
