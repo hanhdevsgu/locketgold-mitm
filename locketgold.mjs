@@ -4847,18 +4847,18 @@ async function handleMitm(req, res, host) {
       if (noLocalCaptions) await syncCustomCaptionsFromPrimary();
     }
     const patched = patchResponse(host, req.method, req.url, outBody, body, callerUid, clientPlan);
+    if (host === 'api.revenuecat.com' || /^\/getFilters(\?|$)/i.test(req.url || '')) {
+      for (const k of ['etag', 'x-revenuecat-etag', 'x-signature', 'x-rc-subscriber-source', 'cache-control', 'expires']) delete outHeaders[k];
+      outHeaders['cache-control'] = 'no-store';
+    } else if (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData(\?|$)/i.test(req.url || '')) {
+      for (const k of ['etag', 'cache-control', 'expires', 'pragma']) delete outHeaders[k];
+      outHeaders['cache-control'] = 'no-store';
+    }
     if (patched) {
       outBody = patched;
       outHeaders['x-lg-patched'] = host === 'api.revenuecat.com' ? 'gold'
         : host === 'firebaseremoteconfig.googleapis.com' ? 'config'
         : (/^\/getMomentOverlayData/i.test(req.url || '') ? 'overlays' : 'badge');
-      if (host === 'api.revenuecat.com' || /^\/getFilters(\?|$)/i.test(req.url || '')) {
-        for (const k of ['etag', 'x-revenuecat-etag', 'x-signature', 'x-rc-subscriber-source', 'cache-control', 'expires']) delete outHeaders[k];
-        outHeaders['cache-control'] = 'no-store';
-      } else if (host === 'firebaseremoteconfig.googleapis.com' || /^\/getMomentOverlayData(\?|$)/i.test(req.url || '')) {
-        for (const k of ['etag', 'cache-control', 'expires', 'pragma']) delete outHeaders[k];
-        outHeaders['cache-control'] = 'no-store';
-      }
       stats.patched++;
       stats.last_patch = stats.last_mitm;
       flag = ' [PATCHED]';
