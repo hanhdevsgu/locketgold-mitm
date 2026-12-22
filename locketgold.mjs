@@ -2222,14 +2222,14 @@ function patchRemoteConfig(json, plan = 'full') {
 const patchedResCache = new Map();
 function getCachedPatchedRes(key) {
   const hit = patchedResCache.get(key);
-  if (!hit || Date.now() - hit.at > 60000) {
+  if (!hit || Date.now() - hit.at > 300000) {
     if (hit) patchedResCache.delete(key);
     return null;
   }
   return hit.buf;
 }
 function setCachedPatchedRes(key, buf) {
-  setCappedMap(patchedResCache, key, { buf, at: Date.now() }, 24);
+  setCappedMap(patchedResCache, key, { buf, at: Date.now() }, 64);
   return buf;
 }
 
@@ -4412,12 +4412,12 @@ function probeMomentMedia(resBuf) {
         r.resume();
         const cl = r.headers['content-range'] || r.headers['content-length'] || '';
         console.log(`[moment-probe] ${name} status=${r.statusCode} ct=${r.headers['content-type'] || ''} size=${cl}`);
-        try {
-          fs.appendFileSync(path.join(DATA_DIR, 'moment-debug.jsonl'), JSON.stringify({
+        if (DEBUG_LOGS) {
+          fs.promises.appendFile(path.join(DATA_DIR, 'moment-debug.jsonl'), JSON.stringify({
             at: new Date().toISOString(), probe: name, url: url.slice(0, 180),
             status: r.statusCode, contentType: r.headers['content-type'], contentLength: cl,
-          }) + '\n');
-        } catch { /* bo qua */ }
+          }) + '\n').catch(() => {});
+        }
         if (name === 'video') {
           execFile(PB_FFPROBE, ['-v', 'error', '-show_entries', 'stream=codec_type,codec_name,channels,sample_rate,duration', '-of', 'compact=p=0:nk=0', url], { timeout: 12000, windowsHide: true }, (_err, stdout) => {
             if (stdout && stdout.trim()) console.log(`[moment-audio] ${stdout.trim().replace(/\s+/g, ' ')}`);
@@ -4426,11 +4426,11 @@ function probeMomentMedia(resBuf) {
       });
       req.on('timeout', () => req.destroy(new Error('timeout')));
       req.on('error', (e) => {
-        try {
-          fs.appendFileSync(path.join(DATA_DIR, 'moment-debug.jsonl'), JSON.stringify({
+        if (DEBUG_LOGS) {
+          fs.promises.appendFile(path.join(DATA_DIR, 'moment-debug.jsonl'), JSON.stringify({
             at: new Date().toISOString(), probe: name, status: 0, error: e.message,
-          }) + '\n');
-        } catch { /* bo qua */ }
+          }) + '\n').catch(() => {});
+        }
       });
       req.end();
     } catch { /* bo qua */ }
@@ -4564,12 +4564,12 @@ async function handleMitm(req, res, host) {
     const uid = guardMomentDelete(body);
     if (uid) {
       const out = Buffer.from(JSON.stringify({ result: { data: [uid] } }));
-      try {
-        fs.appendFileSync(path.join(DATA_DIR, 'moment-debug.jsonl'), JSON.stringify({
+      if (DEBUG_LOGS) {
+        fs.promises.appendFile(path.join(DATA_DIR, 'moment-debug.jsonl'), JSON.stringify({
           at: new Date().toISOString(), path: req.url, guard: 'blocked recent auto-delete', moment_uid: uid,
           ageMs: Date.now() - recentPosts.get(uid).at,
-        }) + '\n');
-      } catch { /* bo qua */ }
+        }) + '\n').catch(() => {});
+      }
       stats.mitm++;
       console.log(`[moment-guard] ${new Date().toLocaleTimeString()} chan xoa moment ${uid} (moi gui ${Math.round((Date.now() - recentPosts.get(uid).at) / 1000)}s truoc)`);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': String(out.length) });
@@ -5603,11 +5603,10 @@ const FIRESTORE_DOC_SUFFIX = '/documents/users/' + SELF_UID;
 const FIRESTORE_MAX_LOG = 8 * 1024 * 1024;
 
 function firestoreLog(obj) {
-  try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    try { if (fs.statSync(FIRESTORE_DEBUG_FILE).size > FIRESTORE_MAX_LOG) fs.truncateSync(FIRESTORE_DEBUG_FILE, 0); } catch { /* chua co file */ }
-    fs.appendFileSync(FIRESTORE_DEBUG_FILE, JSON.stringify({ at: new Date().toISOString(), ...obj }) + '\n');
-  } catch { /* bo qua */ }
+  if (!DEBUG_LOGS) return;
+  fs.promises.mkdir(DATA_DIR, { recursive: true })
+    .then(() => fs.promises.appendFile(FIRESTORE_DEBUG_FILE, JSON.stringify({ at: new Date().toISOString(), ...obj }) + '\n'))
+    .catch(() => {});
 }
 
 function parseClientHelloSni(buf) {
@@ -5984,6 +5983,8 @@ function startTls(tlsPort) {
     res.writeHead(421, { 'Content-Type': 'text/plain' });
     res.end('misdirected request');
   });
+  server.keepAliveTimeout = 65000;
+  server.headersTimeout = 66000;
 
   // WebSocket: /lg-ws cho duong ham VLESS over WSS tren cong 443 (chay qua Fly shared IPv4)
   // va wss_v2/groups cho Locket realtime.

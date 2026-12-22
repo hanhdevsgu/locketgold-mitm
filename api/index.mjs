@@ -376,9 +376,11 @@ function getMitmHostsOrdered(extraHost = '') {
   const vpsOrig = (process.env.LOCKETGOLD_CONTROL_ORIGIN || '').trim()
     || (DEFAULT_MITM_IP && !isPrivateIpv4(DEFAULT_MITM_IP) ? `http://${DEFAULT_MITM_IP}:8787` : '');
   add(vpsOrig);
-  add(DEFAULT_RENDER_HOST);
   if (extraHost) add(cleanExternalHost(extraHost));
-  add(DEFAULT_FLY_HOST);
+  if (!vpsOrig) {
+    add(DEFAULT_RENDER_HOST);
+    add(DEFAULT_FLY_HOST);
+  }
   return list;
 }
 
@@ -705,12 +707,15 @@ async function wakeFlyMitm(timeoutMs = 8000, customRenderHost = '') {
   const tasks = [];
   const vpsOrig = (process.env.LOCKETGOLD_CONTROL_ORIGIN || '').trim()
     || (DEFAULT_MITM_IP && !isPrivateIpv4(DEFAULT_MITM_IP) ? `http://${DEFAULT_MITM_IP}:8787` : '');
-  if (vpsOrig) tasks.push(pingWakeTarget(`${vpsOrig}/health`, Math.min(timeoutMs, 4500)).then((x) => ({ target: `${vpsOrig}/health`, ...x })));
-  if (rHost && rHost !== DEFAULT_FLY_HOST) {
-    const rUrl = `${isFlyTunnelHost(rHost) ? 'http' : 'https'}://${rHost}/health`;
-    tasks.push(pingWakeTarget(rUrl, timeoutMs).then((x) => ({ target: rUrl, ...x })));
+  if (vpsOrig) {
+    tasks.push(pingWakeTarget(`${vpsOrig}/health`, Math.min(timeoutMs, 4500)).then((x) => ({ target: `${vpsOrig}/health`, ...x })));
+  } else {
+    if (rHost && rHost !== DEFAULT_FLY_HOST) {
+      const rUrl = `${isFlyTunnelHost(rHost) ? 'http' : 'https'}://${rHost}/health`;
+      tasks.push(pingWakeTarget(rUrl, timeoutMs).then((x) => ({ target: rUrl, ...x })));
+    }
+    if (FLY_WAKE_URL) tasks.push(pingWakeTarget(FLY_WAKE_URL, timeoutMs).then((x) => ({ target: FLY_WAKE_URL, ...x })));
   }
-  if (FLY_WAKE_URL) tasks.push(pingWakeTarget(FLY_WAKE_URL, timeoutMs).then((x) => ({ target: FLY_WAKE_URL, ...x })));
   const results = await Promise.all(tasks);
   lastWakeAt = Date.now();
   const primary = results.find((x) => x.ok) || results[0] || { ok: false, status: 0, latency_ms: 0 };
