@@ -263,6 +263,9 @@ async function verifyCustomerSession(req) {
 }
 
 async function parseBodyAuto(req) {
+  if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+    return req.body;
+  }
   const raw = await readRawBody(req);
   const txt = raw.toString('utf8');
   const ct = String(req.headers['content-type'] || '').toLowerCase();
@@ -4013,6 +4016,15 @@ async function runSelftest() {
     ok('GET /sub/vless returns matching deterministic UUID', rVless.status === 200 && vlessUri.startsWith(`vless://${deriveVlessUuid(ca.der)}@demo.onrender.com:443`) && !vlessUri.includes('allowInsecure=1'));
 
     // 4) Admin Auth + 4-tab console + Order revoke immediately kicks profile
+    const rAdmForm = await fetch(`${base}/admin/login`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `username=${encodeURIComponent(ADMIN_USER)}&password=${encodeURIComponent(process.env.SELFTEST_ADMIN_PW || '000000')}`,
+    });
+    const admFormCookie = (rAdmForm.headers.get('set-cookie') || '').split(';')[0];
+    ok('POST /admin/login form-urlencoded redirects 302 with lg_adm cookie', rAdmForm.status === 302 && admFormCookie.startsWith('lg_adm='));
+
     const rAdmLogin = await fetch(`${base}/api/admin/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -276,6 +276,14 @@ function renderSharedHead(title) {
     @media (max-width: 820px) {
       .lg-nav-links { display: none; }
     }
+    @media (max-width: 540px) {
+      .lg-wrap { padding: 0 14px; }
+      .lg-nav { min-height: 60px; gap: 8px; }
+      .lg-brand { font-size: 14.5px; gap: 8px; }
+      .lg-logo-mark { width: 29px; height: 29px; border-radius: 8px; font-size: 13px; }
+      .lg-nav-actions { gap: 6px; }
+      .lg-nav-actions .lg-btn { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+    }
   </style>
 </head>
 <body>
