@@ -3349,6 +3349,17 @@ export default async function handler(req, res) {
             txs.push({ code: c, amount: Number(item.amount), txId: String(item.tid || item.id || '') });
           }
         }
+      } else if (Array.isArray(body?.transactions)) {
+        // Web2M MB Bank JSON: { status: true, transactions: [{ transactionID, amount, description, type: "IN" }] }
+        for (const item of body.transactions) {
+          if (!item) continue;
+          if (item.type && String(item.type).toUpperCase() !== 'IN') continue;
+          const amt = Number(item.amount || 0);
+          if (amt <= 0) continue;
+          const txId = String(item.transactionID || item.id || item.refNo || '');
+          const codes = extractOrderCodesFromText(item.description || item.content || '');
+          for (const c of codes) txs.push({ code: c, amount: amt, txId });
+        }
       } else if (body?.data && typeof body.data === 'object') {
         // PayOS object webhook: { code: "00", data: { orderCode, amount, description, reference } }
         const d = body.data;
@@ -3987,20 +3998,30 @@ async function runSelftest() {
   const base = `http://127.0.0.1:${port}`;
 
   try {
-    // 1) Storefront & no secret/internal leaks
+    // 1) Storefront & no secret/internal/placeholder leaks
     const rHome = await fetch(`${base}/`);
     const homeHtml = await rHome.text();
-    ok('GET / storefront (20K & 30K, no admin/caption/internal IP/function leaks)',
+    ok('GET / storefront (20K & 30K, Light/Dark, SVG icon, clean Locket copy, no leaks)',
       rHome.status === 200 &&
       homeHtml.includes('20.000') &&
       homeHtml.includes('30.000') &&
       homeHtml.includes('Locket Gold Chính Chủ') &&
       homeHtml.includes('Locket Gold 60s + Full Features') &&
+      homeHtml.includes('Không cần phần mềm thứ 3') &&
+      homeHtml.includes('data-theme') &&
+      homeHtml.includes('rel="icon"') &&
       !homeHtml.includes('/admin') &&
       !homeHtml.includes('customCapCard') &&
       !homeHtml.includes('13.214.140.217') &&
       !homeHtml.includes('moment_views_v2') &&
-      !homeHtml.includes('max_friends_count')
+      !homeHtml.includes('max_friends_count') &&
+      !homeHtml.includes('Shadowrocket') &&
+      !homeHtml.includes('3105') &&
+      !homeHtml.includes('Wi-Fi') &&
+      !homeHtml.includes('Thanh toán an toàn qua MB Bank') &&
+      !homeHtml.includes('authEmail') &&
+      !homeHtml.includes('vd: thanhdat01') &&
+      !homeHtml.includes('Tối thiểu 6')
     );
 
     // 2) Public gate checks on internal tools & unpaid endpoints
@@ -4040,8 +4061,8 @@ async function runSelftest() {
 
     const rPayPend = await fetch(`${base}/payment?order=${orderCode}`, { headers: { Cookie: regCookie } });
     const payPendHtml = await rPayPend.text();
-    ok('GET /payment (pending) shows MB Bank 0782771712 VietQR & locked @username state',
-      rPayPend.status === 200 && payPendHtml.includes('0782771712') && payPendHtml.includes('PHAN THANH DAT') && payPendHtml.includes('locked-gate') && !payPendHtml.includes('id="locketUserInput"')
+    ok('GET /payment (pending) shows MB Bank 0589822346 VietQR & locked @username state',
+      rPayPend.status === 200 && payPendHtml.includes('0589822346') && payPendHtml.includes('PHAN THANH DAT') && payPendHtml.includes('locked-gate') && !payPendHtml.includes('id="locketUserInput"')
     );
 
     const rProfUnpaid = await fetch(`${base}/api/profile`, {
@@ -4305,7 +4326,25 @@ async function runSelftest() {
 
     const rTopPage = await fetch(`${base}/topup`, { headers: { Cookie: regCookie } });
     const topPageHtml = await rTopPage.text();
-    ok('GET /topup renders wallet topup QR + 5-min countdown', rTopPage.status === 200 && topPageHtml.includes('topupCountdown') && topPageHtml.includes('0782771712'));
+    ok('GET /topup renders wallet topup QR + 5-min countdown', rTopPage.status === 200 && topPageHtml.includes('topupCountdown') && topPageHtml.includes('0589822346'));
+
+    const rOrdWeb2m = await fetch(`${base}/api/orders/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ plan: 'standard', payWithBalance: false, idempotencyKey: 'web2m-ord-1' }),
+    });
+    const ordW2m = await rOrdWeb2m.json();
+    const w2mCode = ordW2m.order?.orderCode || '';
+    const rWhWeb2m = await fetch(`${base}/api/payment/webhook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Apikey selftest-mb-webhook-sec' },
+      body: JSON.stringify({
+        status: true,
+        transactions: [{ type: 'IN', transactionID: 'W2M998811', amount: 20000, description: `MBVCB ${w2mCode}` }],
+      }),
+    });
+    const w2mJson = await rWhWeb2m.json();
+    ok('POST /api/payment/webhook accepts Web2M transactions[] payload', rWhWeb2m.status === 200 && w2mJson.success && w2mJson.matched.includes(w2mCode));
 
     // Hashed session revocation & Admin password update in DB
     const rAdmPass = await fetch(`${base}/api/admin/password`, {

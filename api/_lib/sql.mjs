@@ -101,7 +101,7 @@ export async function ensureSqlSchema({
         full_max_users INTEGER NOT NULL DEFAULT 1,
         bank_code TEXT NOT NULL DEFAULT 'MB',
         bank_bin TEXT NOT NULL DEFAULT '970422',
-        bank_account TEXT NOT NULL DEFAULT '0782771712',
+        bank_account TEXT NOT NULL DEFAULT '0589822346',
         bank_owner TEXT NOT NULL DEFAULT 'PHAN THANH DAT',
         notice_text TEXT NOT NULL DEFAULT '',
         notice_active BOOLEAN NOT NULL DEFAULT FALSE,
@@ -174,6 +174,9 @@ export async function ensureSqlSchema({
     `);
 
     await p.query(`INSERT INTO site_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING`);
+    await p.query(
+      `UPDATE site_settings SET bank_account = '0589822346', updated_at = NOW() WHERE id = 1 AND bank_account = '0782771712'`
+    );
     if (seedAdminUser && seedAdminHash) {
       await p.query(
         `INSERT INTO admin_accounts (username, password_hash) VALUES ($1, $2) ON CONFLICT (username) DO NOTHING`,

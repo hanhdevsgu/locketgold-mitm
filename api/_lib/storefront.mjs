@@ -1,4 +1,4 @@
-import { buildMbQrUrl } from './db.mjs';
+// Storefront UI & Account/Wallet/MB-Bank Payment Pages (Dual Light/Dark Theme, Clean Public Copy)
 
 export function escapeHtml(s) {
   return String(s ?? '')
@@ -10,328 +10,800 @@ export function escapeHtml(s) {
 }
 
 export function formatVnd(n) {
-  return `${Math.round(Number(n || 0)).toLocaleString('vi-VN')} đ`;
+  const num = Number(n || 0);
+  if (!Number.isFinite(num)) return '0 đ';
+  return `${Math.round(num).toLocaleString('vi-VN')} đ`;
 }
 
-function renderSharedHead(title) {
-  return `<!DOCTYPE html>
-<html lang="vi">
-<head>
+const LOCKET_HEART_SVG_RAW =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+  '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+  '<stop offset="0%" stop-color="#FFE68B"/><stop offset="52%" stop-color="#F6C453"/><stop offset="100%" stop-color="#D48C1D"/>' +
+  '</linearGradient></defs>' +
+  '<rect width="64" height="64" rx="18" fill="url(#g)"/>' +
+  '<path d="M32 49.5c-.7 0-1.4-.25-2-.75C19.6 40.3 14 34.4 14 26.6c0-6 4.7-10.6 10.6-10.6 3.3 0 6.1 1.5 7.4 3.8 1.3-2.3 4.1-3.8 7.4-3.8 5.9 0 10.6 4.6 10.6 10.6 0 7.8-5.6 13.7-16 22.15-.6.5-1.3.75-2 .75z" fill="#1B1204"/>' +
+  '<path d="M32 44.5c8.4-7.1 12.6-11.8 12.6-17.9 0-3.4-2.4-5.7-5.6-5.7-2.5 0-4.4 1.4-5.2 3.8-.5 1.3-3.1 1.3-3.6 0-.8-2.4-2.7-3.8-5.2-3.8-3.2 0-5.6 2.3-5.6 5.7 0 6.1 4.2 10.8 12.6 17.9z" fill="#FFF7DF"/>' +
+  '<circle cx="43.5" cy="20.5" r="2.2" fill="#FFFFFF" opacity="0.9"/>' +
+  '</svg>';
+
+export const LOCKET_FAVICON_URI = `data:image/svg+xml,${encodeURIComponent(LOCKET_HEART_SVG_RAW)}`;
+
+function renderLocketBrandMark(size = 38) {
+  return `<span class="lg-brand-mark" style="width:${size}px;height:${size}px;" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="${size}" height="${size}" fill="none">
+      <defs>
+        <linearGradient id="lgMarkGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFE793"/>
+          <stop offset="55%" stop-color="#F6C453"/>
+          <stop offset="100%" stop-color="#D48B1C"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="18" fill="url(#lgMarkGrad)"/>
+      <path d="M32 49.5c-.7 0-1.4-.25-2-.75C19.6 40.3 14 34.4 14 26.6c0-6 4.7-10.6 10.6-10.6 3.3 0 6.1 1.5 7.4 3.8 1.3-2.3 4.1-3.8 7.4-3.8 5.9 0 10.6 4.6 10.6 10.6 0 7.8-5.6 13.7-16 22.15-.6.5-1.3.75-2 .75z" fill="#1C1205"/>
+      <path d="M32 44.3c8.2-6.9 12.2-11.5 12.2-17.5 0-3.2-2.2-5.4-5.2-5.4-2.4 0-4.2 1.3-5 3.6-.5 1.3-3.5 1.3-4 0-.8-2.3-2.6-3.6-5-3.6-3 0-5.2 2.2-5.2 5.4 0 6 4 10.6 12.2 17.5z" fill="#FFF8E6"/>
+    </svg>
+  </span>`;
+}
+
+function svgIcon(name, size = 16) {
+  const icons = {
+    check: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    cross: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    sun: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+    moon: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>`,
+    crown: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10z"/></svg>`,
+    video: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><polygon points="22 8 16 12 22 16 22 8"/></svg>`,
+    sparkle: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z"/></svg>`,
+    wallet: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M16 12h6"/><circle cx="17" cy="12" r="1"/></svg>`,
+    shield: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+    heart: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+    music: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+    grid: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>`,
+    arrow: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>`,
+  };
+  return icons[name] || '';
+}
+
+function renderSharedHead(title = 'Locket Gold — Mở khóa trọn vẹn tính năng cao cấp') {
+  return `<head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#08090c" />
+  <meta name="theme-color" content="#0e0b0a" />
+  <link rel="icon" type="image/svg+xml" href="${LOCKET_FAVICON_URI}" />
+  <link rel="apple-touch-icon" href="${LOCKET_FAVICON_URI}" />
   <title>${escapeHtml(title)}</title>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('lg_theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+        var mc = document.querySelector('meta[name="theme-color"]');
+        if (mc) mc.setAttribute('content', t === 'light' ? '#fcf8f1' : '#0e0b0a');
+      } catch(e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #08090c;
-      --bg-elev: rgba(16, 18, 24, 0.78);
-      --bg-card: rgba(18, 20, 28, 0.72);
-      --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 255, 255, 0.16);
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --dim: #646e80;
-      --gold: #f0c45a;
-      --gold-bright: #ffe18c;
-      --gold-deep: #c9922c;
-      --emerald: #34d399;
-      --rose: #fb7185;
-      --sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-      --serif: 'Instrument Serif', Georgia, serif;
-      --mono: 'JetBrains Mono', ui-monospace, monospace;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    :root, [data-theme="dark"] {
+      --bg: #0e0b0a;
+      --bg-elev: #171210;
+      --bg-card: rgba(25, 19, 17, 0.90);
+      --bg-card-solid: #1b1412;
+      --bg-soft: rgba(255, 245, 224, 0.045);
+      --line: rgba(255, 232, 186, 0.11);
+      --line-strong: rgba(246, 196, 83, 0.30);
+      --text: #fbf6ee;
+      --muted: #b8a99a;
+      --muted-soft: #857668;
+      --gold: #f6c453;
+      --gold-hi: #ffe59e;
+      --gold-deep: #d48b1c;
+      --gold-glow: rgba(246, 196, 83, 0.20);
+      --emerald: #2dd4bf;
+      --emerald-soft: rgba(45, 212, 191, 0.12);
+      --rose: #ff6b78;
+      --rose-soft: rgba(255, 107, 120, 0.12);
+      --nav-bg: rgba(14, 11, 10, 0.78);
+      --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --input-bg: rgba(10, 8, 7, 0.85);
+      --banner-bg: linear-gradient(90deg, rgba(246,196,83,0.14), rgba(255,123,107,0.10));
+      --hero-glow-a: rgba(246, 196, 83, 0.18);
+      --hero-glow-b: rgba(255, 123, 107, 0.13);
+      --hero-glow-c: rgba(45, 212, 191, 0.10);
+      --dot-color: rgba(255, 235, 195, 0.05);
+      --badge-ink: #1e1303;
+      --phone-shell: linear-gradient(155deg, #2b211c 0%, #15100e 60%, #241914 100%);
+      --phone-screen: #120d0b;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
     }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+
+    [data-theme="light"] {
+      --bg: #fcf8f1;
+      --bg-elev: #f5ede0;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-card-solid: #ffffff;
+      --bg-soft: rgba(164, 110, 22, 0.06);
+      --line: rgba(140, 96, 30, 0.13);
+      --line-strong: rgba(185, 122, 10, 0.34);
+      --text: #1c1511;
+      --muted: #655548;
+      --muted-soft: #8e7c6d;
+      --gold: #c97d08;
+      --gold-hi: #f5b938;
+      --gold-deep: #9e5f02;
+      --gold-glow: rgba(201, 125, 8, 0.16);
+      --emerald: #0f8a77;
+      --emerald-soft: rgba(15, 138, 119, 0.10);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.09);
+      --nav-bg: rgba(252, 248, 241, 0.84);
+      --shadow-card: 0 18px 46px rgba(122, 84, 28, 0.10);
+      --input-bg: #fcfaf6;
+      --banner-bg: linear-gradient(90deg, rgba(246,196,83,0.22), rgba(255,155,120,0.14));
+      --hero-glow-a: rgba(245, 185, 56, 0.24);
+      --hero-glow-b: rgba(255, 140, 105, 0.16);
+      --hero-glow-c: rgba(15, 138, 119, 0.12);
+      --dot-color: rgba(140, 95, 28, 0.06);
+      --badge-ink: #1e1303;
+      --phone-shell: linear-gradient(155deg, #322720 0%, #17120f 65%, #2a201b 100%);
+      --phone-screen: #140f0d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      min-height: 100vh;
-      background: var(--bg);
+      margin: 0;
+      background-color: var(--bg);
       color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.62;
       overflow-x: hidden;
-      line-height: 1.55;
-      position: relative;
+      transition: background-color .35s ease, color .25s ease;
     }
     a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-    input { font-family: inherit; color: inherit; }
+    button, input, select { font-family: inherit; }
 
-    .lg-backdrop { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .lg-orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.42; will-change: transform; animation: lgFloat 18s ease-in-out infinite alternate; }
-    .lg-orb-a { width: 560px; height: 560px; top: -180px; left: -120px; background: radial-gradient(circle, rgba(240, 196, 90, 0.32), rgba(201, 146, 44, 0.04) 70%); }
-    .lg-orb-b { width: 520px; height: 520px; top: 12%; right: -140px; background: radial-gradient(circle, rgba(52, 211, 153, 0.2), rgba(16, 185, 129, 0.02) 70%); animation-delay: -6s; }
-    .lg-orb-c { width: 480px; height: 480px; bottom: -160px; left: 28%; background: radial-gradient(circle, rgba(240, 196, 90, 0.16), transparent 70%); animation-delay: -11s; }
-    .lg-grid-bg {
-      position: fixed; inset: 0; pointer-events: none; z-index: 0;
-      background-image: linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 25%, #000 35%, transparent 100%);
+    .lg-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(880px 440px at 14% -4%, var(--hero-glow-a), transparent 62%),
+        radial-gradient(760px 420px at 90% 8%, var(--hero-glow-b), transparent 60%),
+        radial-gradient(640px 460px at 52% 96%, var(--hero-glow-c), transparent 64%);
+      transition: background .35s ease;
     }
-    @keyframes lgFloat { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(38px, 28px, 0) scale(1.08); } }
+    .lg-dots {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 70%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 70%, transparent 100%);
+    }
 
-    .lg-wrap { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .lg-wrap { max-width: 1180px; margin: 0 auto; padding: 0 22px; }
 
-    .lg-nav-outer {
-      position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
-      background: rgba(8, 9, 12, 0.72); border-bottom: 1px solid var(--line);
+    .lg-banner {
+      background: var(--banner-bg);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
     }
-    .lg-nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 68px; }
-    .lg-brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
-    .lg-logo-mark {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep));
-      display: grid; place-items: center; color: #161105; font-weight: 900; font-size: 15px;
-      box-shadow: 0 0 24px rgba(240, 196, 90, 0.36), inset 0 1px 1px rgba(255,255,255,0.65);
+
+    /* Navbar */
+    .lg-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--line);
+      transition: background-color .35s ease, border-color .25s ease;
     }
-    .lg-nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; color: var(--muted); font-weight: 500; }
+    .lg-nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 70px;
+    }
+    .lg-brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: -0.02em; }
+    .lg-brand-mark {
+      display: inline-flex;
+      border-radius: 11px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px var(--gold-glow);
+      transition: transform .25s ease;
+    }
+    .lg-brand:hover .lg-brand-mark { transform: translateY(-1px) rotate(-3deg); }
+    .lg-brand-txt { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
+    .lg-brand-sub { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-top: -2px; }
+
+    .lg-nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+    .lg-nav-links a { position: relative; transition: color .18s; padding: 4px 0; }
     .lg-nav-links a:hover { color: var(--text); }
-    .lg-nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .lg-nav-links a::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
+      border-radius: 99px; background: var(--gold); transform: scaleX(0); transition: transform .2s ease;
+    }
+    .lg-nav-links a:hover::after { transform: scaleX(1); }
 
+    .lg-nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .lg-theme-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--bg-soft); color: var(--text);
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: transform .15s, border-color .2s, background-color .2s;
+    }
+    .lg-theme-btn:hover { transform: translateY(-1px); border-color: var(--line-strong); }
+
+    /* Buttons */
     .lg-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 16px; border-radius: 11px; font-size: 13.5px; font-weight: 600;
-      transition: transform .22s var(--ease), box-shadow .22s var(--ease), background .2s, border-color .2s;
+      border: none; border-radius: 13px; padding: 10px 16px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      transition: transform .18s ease, box-shadow .22s ease, background-color .2s, border-color .2s, color .2s;
       white-space: nowrap;
     }
-    .lg-btn:active { transform: scale(0.97); }
-    .lg-btn-ghost { background: rgba(255,255,255,0.04); border: 1px solid var(--line-strong); color: var(--text); }
-    .lg-btn-ghost:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.28); }
+    .lg-btn:active { transform: translateY(0) scale(0.985); }
+    .lg-btn:disabled { opacity: .6; cursor: not-allowed; }
     .lg-btn-gold {
-      background: linear-gradient(135deg, #ffe294 0%, #f0c45a 50%, #d49a2a 100%);
-      color: #181204; font-weight: 700;
-      box-shadow: 0 10px 28px -8px rgba(240, 196, 90, 0.55), inset 0 1px 0 rgba(255,255,255,0.6);
+      background: linear-gradient(135deg, #ffe799 0%, #f6c453 48%, #d78f1d 100%);
+      color: var(--badge-ink);
+      box-shadow: 0 10px 28px var(--gold-glow);
+      position: relative;
+      overflow: hidden;
     }
-    .lg-btn-gold:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -6px rgba(240, 196, 90, 0.68); }
+    .lg-btn-gold::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.42) 50%, transparent 70%);
+      transform: translateX(-120%); transition: transform .65s ease;
+    }
+    .lg-btn-gold:hover { transform: translateY(-1.5px); box-shadow: 0 14px 36px rgba(246,196,83,0.34); }
+    .lg-btn-gold:hover::before { transform: translateX(120%); }
+
     .lg-btn-emerald {
-      background: linear-gradient(135deg, #4ade80 0%, #10b981 100%);
-      color: #041d14; font-weight: 700;
-      box-shadow: 0 10px 28px -8px rgba(52, 211, 153, 0.45), inset 0 1px 0 rgba(255,255,255,0.5);
+      background: linear-gradient(135deg, #2dd4bf, #0d9488);
+      color: #052622;
+      box-shadow: 0 10px 26px rgba(20, 184, 166, 0.22);
     }
-    .lg-btn-emerald:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -6px rgba(52, 211, 153, 0.6); }
+    [data-theme="light"] .lg-btn-emerald { color: #ffffff; }
+    .lg-btn-emerald:hover { transform: translateY(-1.5px); box-shadow: 0 14px 32px rgba(20, 184, 166, 0.30); }
+
+    .lg-btn-ghost {
+      background: var(--bg-soft); color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .lg-btn-ghost:hover { border-color: var(--line-strong); transform: translateY(-1px); }
 
     .lg-bal-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 8px 12px; border-radius: 10px;
-      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.32);
-      color: var(--emerald); font-size: 13px; font-weight: 700; font-family: var(--mono); white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+      background: var(--emerald-soft); border: 1px solid rgba(45, 212, 191, 0.32);
+      color: var(--emerald); font-size: 12.5px; font-weight: 800; font-family: var(--font-mono);
     }
 
+    /* Surface Card */
     .lg-card {
-      position: relative; background: var(--bg-card); border: 1px solid var(--line); border-radius: 22px;
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); overflow: hidden;
-      transition: transform .32s var(--ease), border-color .32s var(--ease);
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: var(--shadow-card);
+      transition: transform .26s cubic-bezier(.22,1,.36,1), border-color .25s ease, background-color .35s ease;
     }
-    .lg-card::before {
-      content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(240, 196, 90, 0.11), transparent 65%);
-      opacity: 0; transition: opacity .3s var(--ease);
+    .lg-card:hover { border-color: var(--line-strong); }
+    .lg-card-featured {
+      border-color: var(--line-strong);
+      background: linear-gradient(180deg, rgba(246,196,83,0.10), transparent 36%), var(--bg-card);
     }
-    .lg-card:hover::before { opacity: 1; }
-    .lg-card:hover { border-color: rgba(240, 196, 90, 0.28); }
 
+    /* Typography & Layout */
+    .lg-hero { padding: 54px 0 38px; display: grid; grid-template-columns: 1.08fr .92fr; gap: 38px; align-items: center; }
     .lg-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 999px;
-      font-size: 12px; font-weight: 600;
-      border: 1px solid rgba(240, 196, 90, 0.28); background: rgba(240, 196, 90, 0.08); color: var(--gold-bright);
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(246, 196, 83, 0.12);
+      border: 1px solid var(--line-strong);
+      color: var(--gold);
+      font-size: 12.5px; font-weight: 700;
     }
-    .lg-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald); animation: lgPulse 2s ease-in-out infinite;
+    .lg-hero h1 {
+      margin: 18px 0 14px;
+      font-size: clamp(32px, 4.3vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.032em;
+      font-weight: 800;
     }
-    @keyframes lgPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+    .lg-serif-accent {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 600;
+      background: linear-gradient(125deg, var(--gold-hi) 0%, var(--gold) 52%, #ff9369 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .lg-hero p { margin: 0 0 24px; font-size: 15.8px; color: var(--muted); max-width: 560px; }
+    .lg-hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .lg-trust-row { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .lg-trust-item { display: inline-flex; align-items: center; gap: 7px; }
+    .lg-trust-item svg { color: var(--emerald); flex-shrink: 0; }
 
-    .lg-notice-bar {
-      background: linear-gradient(90deg, rgba(240,196,90,0.12), rgba(52,211,153,0.08));
-      border-bottom: 1px solid rgba(240,196,90,0.22); padding: 9px 16px; text-align: center;
-      font-size: 13px; color: var(--gold-bright); position: relative; z-index: 39;
+    /* Interactive Locket Gold Showcase Frame */
+    .lg-showcase { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .lg-seg-wrap {
+      display: inline-flex; padding: 4px; border-radius: 999px;
+      background: var(--bg-soft); border: 1px solid var(--line);
+      margin-bottom: 18px; gap: 4px; backdrop-filter: blur(10px);
+    }
+    .lg-seg-btn {
+      border: none; border-radius: 999px; padding: 8px 16px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      color: var(--muted); background: transparent; transition: all .22s ease;
+    }
+    .lg-seg-btn.active {
+      background: linear-gradient(135deg, #ffe696, #f6c453);
+      color: #1b1204;
+      box-shadow: 0 4px 14px var(--gold-glow);
     }
 
+    .lg-stage { position: relative; width: 100%; max-width: 340px; display: flex; justify-content: center; }
+    .lg-stage::before {
+      content: ""; position: absolute; width: 290px; height: 290px; top: 36px; left: 50%; transform: translateX(-50%);
+      border-radius: 50%; background: radial-gradient(circle, var(--gold-glow) 0%, transparent 72%);
+      filter: blur(22px); z-index: 0; pointer-events: none;
+    }
+    .lg-device {
+      position: relative; z-index: 1; width: 286px; border-radius: 44px; padding: 11px;
+      background: var(--phone-shell);
+      border: 1.5px solid rgba(255, 226, 158, 0.24);
+      box-shadow: 0 28px 66px rgba(0, 0, 0, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+    }
+    .lg-screen {
+      border-radius: 34px; background: var(--phone-screen); color: #fbf6ee;
+      padding: 12px 13px 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.06);
+    }
+    .lg-statusbar {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.78); padding: 0 4px 8px;
+    }
+    .lg-island { width: 86px; height: 23px; border-radius: 999px; background: #000000; display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; }
+    .lg-lens { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #60a5fa, #111827 72%); }
+
+    .lg-app-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 4px 0 10px;
+    }
+    .lg-app-user {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px;
+      border-radius: 999px; background: rgba(255,255,255,0.08); font-size: 11.5px; font-weight: 700;
+    }
+    .lg-gold-pill-badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
+      background: linear-gradient(135deg, #ffe799, #f6c453); color: #201404;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em;
+    }
+
+    .lg-viewfinder {
+      position: relative; height: 224px; border-radius: 26px; overflow: hidden;
+      background:
+        radial-gradient(circle at 75% 24%, rgba(255, 198, 92, 0.56), transparent 44%),
+        radial-gradient(circle at 22% 76%, rgba(255, 114, 94, 0.44), transparent 50%),
+        linear-gradient(145deg, #2e201b 0%, #43281d 48%, #1d2c28 100%);
+      border: 1px solid rgba(255, 232, 180, 0.20);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 12px;
+    }
+    .lg-vf-aurora {
+      position: absolute; inset: -30%; pointer-events: none;
+      background: conic-gradient(from 120deg, transparent, rgba(246,196,83,0.16), transparent, rgba(45,212,191,0.14), transparent);
+      animation: lgSpinSlow 16s linear infinite;
+    }
+    @keyframes lgSpinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .lg-vf-head { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; }
+    .lg-vf-timer {
+      padding: 4px 10px; border-radius: 999px; background: rgba(12, 9, 8, 0.65);
+      backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.14);
+      font-size: 10.5px; font-weight: 800; color: #ffe799; font-family: var(--font-mono);
+    }
+    .lg-vf-music {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; background: rgba(12, 9, 8, 0.62);
+      border: 1px solid rgba(255,255,255,0.12); font-size: 10px; font-weight: 600; color: #f8fafc;
+    }
+
+    .lg-vf-center {
+      position: relative; z-index: 2; align-self: center;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%;
+    }
+    .lg-mini-frames {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 84%;
+      padding: 5px; border-radius: 12px; background: rgba(255,255,255,0.12); backdrop-filter: blur(6px);
+      transition: opacity .25s, transform .25s;
+    }
+    .lg-mini-cell { height: 28px; border-radius: 7px; }
+
+    .lg-vf-caption {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+      background: linear-gradient(135deg, #ffe38f, #f6c453 55%, #ff9b6b);
+      color: #201404; font-size: 12px; font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+      max-width: 96%; text-align: center;
+    }
+
+    .lg-shutter-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 10px 2px;
+    }
+    .lg-app-tool {
+      font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.74);
+      display: flex; flex-direction: column; align-items: center; gap: 3px; width: 68px; text-align: center;
+    }
+    .lg-shutter-btn {
+      width: 54px; height: 54px; border-radius: 50%; padding: 4px;
+      border: 2.5px solid #f6c453; background: transparent;
+      box-shadow: 0 0 20px rgba(246,196,83,0.30);
+    }
+    .lg-shutter-core {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff4cf, #f6c453);
+    }
+
+    .lg-float-chip {
+      position: absolute; z-index: 2;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 12px; border-radius: 14px;
+      background: var(--bg-card); border: 1px solid var(--line-strong);
+      backdrop-filter: blur(12px); box-shadow: 0 14px 32px rgba(0,0,0,0.22);
+      font-size: 12px; font-weight: 700; color: var(--text);
+      animation: lgFloatBob 4.2s ease-in-out infinite;
+    }
+    .lg-float-left { left: -26px; top: 82px; }
+    .lg-float-right { right: -22px; bottom: 52px; animation-delay: 1.5s; }
+    @keyframes lgFloatBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+    /* Sections & Pricing */
+    .lg-sec { padding: 44px 0; }
+    .lg-sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .lg-sec-head h2 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 33px); letter-spacing: -0.025em; font-weight: 800; }
+    .lg-sec-head p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+    .lg-pricing { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .lg-plan { padding: 30px; display: flex; flex-direction: column; }
+    .lg-plan-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .lg-plan-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800;
+    }
+    .lg-badge-std { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(45,212,191,0.3); }
+    .lg-badge-full { background: rgba(246,196,83,0.16); color: var(--gold); border: 1px solid var(--line-strong); }
+
+    .lg-plan h3 { margin: 14px 0 8px; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
+    .lg-plan-desc { margin: 0 0 18px; font-size: 14px; color: var(--muted); min-height: 44px; }
+    .lg-price-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px dashed var(--line); }
+    .lg-price { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; color: var(--gold); }
+    .lg-plan-std .lg-price { color: var(--emerald); }
+    .lg-price-sub { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    .lg-feat-list { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 11px; flex: 1; }
+    .lg-feat-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.8px; color: var(--text); }
+    .lg-chk {
+      width: 21px; height: 21px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--emerald-soft); color: var(--emerald);
+    }
+    .lg-plan-featured .lg-chk { background: rgba(246,196,83,0.16); color: var(--gold); }
+
+    /* Table & Steps */
+    .lg-table-card { overflow: hidden; }
+    .lg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .lg-table th, .lg-table td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); }
+    .lg-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--bg-soft); }
+    .lg-table tr:last-child td { border-bottom: none; }
+    .lg-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .lg-step-card { padding: 24px; }
+    .lg-step-num {
+      width: 36px; height: 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(246,196,83,0.14); border: 1px solid var(--line-strong);
+      color: var(--gold); font-family: var(--font-mono); font-weight: 800; font-size: 13px; margin-bottom: 14px;
+    }
+
+    /* Footer */
+    .lg-foot {
+      margin-top: 46px; padding: 26px 0 42px;
+      border-top: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      font-size: 13px; color: var(--muted);
+    }
+
+    /* Modal & Form Validation */
     .lg-modal-mask {
-      position: fixed; inset: 0; z-index: 80; background: rgba(4, 5, 8, 0.78);
-      backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 18px;
+      position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(8, 6, 5, 0.72); backdrop-filter: blur(10px);
     }
     .lg-modal-mask.open { display: flex; }
     .lg-modal {
-      width: 100%; max-width: 420px; background: #10131a; border: 1px solid var(--line-strong);
-      border-radius: 22px; padding: 26px; box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65); animation: lgPop .26s var(--ease);
+      width: 100%; max-width: 430px; background: var(--bg-card-solid);
+      border: 1px solid var(--line-strong); border-radius: 24px; padding: 26px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+      animation: lgPop .18s ease-out;
     }
-    @keyframes lgPop { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
-    .lg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(255,255,255,0.04); padding: 5px; border-radius: 12px; margin-bottom: 18px; }
-    .lg-tab { padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); transition: all .18s; }
-    .lg-tab.active { background: rgba(240, 196, 90, 0.16); color: var(--gold-bright); }
-    .lg-field { margin-bottom: 14px; }
-    .lg-field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    @keyframes lgPop { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+
+    .lg-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .lg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 13px; background: var(--bg-soft); border: 1px solid var(--line); margin-bottom: 18px; }
+    .lg-tab {
+      border: none; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+      color: var(--muted); background: transparent; transition: all .18s;
+    }
+    .lg-tab.active { background: rgba(246,196,83,0.18); color: var(--gold); }
+
+    .lg-field { margin-bottom: 15px; }
+    .lg-field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 7px; }
     .lg-input {
-      width: 100%; padding: 11px 13px; border-radius: 11px; background: #090b10;
-      border: 1px solid var(--line-strong); font-size: 14px; outline: none; transition: border-color .2s;
+      width: 100%; padding: 12px 14px; border-radius: 13px;
+      border: 1px solid var(--line); background: var(--input-bg); color: var(--text);
+      font-size: 14.5px; outline: none; transition: border-color .18s, box-shadow .18s;
     }
-    .lg-input:focus { border-color: var(--gold); }
-    .lg-msg { font-size: 12.5px; min-height: 18px; margin-bottom: 10px; color: var(--rose); }
+    .lg-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-glow); }
+    .lg-input.is-invalid { border-color: var(--rose); box-shadow: 0 0 0 3px var(--rose-soft); }
+    .lg-field-err { min-height: 0; font-size: 12px; font-weight: 600; color: var(--rose); margin-top: 6px; display: none; }
+    .lg-field-err.show { display: block; }
+
+    .lg-msg { min-height: 18px; font-size: 13px; font-weight: 600; color: var(--rose); margin: 6px 0 12px; }
     .lg-msg.ok { color: var(--emerald); }
 
-    [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .65s var(--ease), transform .65s var(--ease); }
-    [data-reveal].in { opacity: 1; transform: none; }
+    .lg-reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+    .lg-reveal.in { opacity: 1; transform: none; }
 
-    .lg-footer {
-      border-top: 1px solid var(--line); padding: 34px 0 46px; margin-top: 72px; color: var(--dim); font-size: 13px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
-    }
-
-    @media (max-width: 820px) {
+    @media (max-width: 960px) {
+      .lg-hero { grid-template-columns: 1fr; padding-top: 30px; gap: 26px; }
+      .lg-pricing { grid-template-columns: 1fr; }
+      .lg-steps { grid-template-columns: 1fr; }
       .lg-nav-links { display: none; }
-    }
-    @media (max-width: 540px) {
-      .lg-wrap { padding: 0 14px; }
-      .lg-nav { min-height: 60px; gap: 8px; }
-      .lg-brand { font-size: 14px; gap: 8px; }
-      .lg-logo-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
-      .lg-nav-actions { gap: 5px; }
-      .lg-nav-actions .lg-btn { padding: 7px 10px; font-size: 11.5px; border-radius: 9px; }
-      .lg-bal-pill { padding: 6px 9px; font-size: 11.5px; }
+      .lg-float-chip { display: none; }
     }
   </style>
-</head>
-<body>
-  <div class="lg-backdrop">
-    <div class="lg-orb lg-orb-a"></div>
-    <div class="lg-orb lg-orb-b"></div>
-    <div class="lg-orb lg-orb-c"></div>
-  </div>
-  <div class="lg-grid-bg"></div>`;
+</head>`;
 }
 
-function renderNavbar(user, siteConfig) {
-  const noticeHtml = siteConfig?.noticeActive && siteConfig?.noticeText
-    ? `<div class="lg-notice-bar">${escapeHtml(siteConfig.noticeText)}</div>`
-    : '';
-  const authHtml = user
+function renderNavbar(user) {
+  const userControls = user
     ? `<a href="/topup" class="lg-bal-pill" title="Nạp thêm vào ví">${escapeHtml(formatVnd(user.balance || 0))} · +Nạp</a>
        <a href="/orders" class="lg-btn lg-btn-ghost">Đơn (${escapeHtml(user.username)})</a>
        <button type="button" class="lg-btn lg-btn-ghost" onclick="lgLogout()">Thoát</button>`
     : `<button type="button" class="lg-btn lg-btn-ghost" onclick="openAuthModal('login')">Đăng nhập</button>
        <button type="button" class="lg-btn lg-btn-gold" onclick="openAuthModal('register')">Đăng ký</button>`;
 
-  return `${noticeHtml}
-  <header class="lg-nav-outer">
-    <div class="lg-wrap lg-nav">
+  return `<header class="lg-nav">
+    <div class="lg-wrap lg-nav-inner">
       <a href="/" class="lg-brand">
-        <span class="lg-logo-mark">L</span>
-        <span>LocketGold<span style="color:var(--gold)">.vn</span></span>
+        ${renderLocketBrandMark(38)}
+        <span>
+          <span class="lg-brand-txt">Locket Gold</span>
+          <span class="lg-brand-sub">Bản quyền trọn đời</span>
+        </span>
       </a>
-      <nav class="lg-nav-links">
+      <nav class="lg-nav-links" aria-label="Điều hướng chính">
         <a href="/#pricing">Bảng giá</a>
-        <a href="/#compare">So sánh gói</a>
-        <a href="/#guide">Hướng dẫn cài</a>
-        ${user ? '<a href="/topup">Nạp ví MB</a><a href="/orders">Đơn hàng</a>' : ''}
+        <a href="/#compare">Tính năng</a>
+        <a href="/#guide">Kích hoạt</a>
+        ${user ? '<a href="/topup">Nạp ví</a><a href="/orders">Đơn hàng</a>' : ''}
       </nav>
-      <div class="lg-nav-actions">${authHtml}</div>
+      <div class="lg-nav-actions">
+        <button type="button" class="lg-theme-btn" id="lgThemeToggle" onclick="toggleLgTheme()" aria-label="Chuyển giao diện Sáng Tối">
+          <span id="lgThemeIcon">${svgIcon('sun', 15)}</span>
+          <span id="lgThemeLabel">Sáng</span>
+        </button>
+        ${userControls}
+      </div>
     </div>
   </header>`;
 }
 
 function renderAuthModalAndBaseJs() {
   return `
-  <div class="lg-modal-mask" id="authModalMask" onclick="if(event.target===this)closeAuthModal()">
+  <div class="lg-modal-mask" id="authModalMask" role="dialog" aria-modal="true">
     <div class="lg-modal">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div class="lg-modal-head">
         <div>
-          <h3 id="authModalTitle" style="font-size:19px;font-weight:800;">Đăng nhập tài khoản</h3>
-          <p id="authModalSub" style="font-size:12.5px;color:var(--muted);margin-top:2px;">Lưu ví tiền, đơn hàng &amp; tải lại hồ sơ trọn đời</p>
+          <h3 style="margin:0;font-size:20px;font-weight:800;" id="authModalTitle">Tạo tài khoản</h3>
+          <div style="font-size:13px;color:var(--muted);margin-top:3px;">Quản lý đơn hàng, số dư ví &amp; tải lại trọn đời</div>
         </div>
-        <button type="button" onclick="closeAuthModal()" style="font-size:20px;color:var(--muted);padding:4px 8px;">✕</button>
+        <button type="button" class="lg-btn lg-btn-ghost" style="padding:7px 11px;" onclick="closeAuthModal()" aria-label="Đóng">${svgIcon('cross', 15)}</button>
       </div>
+
       <div class="lg-tabs">
-        <button type="button" class="lg-tab active" id="tabLoginBtn" onclick="switchAuthMode('login')">Đăng nhập</button>
-        <button type="button" class="lg-tab" id="tabRegBtn" onclick="switchAuthMode('register')">Tạo tài khoản</button>
+        <button type="button" class="lg-tab" id="tabBtnLogin" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button type="button" class="lg-tab active" id="tabBtnReg" onclick="switchAuthTab('register')">Tạo tài khoản</button>
       </div>
-      <form id="authForm" onsubmit="submitAuthForm(event)">
+
+      <form id="lgAuthForm" novalidate onsubmit="submitLgAuth(event)">
         <div class="lg-field">
           <label for="authUser">Tên đăng nhập</label>
-          <input class="lg-input" id="authUser" autocomplete="username" placeholder="vd: thanhdat01 (3-32 ký tự)" required />
+          <input class="lg-input" id="authUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" />
+          <div class="lg-field-err" id="authUserErr"></div>
         </div>
         <div class="lg-field">
           <label for="authPass">Mật khẩu</label>
-          <input class="lg-input" id="authPass" type="password" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự" required />
-        </div>
-        <div class="lg-field" id="authEmailWrap" style="display:none;">
-          <label for="authEmail">Email khôi phục (tùy chọn)</label>
-          <input class="lg-input" id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" />
+          <input class="lg-input" id="authPass" name="password" type="password" autocomplete="current-password" />
+          <div class="lg-field-err" id="authPassErr"></div>
         </div>
         <div class="lg-msg" id="authMsg"></div>
-        <button type="submit" class="lg-btn lg-btn-gold" id="authSubmitBtn" style="width:100%;padding:12px;">Đăng nhập</button>
+        <button type="submit" class="lg-btn lg-btn-gold" style="width:100%;padding:13px 18px;font-size:15px;" id="authSubmitBtn">Tạo tài khoản &amp; Tiếp tục</button>
       </form>
     </div>
   </div>
-  <div class="lg-modal-mask" id="payChoiceMask" onclick="if(event.target===this)closePayChoice()">
+
+  <div class="lg-modal-mask" id="payChoiceMask" role="dialog" aria-modal="true">
     <div class="lg-modal">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <h3 style="font-size:18px;font-weight:800;">Chọn cách thanh toán</h3>
-        <button type="button" onclick="closePayChoice()" style="font-size:20px;color:var(--muted);padding:4px 8px;">✕</button>
+      <div class="lg-modal-head">
+        <h3 style="margin:0;font-size:19px;font-weight:800;">Chọn phương thức thanh toán</h3>
+        <button type="button" class="lg-btn lg-btn-ghost" style="padding:7px 11px;" onclick="closePayChoice()" aria-label="Đóng">${svgIcon('cross', 15)}</button>
       </div>
-      <p id="payChoiceDesc" style="font-size:13.5px;color:var(--muted);margin-bottom:16px;"></p>
+      <p style="font-size:14px;color:var(--muted);margin:0 0 18px;" id="payChoiceDesc"></p>
       <div style="display:grid;gap:10px;">
-        <button type="button" class="lg-btn lg-btn-emerald" id="payChoiceBalBtn" style="width:100%;padding:13px;" onclick="confirmCreateOrder(true)">Thanh toán ngay bằng Số dư ví</button>
-        <button type="button" class="lg-btn lg-btn-gold" id="payChoiceQrBtn" style="width:100%;padding:13px;" onclick="confirmCreateOrder(false)">Tạo mã QR MB Bank mới</button>
+        <button type="button" class="lg-btn lg-btn-emerald" style="width:100%;padding:13px;" onclick="confirmCreateOrder(true)">Trừ số dư ví (Mở khóa ngay)</button>
+        <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:13px;" onclick="confirmCreateOrder(false)">Tạo mã VietQR MB Bank</button>
       </div>
     </div>
   </div>
+
   <script>
-    let lgAuthMode = 'login';
-    let lgPendingPlanAfterAuth = '';
-    let lgChosenPlan = '';
-    let lgOpLock = false;
+    var lgAuthMode = 'register';
+    var lgPendingPlanAfterAuth = '';
+    var lgChosenPlan = '';
+    var lgOpLock = false;
+    var lgTouched = { user: false, pass: false };
+
+    function syncThemeBtn() {
+      var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      var lbl = document.getElementById('lgThemeLabel');
+      var ico = document.getElementById('lgThemeIcon');
+      var mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute('content', cur === 'light' ? '#fcf8f1' : '#0e0b0a');
+      if (lbl) lbl.textContent = cur === 'light' ? 'Tối' : 'Sáng';
+      if (ico) ico.innerHTML = cur === 'light' ? ${JSON.stringify(svgIcon('moon', 15))} : ${JSON.stringify(svgIcon('sun', 15))};
+    }
+    function toggleLgTheme() {
+      var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      var next = cur === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('lg_theme', next); } catch(e) {}
+      syncThemeBtn();
+    }
+    syncThemeBtn();
 
     function makeIdempKey(prefix) {
       try {
-        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-          return (prefix || 'id') + ':' + window.crypto.randomUUID();
-        }
-      } catch {}
-      return (prefix || 'id') + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 10);
+        if (crypto && crypto.randomUUID) return prefix + ':' + crypto.randomUUID();
+      } catch(e) {}
+      return prefix + ':' + Date.now() + ':' + Math.random().toString(36).slice(2, 10);
     }
 
-    function openAuthModal(mode, pendingPlan) {
-      lgPendingPlanAfterAuth = pendingPlan || '';
-      switchAuthMode(mode || 'login');
+    function setFieldErr(inputId, errId, msg) {
+      var inp = document.getElementById(inputId);
+      var box = document.getElementById(errId);
+      if (!inp || !box) return !msg;
+      if (msg) {
+        inp.classList.add('is-invalid');
+        box.textContent = msg;
+        box.classList.add('show');
+        return false;
+      }
+      inp.classList.remove('is-invalid');
+      box.textContent = '';
+      box.classList.remove('show');
+      return true;
+    }
+
+    function validateAuthUser(forceShow) {
+      if (!forceShow && !lgTouched.user) return true;
+      var raw = (document.getElementById('authUser')?.value || '').trim();
+      if (!raw) return setFieldErr('authUser', 'authUserErr', 'Vui lòng nhập tên đăng nhập.');
+      if (/[A-Z]/.test(raw)) return setFieldErr('authUser', 'authUserErr', 'Tên đăng nhập chỉ dùng chữ thường, không dùng chữ in hoa.');
+      if (/\\s/.test(raw)) return setFieldErr('authUser', 'authUserErr', 'Tên đăng nhập không được chứa khoảng trắng.');
+      if (!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(raw)) {
+        return setFieldErr('authUser', 'authUserErr', 'Chỉ gồm 3 đến 32 ký tự chữ thường, số, dấu chấm, gạch dưới hoặc gạch ngang.');
+      }
+      return setFieldErr('authUser', 'authUserErr', '');
+    }
+
+    function validateAuthPass(forceShow) {
+      if (!forceShow && !lgTouched.pass) return true;
+      var pw = document.getElementById('authPass')?.value || '';
+      if (!pw) return setFieldErr('authPass', 'authPassErr', 'Vui lòng nhập mật khẩu.');
+      if (lgAuthMode === 'register' && pw.length < 6) {
+        return setFieldErr('authPass', 'authPassErr', 'Mật khẩu cần tối thiểu 6 ký tự.');
+      }
+      if (pw.length > 128) return setFieldErr('authPass', 'authPassErr', 'Mật khẩu không vượt quá 128 ký tự.');
+      return setFieldErr('authPass', 'authPassErr', '');
+    }
+
+    (function bindAuthValidation() {
+      var uInp = document.getElementById('authUser');
+      var pInp = document.getElementById('authPass');
+      if (uInp) {
+        uInp.addEventListener('input', function() { lgTouched.user = true; validateAuthUser(true); });
+        uInp.addEventListener('blur', function() { if ((uInp.value || '').trim()) { lgTouched.user = true; validateAuthUser(true); } });
+      }
+      if (pInp) {
+        pInp.addEventListener('input', function() { lgTouched.pass = true; validateAuthPass(true); });
+        pInp.addEventListener('blur', function() { if (pInp.value) { lgTouched.pass = true; validateAuthPass(true); } });
+      }
+    })();
+
+    function openAuthModal(mode, planAfter) {
+      lgPendingPlanAfterAuth = planAfter || '';
+      lgTouched = { user: false, pass: false };
+      setFieldErr('authUser', 'authUserErr', '');
+      setFieldErr('authPass', 'authPassErr', '');
+      var m = document.getElementById('authMsg');
+      if (m) { m.className = 'lg-msg'; m.textContent = ''; }
+      switchAuthTab(mode || 'register');
       document.getElementById('authModalMask').classList.add('open');
-      setTimeout(() => document.getElementById('authUser')?.focus(), 40);
+      setTimeout(function() { document.getElementById('authUser')?.focus(); }, 60);
     }
     function closeAuthModal() {
       document.getElementById('authModalMask').classList.remove('open');
-      lgPendingPlanAfterAuth = '';
     }
-    function switchAuthMode(mode) {
-      lgAuthMode = mode === 'register' ? 'register' : 'login';
-      document.getElementById('tabLoginBtn').classList.toggle('active', lgAuthMode === 'login');
-      document.getElementById('tabRegBtn').classList.toggle('active', lgAuthMode === 'register');
-      document.getElementById('authEmailWrap').style.display = lgAuthMode === 'register' ? 'block' : 'none';
-      document.getElementById('authModalTitle').textContent = lgAuthMode === 'register' ? 'Đăng ký tài khoản mới' : 'Đăng nhập tài khoản';
-      document.getElementById('authSubmitBtn').textContent = lgAuthMode === 'register' ? 'Đăng ký & Tiếp tục' : 'Đăng nhập';
+    function switchAuthTab(mode) {
+      lgAuthMode = mode === 'login' ? 'login' : 'register';
+      document.getElementById('tabBtnLogin').classList.toggle('active', lgAuthMode === 'login');
+      document.getElementById('tabBtnReg').classList.toggle('active', lgAuthMode === 'register');
+      document.getElementById('authModalTitle').textContent = lgAuthMode === 'login' ? 'Đăng nhập tài khoản' : 'Tạo tài khoản';
+      document.getElementById('authSubmitBtn').textContent = lgAuthMode === 'login' ? 'Đăng nhập ngay' : 'Tạo tài khoản & Tiếp tục';
+      var passEl = document.getElementById('authPass');
+      if (passEl) passEl.autocomplete = lgAuthMode === 'login' ? 'current-password' : 'new-password';
       document.getElementById('authMsg').textContent = '';
+      if (lgTouched.pass) validateAuthPass(true);
     }
-    async function submitAuthForm(ev) {
+
+    async function submitLgAuth(ev) {
       ev.preventDefault();
-      const msg = document.getElementById('authMsg');
-      const btn = document.getElementById('authSubmitBtn');
-      const username = document.getElementById('authUser').value.trim();
-      const password = document.getElementById('authPass').value;
-      const email = document.getElementById('authEmail').value.trim();
+      lgTouched = { user: true, pass: true };
+      var uOk = validateAuthUser(true);
+      var pOk = validateAuthPass(true);
+      var msg = document.getElementById('authMsg');
       msg.className = 'lg-msg';
+      if (!uOk || !pOk) {
+        msg.textContent = 'Vui lòng kiểm tra lại thông tin đã đánh dấu ở trên.';
+        return;
+      }
+      var btn = document.getElementById('authSubmitBtn');
+      var username = (document.getElementById('authUser').value || '').trim();
+      var password = document.getElementById('authPass').value || '';
       msg.textContent = '';
       btn.disabled = true;
       try {
-        const endpoint = lgAuthMode === 'register' ? '/api/auth/register' : '/api/auth/login';
-        const r = await fetch(endpoint, {
+        var endpoint = lgAuthMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+        var r = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password, email }),
+          body: JSON.stringify({ username: username, password: password }),
         });
-        const j = await r.json();
+        var j = await r.json();
         if (!r.ok || !j.ok) {
-          msg.textContent = j.error || 'Thao tác thất bại.';
+          msg.textContent = j.error || 'Thông tin chưa hợp lệ.';
           btn.disabled = false;
           return;
         }
@@ -344,12 +816,13 @@ function renderAuthModalAndBaseJs() {
         }
         location.reload();
       } catch (e) {
-        msg.textContent = 'Lỗi kết nối: ' + (e?.message || 'unknown');
+        msg.textContent = 'Lỗi kết nối: ' + (e && e.message ? e.message : 'unknown');
         btn.disabled = false;
       }
     }
+
     async function lgLogout() {
-      await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+      await fetch('/api/auth/logout', { method: 'POST' }).catch(function(){});
       location.href = '/';
     }
     function closePayChoice() {
@@ -362,17 +835,17 @@ function renderAuthModalAndBaseJs() {
       lgOpLock = false;
     }
     async function createOrderAndRedirect(plan, payWithBalance, idempotencyKey) {
-      const r = await fetch('/api/orders/create', {
+      var r = await fetch('/api/orders/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan, payWithBalance: Boolean(payWithBalance), idempotencyKey }),
+        body: JSON.stringify({ plan: plan, payWithBalance: Boolean(payWithBalance), idempotencyKey: idempotencyKey }),
       });
       if (r.status === 401) {
         openAuthModal('register', plan);
         return;
       }
-      const j = await r.json();
-      if (!r.ok || !j.ok || !j.order?.orderCode) {
+      var j = await r.json();
+      if (!r.ok || !j.ok || !j.order || !j.order.orderCode) {
         alert(j.error || 'Không tạo được đơn hàng.');
         return;
       }
@@ -383,33 +856,26 @@ function renderAuthModalAndBaseJs() {
         openAuthModal('register', plan);
         return;
       }
-      const bal = Number(window.__LG_USER__.balance || 0);
+      var bal = Number(window.__LG_USER__.balance || 0);
       if (bal >= Number(price || 0)) {
         lgChosenPlan = plan;
         document.getElementById('payChoiceDesc').innerHTML =
-          'Ví của bạn đang có <strong style="color:var(--emerald);">' + bal.toLocaleString('vi-VN') + ' đ</strong> (đủ thanh toán gói này <strong>' + Number(price).toLocaleString('vi-VN') + ' đ</strong> ngay lập tức).';
+          'Số dư ví hiện có <strong style="color:var(--emerald);">' + bal.toLocaleString('vi-VN') + ' đ</strong>, đủ thanh toán ngay gói <strong>' + Number(price).toLocaleString('vi-VN') + ' đ</strong>.';
         document.getElementById('payChoiceMask').classList.add('open');
         return;
       }
       createOrderAndRedirect(plan, false, makeIdempKey('ord'));
     }
 
-    document.querySelectorAll('.lg-card').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-        card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-      });
-    });
-    const revObs = new IntersectionObserver((entries) => {
-      for (const ent of entries) {
-        if (ent.isIntersecting) {
-          ent.target.classList.add('in');
-          revObs.unobserve(ent.target);
+    var revObs = new IntersectionObserver(function(entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          entries[i].target.classList.add('in');
+          revObs.unobserve(entries[i].target);
         }
       }
-    }, { threshold: 0.08 });
-    document.querySelectorAll('[data-reveal]').forEach((el, idx) => {
+    }, { threshold: 0.06 });
+    document.querySelectorAll('.lg-reveal').forEach(function(el, idx) {
       el.style.transitionDelay = Math.min(idx * 55, 220) + 'ms';
       revObs.observe(el);
     });
@@ -417,283 +883,274 @@ function renderAuthModalAndBaseJs() {
 }
 
 export function renderStorefrontHome({ user = null, siteConfig }) {
-  const stdPrice = formatVnd(siteConfig.stdPrice);
-  const fullPrice = formatVnd(siteConfig.fullPrice);
-  const stdMax = siteConfig.stdMaxUsers || 2;
-  const fullMax = siteConfig.fullMaxUsers || 1;
+  const stdPrice = Number(siteConfig?.stdPrice || 20000);
+  const stdMax = Number(siteConfig?.stdMaxUsers || 2);
+  const fullPrice = Number(siteConfig?.fullPrice || 30000);
+  const fullMax = Number(siteConfig?.fullMaxUsers || 1);
+  const noticeText = String(siteConfig?.noticeText || '').trim();
 
-  return `${renderSharedHead('LocketGold.vn — Nâng Cấp Locket Gold Vĩnh Viễn')}
-  <script>window.__LG_USER__ = ${user ? JSON.stringify({ username: user.username, balance: Number(user.balance || 0) }) : 'null'};</script>
-  <style>
-    .hero { padding: 64px 0 46px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 38px; align-items: center; }
-    .hero-title { font-size: clamp(34px, 5vw, 54px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.09; margin: 18px 0 18px; }
-    .hero-title em {
-      font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.08em;
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero-desc { color: var(--muted); font-size: 16px; max-width: 540px; margin-bottom: 26px; }
-    .hero-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
-    .hero-trust-item { padding: 13px 14px; border-radius: 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--line); }
-    .hero-trust-item strong { display: block; font-size: 13.5px; color: var(--text); }
-    .hero-trust-item span { font-size: 12px; color: var(--muted); }
-
-    .phone-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; perspective: 1000px; }
-    .phone-shell {
-      width: 296px; padding: 14px; border-radius: 40px;
-      background: linear-gradient(160deg, #252936, #0d1016); border: 1px solid rgba(255,255,255,0.16);
-      box-shadow: 0 28px 70px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.05);
-      transition: transform .4s var(--ease);
-    }
-    .phone-shell:hover { transform: rotateY(-4deg) rotateX(2deg) translateY(-4px); }
-    .phone-screen { border-radius: 28px; background: linear-gradient(180deg, #131621 0%, #090b10 100%); padding: 16px; border: 1px solid rgba(255,255,255,0.06); }
-    .phone-notch { width: 92px; height: 22px; margin: 0 auto 14px; background: #000; border-radius: 999px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; }
-    .phone-notch i { width: 7px; height: 7px; border-radius: 50%; background: #1e3a8a; display: block; }
-    .phone-viewfinder {
-      aspect-ratio: 1 / 1; border-radius: 24px;
-      background: radial-gradient(circle at 30% 25%, rgba(240,196,90,0.28), rgba(52,211,153,0.14) 55%, #111521 100%);
-      border: 1px solid rgba(240,196,90,0.25); position: relative;
-      display: flex; flex-direction: column; justify-content: space-between; padding: 14px; overflow: hidden;
-    }
-    .vf-badge {
-      align-self: flex-start; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: rgba(8, 9, 12, 0.72); backdrop-filter: blur(8px); border: 1px solid rgba(240, 196, 90, 0.35); color: var(--gold-bright);
-    }
-    .vf-caption {
-      align-self: center; padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      background: linear-gradient(135deg, rgba(255,225,140,0.92), rgba(240,196,90,0.9)); color: #161105;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
-    }
-    .phone-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 0 10px; }
-    .phone-shutter { width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--gold); display: grid; place-items: center; }
-    .phone-shutter span { width: 40px; height: 40px; border-radius: 50%; background: var(--gold-bright); display: block; }
-    .mode-switch { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); gap: 4px; }
-    .mode-switch button { padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); transition: all .2s; }
-    .mode-switch button.active { background: var(--gold); color: #161105; }
-
-    .sec-head { text-align: center; max-width: 650px; margin: 56px auto 32px; }
-    .sec-head h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.025em; margin-top: 10px; }
-    .sec-head p { color: var(--muted); margin-top: 8px; font-size: 14.5px; }
-
-    .pricing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
-    .plan-card { padding: 28px; display: flex; flex-direction: column; }
-    .plan-card.featured {
-      border-color: rgba(240, 196, 90, 0.42);
-      background: linear-gradient(170deg, rgba(240, 196, 90, 0.085) 0%, rgba(18, 20, 28, 0.86) 46%);
-      box-shadow: 0 24px 70px -24px rgba(240, 196, 90, 0.35);
-    }
-    .plan-ribbon { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; align-self: flex-start; margin-bottom: 14px; }
-    .plan-ribbon.em { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.3); }
-    .plan-ribbon.gd { background: rgba(240, 196, 90, 0.16); color: var(--gold-bright); border: 1px solid rgba(240, 196, 90, 0.38); }
-    .plan-name { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .plan-sub { font-size: 13.5px; color: var(--muted); margin-top: 6px; min-height: 42px; }
-    .plan-price-row { display: flex; align-items: baseline; gap: 12px; margin: 20px 0 20px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
-    .plan-price { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; }
-    .plan-card.featured .plan-price { color: var(--gold-bright); }
-    .plan-card:not(.featured) .plan-price { color: var(--emerald); }
-    .plan-price-meta { font-size: 12.5px; color: var(--muted); }
-    .plan-list { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 24px; flex: 1; }
-    .plan-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; color: #dbe2ed; }
-    .chk { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; margin-top: 1px; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
-    .chk-em { background: rgba(52, 211, 153, 0.16); color: var(--emerald); }
-    .chk-gd { background: rgba(240, 196, 90, 0.18); color: var(--gold-bright); }
-
-    .cmp-box { padding: 8px; overflow-x: auto; }
-    .cmp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
-    .cmp-table th, .cmp-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); }
-    .cmp-table th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
-    .cmp-table tr:last-child td { border-bottom: none; }
-
-    .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-    .step-card { padding: 24px; }
-    .step-num { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 10px; display: block; }
-    .step-card h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 6px; }
-    .step-card p { font-size: 13.5px; color: var(--muted); }
-
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; padding-top: 38px; text-align: center; }
-      .hero-desc { margin-left: auto; margin-right: auto; }
-      .hero-actions { justify-content: center; }
-      .hero-trust { grid-template-columns: 1fr; }
-      .pricing-grid { grid-template-columns: 1fr; }
-      .steps-grid { grid-template-columns: 1fr; }
-    }
-  </style>
-  ${renderNavbar(user, siteConfig)}
+  return `<!DOCTYPE html>
+<html lang="vi">
+${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấp')}
+<body>
+  <div class="lg-ambient" aria-hidden="true"></div>
+  <div class="lg-dots" aria-hidden="true"></div>
+  ${noticeText ? `<div class="lg-banner">${escapeHtml(noticeText)}</div>` : ''}
+  ${renderNavbar(user)}
 
   <main class="lg-wrap">
-    <section class="hero">
-      <div data-reveal>
-        <span class="lg-pill"><span class="lg-dot"></span>Hỗ trợ iOS · Kích hoạt trực tiếp · Mát máy không hao pin</span>
-        <h1 class="hero-title">Nâng cấp <em>Locket Gold</em> chuẩn xác, mượt &amp; bền bỉ.</h1>
-        <p class="hero-desc">
-          Chọn đúng phiên bản bạn cần: Gói Chính Chủ giữ nguyên camera gốc mượt mà không can thiệp media, hoặc Gói 60s Full Features mở khóa quay video dài, Photobooth &amp; Caption sắc màu. Nạp ví / thanh toán QR tự động 24/7.
-        </p>
-        <div class="hero-actions" style="display:flex;flex-wrap:wrap;gap:12px;">
-          <a href="#pricing" class="lg-btn lg-btn-gold" style="padding:13px 24px;font-size:14.5px;">Chọn gói Locket Gold</a>
-          ${user ? '<a href="/topup" class="lg-btn lg-btn-emerald" style="padding:13px 20px;font-size:14.5px;">+ Nạp tiền vào ví</a>' : '<button type="button" onclick="openAuthModal(\'login\')" class="lg-btn lg-btn-ghost" style="padding:13px 20px;font-size:14.5px;">Đăng nhập tài khoản</button>'}
+    <section class="lg-hero">
+      <div class="lg-reveal">
+        <div class="lg-pill">
+          ${svgIcon('shield', 14)}
+          <span>Không cần phần mềm thứ 3</span>
         </div>
-        <div class="hero-trust">
-          <div class="hero-trust-item">
-            <strong>Không cần phần mềm thứ 3</strong>
-            <span>Chỉ định tuyến riêng app Locket</span>
-          </div>
-          <div class="hero-trust-item">
-            <strong>Nạp ví &amp; QR 5 phút tự đổi</strong>
-            <span>Tự cộng tiền MB Bank 24/7</span>
-          </div>
-          <div class="hero-trust-item">
-            <strong>Tải lại miễn phí trọn đời</strong>
-            <span>Lưu lịch sử đơn &amp; thiết bị theo tài khoản</span>
-          </div>
+        <h1>Mở khóa <span class="lg-serif-accent">Locket Gold</span> ngay trên app chính thức.</h1>
+        <p>Chọn gói phù hợp nhu cầu sử dụng, nhận huy hiệu vàng chính thức, đổi icon &amp; giao diện độc quyền, xem người đã xem Locket, kết bạn không giới hạn và quay video 60 giây có tiếng.</p>
+
+        <div class="lg-hero-cta">
+          <a href="#pricing" class="lg-btn lg-btn-gold" style="padding:14px 24px;font-size:15px;">Chọn gói ngay ${svgIcon('arrow', 16)}</a>
+          ${user
+            ? `<a href="/topup" class="lg-btn lg-btn-emerald" style="padding:14px 22px;font-size:14.5px;">${svgIcon('wallet', 16)} Nạp tiền vào ví</a>`
+            : `<button type="button" onclick="openAuthModal('login')" class="lg-btn lg-btn-ghost" style="padding:14px 22px;font-size:14.5px;">Đăng nhập tài khoản</button>`}
+        </div>
+
+        <div class="lg-trust-row">
+          <span class="lg-trust-item">${svgIcon('check', 15)} Không cần phần mềm thứ 3</span>
+          <span class="lg-trust-item">${svgIcon('check', 15)} Tự động mở khóa sau chuyển khoản</span>
+          <span class="lg-trust-item">${svgIcon('check', 15)} Kích hoạt lại miễn phí trọn đời</span>
         </div>
       </div>
 
-      <div class="phone-stage" data-reveal>
-        <div class="mode-switch">
-          <button type="button" id="pvStdBtn" onclick="setPhonePreview('standard')">Chính Chủ (${escapeHtml(stdPrice)})</button>
-          <button type="button" class="active" id="pvFullBtn" onclick="setPhonePreview('full')">60s Full (${escapeHtml(fullPrice)})</button>
+      <div class="lg-showcase lg-reveal">
+        <div class="lg-seg-wrap" role="tablist" aria-label="Xem trước tính năng hai gói">
+          <button type="button" class="lg-seg-btn" id="prevStdBtn" onclick="switchLocketShowcase('std')">Chính Chủ (${escapeHtml(formatVnd(stdPrice))})</button>
+          <button type="button" class="lg-seg-btn active" id="prevFullBtn" onclick="switchLocketShowcase('full')">60s Full (${escapeHtml(formatVnd(fullPrice))})</button>
         </div>
-        <div class="phone-shell">
-          <div class="phone-screen">
-            <div class="phone-notch"><i></i></div>
-            <div class="phone-viewfinder">
-              <div class="vf-badge" id="pvBadge">GOLD · 60s VIDEO</div>
-              <div class="vf-caption" id="pvCaption">✨ Locket Gold Full</div>
+
+        <div class="lg-stage">
+          <div class="lg-float-chip lg-float-left">
+            <span style="color:var(--gold);display:inline-flex;">${svgIcon('crown', 15)}</span>
+            <span id="floatTopText">Huy hiệu Gold chính thức</span>
+          </div>
+
+          <div class="lg-device">
+            <div class="lg-screen">
+              <div class="lg-statusbar">
+                <span>09:41</span>
+                <div class="lg-island"><div class="lg-lens"></div></div>
+                <span>5G</span>
+              </div>
+
+              <div class="lg-app-topbar">
+                <div class="lg-app-user">
+                  ${renderLocketBrandMark(22)}
+                  <span>@locket.gold</span>
+                </div>
+                <span class="lg-gold-pill-badge">
+                  ${svgIcon('heart', 10)}
+                  <span id="pvBadge">GOLD · 60S FULL</span>
+                </span>
+              </div>
+
+              <div class="lg-viewfinder">
+                <div class="lg-vf-aurora"></div>
+                <div class="lg-vf-head">
+                  <span class="lg-vf-timer" id="pvTimer">00:60 · CÓ TIẾNG</span>
+                  <span class="lg-vf-music" id="pvMusic">${svgIcon('music', 11)} Đang phát</span>
+                </div>
+
+                <div class="lg-vf-center">
+                  <div class="lg-mini-frames" id="pvPhotobooth">
+                    <div class="lg-mini-cell" style="background:linear-gradient(135deg,#f6c453,#d97706);"></div>
+                    <div class="lg-mini-cell" style="background:linear-gradient(135deg,#fb7185,#e11d48);"></div>
+                    <div class="lg-mini-cell" style="background:linear-gradient(135deg,#2dd4bf,#0f766e);"></div>
+                    <div class="lg-mini-cell" style="background:linear-gradient(135deg,#a78bfa,#6d28d9);"></div>
+                  </div>
+                  <div class="lg-vf-caption" id="pvCaption">
+                    ${svgIcon('sparkle', 13)}
+                    <span id="pvCapText">Golden Hour · Caption sắc màu</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg-shutter-bar">
+                <div class="lg-app-tool" id="pvToolLeft">
+                  ${svgIcon('video', 16)}
+                  <span>Thư viện Video</span>
+                </div>
+                <div class="lg-shutter-btn"><div class="lg-shutter-core"></div></div>
+                <div class="lg-app-tool" id="pvToolRight">
+                  ${svgIcon('grid', 16)}
+                  <span>Photobooth</span>
+                </div>
+              </div>
             </div>
-            <div class="phone-controls">
-              <span style="font-size:11.5px;color:var(--muted);font-weight:600;" id="pvLeft">Thư viện Video</span>
-              <div class="phone-shutter"><span></span></div>
-              <span style="font-size:11.5px;color:var(--gold-bright);font-weight:600;" id="pvRight">Photobooth</span>
-            </div>
+          </div>
+
+          <div class="lg-float-chip lg-float-right">
+            <span style="color:var(--emerald);display:inline-flex;">${svgIcon('sparkle', 15)}</span>
+            <span id="floatBotText">Photobooth &amp; Caption màu</span>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="pricing">
-      <div class="sec-head" data-reveal>
-        <span class="lg-pill">Bảng Giá Minh Bạch</span>
-        <h2>2 Gói Quyền Lợi Rõ Ràng</h2>
-        <p>Thanh toán một lần bằng số dư ví hoặc quét VietQR MB Bank, mở khóa nhập @username ngay lập tức.</p>
+    <section class="lg-sec lg-reveal" id="pricing">
+      <div class="lg-sec-head">
+        <div>
+          <h2>Chọn gói Locket Gold</h2>
+          <p>Mua 1 lần, dùng mãi mãi — đầy đủ quyền lợi Locket Gold chính thức.</p>
+        </div>
+        ${user
+          ? `<a href="/topup" class="lg-btn lg-btn-emerald">${svgIcon('wallet', 15)} Ví của bạn: ${escapeHtml(formatVnd(user.balance || 0))}</a>`
+          : `<button type="button" class="lg-btn lg-btn-ghost" onclick="openAuthModal('register')">Tạo tài khoản nhanh</button>`}
       </div>
 
-      <div class="pricing-grid">
-        <article class="lg-card plan-card" data-reveal>
-          <span class="plan-ribbon em">Gói 01 · Chính Chủ Ổn Định</span>
-          <h3 class="plan-name">Locket Gold Chính Chủ</h3>
-          <p class="plan-sub">Giữ nguyên trải nghiệm camera 3 giây chuẩn app, mở đầy đủ quyền lợi Gold chính thức, mượt &amp; mát máy.</p>
-          <div class="plan-price-row">
-            <span class="plan-price">${escapeHtml(stdPrice)}</span>
-            <span class="plan-price-meta">Mua 1 lần · Dùng mãi mãi<br>Tối đa ${stdMax} Username / ${stdMax} Thiết bị</span>
+      <div class="lg-pricing">
+        <article class="lg-card lg-plan lg-plan-std">
+          <div class="lg-plan-top">
+            <span class="lg-plan-badge lg-badge-std">Gói 01 · Chính Chủ</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:700;">Tối đa ${stdMax} Username</span>
           </div>
-          <ul class="plan-list">
-            <li><span class="chk chk-em">✓</span><span>Hỗ trợ tối đa <strong>${stdMax} Username / ${stdMax} Thiết bị</strong></span></li>
-            <li><span class="chk chk-em">✓</span><span>Không cần App hay phần mềm thứ 3 (chỉ cài 1 hồ sơ cấu hình)</span></li>
-            <li><span class="chk chk-em">✓</span><span>Quay video chuẩn 3 giây gốc &amp; đăng ảnh từ thư viện</span></li>
-            <li><span class="chk chk-em">✓</span><span>Huy hiệu Locket Gold trên hồ sơ (tùy chỉnh bật / tắt)</span></li>
-            <li><span class="chk chk-em">✓</span><span>Đổi Icon app &amp; Theme Locket độc quyền trong cài đặt</span></li>
-            <li><span class="chk chk-em">✓</span><span>Xem được ai đã xem Locket của bạn</span></li>
-            <li><span class="chk chk-em">✓</span><span>Kết bạn không giới hạn &amp; chế độ Bạn thân / Streak</span></li>
-            <li><span class="chk chk-em">✓</span><span>Ẩn quảng cáo &amp; gửi phụ đề / caption dài hơn</span></li>
-            <li><span class="chk chk-em">✓</span><span>Kích hoạt lại miễn phí trọn đời trên web</span></li>
+          <h3>Locket Gold Chính Chủ</h3>
+          <p class="lg-plan-desc">Giữ trải nghiệm quay 3 giây chuẩn mặc định &amp; đăng ảnh từ thư viện, mở khóa toàn bộ quyền riêng tư và giao diện Locket Gold.</p>
+          <div class="lg-price-row">
+            <span class="lg-price">${escapeHtml(formatVnd(stdPrice))}</span>
+            <span class="lg-price-sub">Mua 1 lần · Dùng mãi mãi</span>
+          </div>
+          <ul class="lg-feat-list">
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ tối đa <strong>${stdMax} Username / ${stdMax} Thiết bị</strong></span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không cần phần mềm thứ 3</strong></span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Huy hiệu <strong>Locket Gold</strong> chính thức trên trang cá nhân</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Quay video <strong>3 giây</strong> chuẩn app &amp; đăng ảnh từ thư viện</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Đổi biểu tượng ứng dụng &amp; giao diện Locket Gold độc quyền</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Xem danh sách bạn bè đã xem Locket của bạn</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không giới hạn kết bạn</strong> &amp; chế độ Bạn thân</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Ẩn quảng cáo lịch sử &amp; viết caption dài hơn</span></li>
           </ul>
-          <button type="button" class="lg-btn lg-btn-emerald" style="width:100%;padding:14px;" onclick="handleSelectPlan('standard', ${Number(siteConfig.stdPrice)})">
-            Mua Gói Chính Chủ · ${escapeHtml(stdPrice)}
-          </button>
+          <button type="button" class="lg-btn lg-btn-emerald" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('standard', ${stdPrice})">Mua Locket Gold Chính Chủ · ${escapeHtml(formatVnd(stdPrice))}</button>
         </article>
 
-        <article class="lg-card plan-card featured" data-reveal>
-          <span class="plan-ribbon gd">Gói 02 · Quay 60s &amp; Full Tính Năng</span>
-          <h3 class="plan-name">Locket Gold 60s + Full Features</h3>
-          <p class="plan-sub">Bản đầy đủ quyền lực nhất: quay &amp; đăng video lên tới 60 giây có tiếng, Photobooth &amp; Caption sắc màu.</p>
-          <div class="plan-price-row">
-            <span class="plan-price">${escapeHtml(fullPrice)}</span>
-            <span class="plan-price-meta">Gói độc lập · Dùng trọn đời<br>Tối đa ${fullMax} Username / ${fullMax} Thiết bị</span>
+        <article class="lg-card lg-card-featured lg-plan lg-plan-featured">
+          <div class="lg-plan-top">
+            <span class="lg-plan-badge lg-badge-full">${svgIcon('crown', 13)} Gói 02 · Nâng Cao</span>
+            <span style="font-size:12px;color:var(--gold);font-weight:700;">Tối đa ${fullMax} Username</span>
           </div>
-          <ul class="plan-list">
-            <li><span class="chk chk-gd">✓</span><span>Hỗ trợ tối đa <strong>${fullMax} Username / ${fullMax} Thiết bị</strong> (gói độc lập)</span></li>
-            <li><span class="chk chk-gd">✓</span><span>Bao gồm <strong>toàn bộ quyền lợi</strong> của Gói Chính Chủ</span></li>
-            <li><span class="chk chk-gd">✓</span><span>Quay &amp; đăng video độ dài lên tới <strong>60 giây</strong> mượt mà</span></li>
-            <li><span class="chk chk-gd">✓</span><span>Đăng video &amp; ảnh từ thư viện có mic và âm thanh rõ nét</span></li>
-            <li><span class="chk chk-gd">✓</span><span>Mở khóa trọn bộ khung Photobooth &amp; bộ sticker đa dạng</span></li>
-            <li><span class="chk chk-gd">✓</span><span>Mở khóa trọn bộ hiệu ứng Camera &amp; bộ lọc màu độc quyền</span></li>
-            <li><span class="chk chk-gd">✓</span><span>Mở khóa kho mẫu Caption sắc màu &amp; hỗ trợ chèn nhạc</span></li>
-            <li><span class="chk chk-gd">✓</span><span>Máy chủ tốc độ cao riêng biệt — ổn định 24/7 trên Wi-Fi &amp; 4G/5G</span></li>
+          <h3>Locket Gold 60s + Full Features</h3>
+          <p class="lg-plan-desc">Mở rộng tối đa sức mạnh sáng tạo trên Locket: quay &amp; đăng video 60 giây có tiếng, Photobooth, bộ lọc màu và bộ caption sắc màu.</p>
+          <div class="lg-price-row">
+            <span class="lg-price">${escapeHtml(formatVnd(fullPrice))}</span>
+            <span class="lg-price-sub">Trọn bộ tính năng · Dùng mãi mãi</span>
+          </div>
+          <ul class="lg-feat-list">
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ tối đa <strong>${fullMax} Username / ${fullMax} Thiết bị</strong></span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không cần phần mềm thứ 3</strong></span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bao gồm <strong>100% quyền lợi</strong> của gói Chính Chủ</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Quay &amp; đăng video từ thư viện dài tới <strong>60 giây</strong></span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ <strong>âm thanh &amp; thu mic rõ nét</strong> cho video Locket</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bộ lọc màu nổi bật &amp; khung <strong>Photobooth 4 ô</strong> Hàn Quốc</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Mở khóa bộ <strong>caption sắc màu</strong> &amp; khung chữ trang trí</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bảo lưu trọn đời, kích hoạt lại bất cứ lúc nào</span></li>
           </ul>
-          <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:14px;" onclick="handleSelectPlan('full', ${Number(siteConfig.fullPrice)})">
-            Mua Gói 60s Full · ${escapeHtml(fullPrice)}
-          </button>
+          <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('full', ${fullPrice})">Mua Locket Gold 60s Full · ${escapeHtml(formatVnd(fullPrice))}</button>
         </article>
       </div>
     </section>
 
-    <section id="compare">
-      <div class="sec-head" data-reveal>
-        <span class="lg-pill">So Sánh Nhanh</span>
-        <h2>Khác Biệt Giữa 2 Gói</h2>
-      </div>
-      <div class="lg-card cmp-box" data-reveal>
-        <table class="cmp-table">
-          <thead>
-            <tr>
-              <th>Tính năng</th>
-              <th>Chính Chủ (${escapeHtml(stdPrice)})</th>
-              <th style="color:var(--gold-bright);">60s Full (${escapeHtml(fullPrice)})</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Số Username / Thiết bị hỗ trợ</td><td>Tối đa ${stdMax} Username</td><td>Tối đa ${fullMax} Username</td></tr>
-            <tr><td>Thời lượng quay &amp; đăng video</td><td>Chuẩn 3 giây mặc định</td><td style="color:var(--gold-bright);font-weight:700;">Lên tới 60 giây có âm thanh</td></tr>
-            <tr><td>Up video từ thư viện có tiếng</td><td>Chỉ up ảnh thư viện</td><td style="color:var(--emerald);font-weight:700;">Có (hỗ trợ video + tiếng)</td></tr>
-            <tr><td>Photobooth, Khung &amp; Sticker</td><td>Theo app gốc</td><td style="color:var(--emerald);font-weight:700;">Mở khóa đầy đủ kho khung &amp; sticker</td></tr>
-            <tr><td>Bộ mẫu Caption sắc màu</td><td>Theo app gốc</td><td style="color:var(--emerald);font-weight:700;">Mở khóa kho mẫu sắc màu &amp; nhạc</td></tr>
-            <tr><td>Huy hiệu Gold, Icon, Theme, Ai đã xem, Không giới hạn bạn bè</td><td style="color:var(--emerald);">Đầy đủ</td><td style="color:var(--emerald);">Đầy đủ</td></tr>
-            <tr><td>Tải lại hồ sơ trên web</td><td>Miễn phí trọn đời</td><td>Miễn phí trọn đời</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="guide">
-      <div class="sec-head" data-reveal>
-        <span class="lg-pill">3 Bước Đơn Giản</span>
-        <h2>Kích Hoạt Trong 1 Phút</h2>
-      </div>
-      <div class="steps-grid">
-        <div class="lg-card step-card" data-reveal>
-          <span class="step-num">BƯỚC 01</span>
-          <h3>Nạp ví hoặc quét QR</h3>
-          <p>Đăng ký tài khoản nhanh, nạp tiền qua VietQR MB Bank (mã QR tự gia hạn mỗi 5 phút) hoặc thanh toán trực tiếp đơn hàng.</p>
+    <section class="lg-sec lg-reveal" id="compare">
+      <div class="lg-sec-head">
+        <div>
+          <h2>So sánh tính năng trong Locket</h2>
+          <p>Khác biệt rõ ràng giữa bản Chính Chủ và bản 60s Full Features.</p>
         </div>
-        <div class="lg-card step-card" data-reveal>
-          <span class="step-num">BƯỚC 02</span>
-          <h3>Nhập @username Locket</h3>
-          <p>Ngay khi thanh toán hoàn tất, ô nhập @username mở khóa để bạn gắn vào đơn hàng và tải xuống hồ sơ iOS.</p>
-        </div>
-        <div class="lg-card step-card" data-reveal>
-          <span class="step-num">BƯỚC 03</span>
-          <h3>Cài hồ sơ &amp; Tin cậy</h3>
-          <p>Vào Cài đặt iPhone &rarr; Đã tải về hồ sơ &rarr; Cài đặt &rarr; Giới thiệu &rarr; Cài đặt tin cậy chứng chỉ và mở lại Locket.</p>
+      </div>
+      <div class="lg-card lg-table-card">
+        <div style="overflow-x:auto;">
+          <table class="lg-table">
+            <thead>
+              <tr>
+                <th>Tính năng trong Locket</th>
+                <th>Chính Chủ (${escapeHtml(formatVnd(stdPrice))})</th>
+                <th>60s Full (${escapeHtml(formatVnd(fullPrice))})</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Không cần phần mềm thứ 3</td><td style="color:var(--emerald);font-weight:700;">Có</td><td style="color:var(--gold);font-weight:700;">Có</td></tr>
+              <tr><td>Số lượng sử dụng</td><td>Tối đa ${stdMax} Username</td><td>Tối đa ${fullMax} Username</td></tr>
+              <tr><td>Huy hiệu Locket Gold trên hồ sơ</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
+              <tr><td>Đổi Icon app &amp; giao diện Locket Gold</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
+              <tr><td>Xem danh sách ai đã xem Locket</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
+              <tr><td>Kết bạn không giới hạn &amp; Bạn thân</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
+              <tr><td>Ẩn quảng cáo lịch sử &amp; caption dài</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
+              <tr><td>Quay &amp; đăng video từ thư viện 60 giây có tiếng</td><td style="color:var(--muted);">Quay 3s &amp; up ảnh</td><td style="color:var(--gold);font-weight:700;">Quay &amp; up video 60s có mic</td></tr>
+              <tr><td>Photobooth 4 ô &amp; Bộ lọc màu nổi bật</td><td style="color:var(--muted);">Mặc định</td><td style="color:var(--gold);font-weight:700;">Trọn bộ</td></tr>
+              <tr><td>Bộ caption sắc màu &amp; mẫu trang trí</td><td style="color:var(--muted);">Mặc định</td><td style="color:var(--gold);font-weight:700;">Mở khóa đầy đủ</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <footer class="lg-footer">
-      <div>© 2026 LocketGold.vn — Hệ thống kích hoạt &amp; quản lý hồ sơ Locket Gold tự động.</div>
-      <div>Thanh toán an toàn qua MB Bank VietQR · Tải lại miễn phí trọn đời</div>
+    <section class="lg-sec lg-reveal" id="guide">
+      <div class="lg-sec-head">
+        <div>
+          <h2>Quy trình nhận Locket Gold</h2>
+          <p>Ba bước đơn giản, tự động hoàn toàn trong vài giây.</p>
+        </div>
+      </div>
+      <div class="lg-steps">
+        <div class="lg-card lg-step-card">
+          <div class="lg-step-num">01</div>
+          <h4 style="margin:0 0 8px;font-size:17px;">Đăng ký &amp; chọn gói</h4>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">Tạo nhanh tài khoản bằng tên đăng nhập để lưu lịch sử đơn và kích hoạt lại khi đổi máy.</p>
+        </div>
+        <div class="lg-card lg-step-card">
+          <div class="lg-step-num">02</div>
+          <h4 style="margin:0 0 8px;font-size:17px;">Quét VietQR MB Bank</h4>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">Chuyển khoản đúng nội dung đơn hàng hoặc trừ từ ví. Hệ thống tự động xác nhận ngay.</p>
+        </div>
+        <div class="lg-card lg-step-card">
+          <div class="lg-step-num">03</div>
+          <h4 style="margin:0 0 8px;font-size:17px;">Nhập @username &amp; dùng</h4>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);">Điền đúng tên tài khoản Locket của bạn để hoàn tất mở khóa ngay trong vài chạm.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lg-foot">
+      <div>© ${new Date().getFullYear()} Locket Gold · Mở khóa trọn vẹn tính năng cao cấp.</div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;">
+        <a href="/#pricing">Bảng giá</a>
+        <a href="/#compare">Tính năng</a>
+        ${user ? '<a href="/topup">Nạp ví</a><a href="/orders">Đơn hàng</a>' : '<a href="javascript:void(0)" onclick="openAuthModal(\'login\')">Đăng nhập</a>'}
+      </div>
     </footer>
   </main>
 
+  <script>window.__LG_USER__ = ${user ? JSON.stringify({ username: user.username, balance: Number(user.balance || 0) }) : 'null'};</script>
   ${renderAuthModalAndBaseJs()}
   <script>
-    function setPhonePreview(mode) {
-      const isFull = mode === 'full';
-      document.getElementById('pvStdBtn').classList.toggle('active', !isFull);
-      document.getElementById('pvFullBtn').classList.toggle('active', isFull);
-      document.getElementById('pvBadge').textContent = isFull ? 'GOLD · 60s VIDEO' : 'GOLD · CHÍNH CHỦ';
-      document.getElementById('pvCaption').textContent = isFull ? '✨ Locket Gold Full' : '💛 Locket Gold Badge';
-      document.getElementById('pvLeft').textContent = isFull ? 'Thư viện Video' : 'Chỉ Up Ảnh';
-      document.getElementById('pvRight').textContent = isFull ? 'Photobooth' : 'Camera 3s';
+    function switchLocketShowcase(mode) {
+      var isFull = mode === 'full';
+      document.getElementById('prevStdBtn').classList.toggle('active', !isFull);
+      document.getElementById('prevFullBtn').classList.toggle('active', isFull);
+      document.getElementById('pvBadge').textContent = isFull ? 'GOLD · 60S FULL' : 'GOLD · CHÍNH CHỦ';
+      document.getElementById('pvTimer').textContent = isFull ? '00:60 · CÓ TIẾNG' : '00:03 · CHUẨN APP';
+      document.getElementById('pvMusic').style.display = isFull ? 'inline-flex' : 'none';
+      var pb = document.getElementById('pvPhotobooth');
+      if (pb) {
+        pb.style.opacity = isFull ? '1' : '0';
+        pb.style.transform = isFull ? 'scale(1)' : 'scale(0.92)';
+      }
+      document.getElementById('pvCapText').textContent = isFull ? 'Golden Hour · Caption sắc màu' : 'Locket Gold · Lưu giữ khoảnh khắc';
+      document.getElementById('pvToolLeft').innerHTML = isFull ? ${JSON.stringify(svgIcon('video', 16))} + '<span>Video 60s</span>' : ${JSON.stringify(svgIcon('heart', 16))} + '<span>Đăng ảnh</span>';
+      document.getElementById('pvToolRight').innerHTML = isFull ? ${JSON.stringify(svgIcon('grid', 16))} + '<span>Photobooth</span>' : ${JSON.stringify(svgIcon('crown', 16))} + '<span>Đổi Icon</span>';
+      document.getElementById('floatTopText').textContent = isFull ? 'Video 60s + Âm thanh rõ' : 'Huy hiệu Gold chính thức';
+      document.getElementById('floatBotText').textContent = isFull ? 'Photobooth & Caption màu' : 'Tối đa ' + ${stdMax} + ' Username';
+    }
+    if (location.search.indexOf('auth=login') >= 0 && !window.__LG_USER__) {
+      openAuthModal('login');
     }
   </script>
 </body>
@@ -701,113 +1158,108 @@ export function renderStorefrontHome({ user = null, siteConfig }) {
 }
 
 export function renderTopupPage({ user, topup, transactions = [], siteConfig }) {
-  const qrUrl = buildMbQrUrl({
-    bankCode: siteConfig.bankCode,
-    bankAccount: siteConfig.bankAccount,
-    bankOwner: siteConfig.bankOwner,
-    amount: topup.suggestedAmount,
-    addInfo: topup.topupCode,
-  });
+  const bankAcc = siteConfig?.bankAccount || '0589822346';
+  const bankOwner = siteConfig?.bankOwner || 'PHAN THANH DAT';
+  const amounts = [20000, 30000, 50000, 100000, 200000];
+  const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(siteConfig?.bankCode || 'MB')}-${encodeURIComponent(bankAcc)}-compact2.png?amount=${encodeURIComponent(topup.suggestedAmount)}&addInfo=${encodeURIComponent(topup.topupCode)}&accountName=${encodeURIComponent(bankOwner)}&n=${Number(topup.qrNonce || 1)}`;
 
-  return `${renderSharedHead('Nạp Tiền MB Bank Tự Động — LocketGold.vn')}
-  <script>window.__LG_USER__ = ${JSON.stringify({ username: user.username, balance: Number(user.balance || 0) })};</script>
-  <style>
-    .topup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; padding: 36px 0 64px; align-items: start; }
-    .qr-box { background: #fff; border-radius: 18px; padding: 14px; max-width: 265px; margin: 14px auto; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
-    .qr-box img { width: 100%; display: block; border-radius: 10px; }
-    .amt-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-    .amt-btn { padding: 8px 14px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--line-strong); font-size: 13px; font-weight: 700; }
-    .amt-btn.active { background: rgba(240,196,90,0.18); border-color: var(--gold); color: var(--gold-bright); }
-    .bank-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
-    .bank-row:last-child { border-bottom: none; }
-    .bank-val { font-family: var(--mono); font-weight: 700; }
-    .timer-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; font-family: var(--mono); background: rgba(240,196,90,0.14); color: var(--gold-bright); border: 1px solid rgba(240,196,90,0.32); }
-    @media (max-width: 860px) { .topup-grid { grid-template-columns: 1fr; } }
-  </style>
-  ${renderNavbar(user, siteConfig)}
+  return `<!DOCTYPE html>
+<html lang="vi">
+${renderSharedHead('Nạp tiền vào ví — Locket Gold')}
+<body>
+  <div class="lg-ambient" aria-hidden="true"></div>
+  <div class="lg-dots" aria-hidden="true"></div>
+  ${renderNavbar(user)}
 
-  <main class="lg-wrap topup-grid">
-    <section class="lg-card" style="padding:26px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-        <div>
-          <h1 style="font-size:22px;font-weight:800;">Nạp Tiền MB Bank 24/7</h1>
-          <p style="font-size:13px;color:var(--muted);">Số dư hiện có: <strong style="color:var(--emerald);font-family:var(--mono);" id="curBalVal">${formatVnd(user.balance || 0)}</strong></p>
-        </div>
-        <span class="timer-pill" id="topupTimerBadge">QR còn: <span id="topupCountdown">05:00</span></span>
-      </div>
+  <main class="lg-wrap" style="padding-top:34px;padding-bottom:64px;max-width:980px;">
+    <style>
+      .top-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+      .qr-box { padding:16px; border-radius:20px; background:#ffffff; display:inline-block; box-shadow:0 16px 40px rgba(0,0,0,0.22); }
+      .qr-box img { width:260px; max-width:100%; display:block; border-radius:10px; }
+      .kv-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+      .amt-grid { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+      .timer-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:rgba(246,196,83,0.14); border:1px solid var(--line-strong); color:var(--gold); font-size:12px; font-weight:800; font-family:var(--font-mono); }
+      @media (max-width:860px) { .top-grid { grid-template-columns:1fr; } }
+    </style>
 
-      <div class="amt-presets">
-        <button type="button" class="amt-btn ${topup.suggestedAmount === 20000 ? 'active' : ''}" onclick="createNewTopupAmt(20000)">20.000 đ</button>
-        <button type="button" class="amt-btn ${topup.suggestedAmount === 30000 ? 'active' : ''}" onclick="createNewTopupAmt(30000)">30.000 đ</button>
-        <button type="button" class="amt-btn ${topup.suggestedAmount === 50000 ? 'active' : ''}" onclick="createNewTopupAmt(50000)">50.000 đ</button>
-        <button type="button" class="amt-btn ${topup.suggestedAmount === 100000 ? 'active' : ''}" onclick="createNewTopupAmt(100000)">100.000 đ</button>
-      </div>
-
-      <div class="qr-box">
-        <img id="topupQrImg" src="${escapeHtml(qrUrl)}" alt="MB Bank Topup QR" />
-      </div>
-
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
       <div>
-        <div class="bank-row"><span>Ngân hàng</span><span class="bank-val">MB Bank (${escapeHtml(siteConfig.bankCode)})</span></div>
-        <div class="bank-row"><span>Số tài khoản</span><span class="bank-val">${escapeHtml(siteConfig.bankAccount)}</span></div>
-        <div class="bank-row"><span>Chủ tài khoản</span><span class="bank-val">${escapeHtml(siteConfig.bankOwner)}</span></div>
-        <div class="bank-row"><span>Số tiền gợi ý</span><span class="bank-val" id="topupAmtLbl" style="color:var(--gold-bright);">${formatVnd(topup.suggestedAmount)}</span></div>
-        <div class="bank-row"><span>Nội dung CK (tự cộng tiền)</span><span class="bank-val" id="topupCodeLbl" style="color:var(--emerald);">${escapeHtml(topup.topupCode)}</span></div>
+        <h1 style="margin:0 0 4px;font-size:28px;font-weight:800;">Nạp tiền vào ví tài khoản</h1>
+        <div style="font-size:14px;color:var(--muted);">Tài khoản: <strong>${escapeHtml(user.username)}</strong> · Số dư hiện có: <strong style="color:var(--emerald);">${escapeHtml(formatVnd(user.balance || 0))}</strong></div>
       </div>
+      <div style="display:flex;gap:8px;">
+        <a href="/orders" class="lg-btn lg-btn-ghost">Đơn hàng</a>
+        <a href="/" class="lg-btn lg-btn-gold">Chọn gói ngay</a>
+      </div>
+    </div>
 
-      <div style="margin-top:12px;padding:11px 13px;border-radius:12px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.25);font-size:12.5px;color:#c7f9e5;">
-        Chuyển đúng nội dung <strong id="topupCodeInline">${escapeHtml(topup.topupCode)}</strong> (bao nhiêu tiền ngân hàng báo về hệ thống cộng đúng bấy nhiêu vào ví). Hết <strong>5 phút</strong> mã QR tự đổi mã mới không cần bấm lại.
-      </div>
-    </section>
+    <div class="top-grid">
+      <section class="lg-card" style="padding:26px;text-align:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <strong style="font-size:16px;">Quét mã QR MB Bank</strong>
+          <span class="timer-pill" id="topupTimerBadge">QR còn: <span id="topupCountdown">05:00</span></span>
+        </div>
+        <div class="qr-box"><img id="topupQrImg" src="${qrUrl}" alt="VietQR MB Bank" /></div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:12px;">
+          Mỗi mã QR có hiệu lực 5 phút và tự động tạo mã mới khi hết giờ. Chuyển đúng nội dung bên phải để hệ thống cộng tiền tức thì.
+        </div>
+      </section>
 
-    <section class="lg-card" style="padding:26px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-        <h2 style="font-size:18px;font-weight:800;">Biến động Số dư ví</h2>
-        <a href="/#pricing" class="lg-btn lg-btn-gold" style="padding:8px 14px;font-size:12.5px;">Mua gói bằng ví</a>
-      </div>
-      <div id="txListBox" style="display:grid;gap:10px;">
-        ${transactions.length ? transactions.map((t) => {
-          const pos = Number(t.amount) > 0;
-          return `<div style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.035);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <div>
-              <div style="font-weight:700;font-size:13.5px;">${escapeHtml(t.note || t.txType)}</div>
-              <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(t.txCode)} · ${escapeHtml(String(t.createdAt || '').slice(0, 16).replace('T', ' '))}</div>
-            </div>
-            <div style="text-align:right;font-family:var(--mono);">
-              <strong style="color:${pos ? 'var(--emerald)' : 'var(--rose)'};">${pos ? '+' : ''}${formatVnd(t.amount)}</strong>
-              <div style="font-size:11px;color:var(--muted);">Còn: ${formatVnd(t.balanceAfter)}</div>
-            </div>
-          </div>`;
-        }).join('') : '<div style="color:var(--muted);font-size:13px;">Chưa có giao dịch ví nào. Quét QR bên cạnh hoặc nhờ Admin cộng số dư.</div>'}
-      </div>
+      <section class="lg-card" style="padding:26px;">
+        <h3 style="margin:0 0 12px;font-size:17px;">Chọn mệnh giá nạp gợi ý</h3>
+        <div class="amt-grid">
+          ${amounts.map((a) => `<button type="button" class="lg-btn lg-btn-ghost" style="padding:8px 14px;" onclick="createNewTopupAmt(${a})">${escapeHtml(formatVnd(a))}</button>`).join('')}
+        </div>
+        <div class="kv-row"><span style="color:var(--muted);">Ngân hàng</span><strong>MB Bank Quân Đội</strong></div>
+        <div class="kv-row"><span style="color:var(--muted);">Số tài khoản</span><strong style="font-family:var(--font-mono);font-size:15px;">${escapeHtml(bankAcc)}</strong></div>
+        <div class="kv-row"><span style="color:var(--muted);">Chủ tài khoản</span><strong>${escapeHtml(bankOwner)}</strong></div>
+        <div class="kv-row"><span style="color:var(--muted);">Số tiền gợi ý</span><strong id="topupAmtLbl" style="color:var(--gold);">${escapeHtml(formatVnd(topup.suggestedAmount))}</strong></div>
+        <div class="kv-row" style="border-bottom:none;"><span style="color:var(--muted);">Nội dung bắt buộc</span><strong id="topupCodeLbl" style="color:var(--emerald);font-family:var(--font-mono);font-size:15.5px;">${escapeHtml(topup.topupCode)}</strong></div>
+
+        <div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--emerald-soft);border:1px solid rgba(45,212,191,0.28);font-size:13px;">
+          Khi chuyển khoản ghi đúng nội dung <strong id="topupCodeInline" style="font-family:var(--font-mono);">${escapeHtml(topup.topupCode)}</strong>, tiền sẽ tự động cộng vào ví trong vài giây.
+        </div>
+      </section>
+    </div>
+
+    <section class="lg-card" style="padding:24px;margin-top:24px;">
+      <h3 style="margin:0 0 12px;font-size:17px;">Biến động số dư gần đây</h3>
+      ${transactions.length ? `<div style="overflow-x:auto;"><table class="lg-table">
+        <thead><tr><th>Thời gian</th><th>Loại</th><th>Số tiền</th><th>Số dư sau</th><th>Nội dung</th></tr></thead>
+        <tbody>${transactions.map((t) => `<tr>
+          <td>${escapeHtml(String(t.createdAt || '').slice(0, 19).replace('T', ' '))}</td>
+          <td>${escapeHtml(t.kind)}</td>
+          <td style="font-weight:700;color:${Number(t.amount) >= 0 ? 'var(--emerald)' : 'var(--gold)'};">${Number(t.amount) >= 0 ? '+' : ''}${escapeHtml(formatVnd(t.amount))}</td>
+          <td>${escapeHtml(formatVnd(t.balanceAfter))}</td>
+          <td style="color:var(--muted);">${escapeHtml(t.note)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>` : `<div style="color:var(--muted);font-size:13.5px;">Chưa có giao dịch ví nào.</div>`}
     </section>
   </main>
 
   ${renderAuthModalAndBaseJs()}
   <script>
-    let activeTopupCode = ${JSON.stringify(topup.topupCode)};
-    let topupExpiresMs = Date.parse(${JSON.stringify(topup.qrExpiresAt)}) || (Date.now() + 300000);
-    let rotatingTopup = false;
+    var activeTopupCode = ${JSON.stringify(topup.topupCode)};
+    var topupExpiresMs = Date.parse(${JSON.stringify(topup.qrExpiresAt)}) || (Date.now() + 300000);
+    var rotatingTopup = false;
 
     function fmtClock(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const m = String(Math.floor(s / 60)).padStart(2, '0');
-      const r = String(s % 60).padStart(2, '0');
-      return m + ':' + r;
+      var s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     }
 
     async function autoRotateTopupQr() {
       if (rotatingTopup) return;
       rotatingTopup = true;
       try {
-        const r = await fetch('/api/wallet/refresh-qr', {
+        var r = await fetch('/api/wallet/refresh-qr', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ topupCode: activeTopupCode, force: true }),
         });
-        const j = await r.json();
-        if (j?.ok && j.topup) applyNewTopupView(j.topup);
-      } catch {}
+        var j = await r.json();
+        if (j && j.ok && j.topup) applyNewTopupView(j.topup);
+      } catch (e) {}
       rotatingTopup = false;
     }
 
@@ -821,29 +1273,29 @@ export function renderTopupPage({ user, topup, transactions = [], siteConfig }) 
     }
 
     async function createNewTopupAmt(amt) {
-      const r = await fetch('/api/wallet/topup-qr', {
+      var r = await fetch('/api/wallet/topup-qr', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount: amt, idempotencyKey: makeIdempKey('top') }),
       });
-      const j = await r.json();
-      if (j?.ok && j.topup) applyNewTopupView(j.topup);
+      var j = await r.json();
+      if (j && j.ok && j.topup) applyNewTopupView(j.topup);
     }
 
-    setInterval(() => {
-      const remSec = Math.ceil((topupExpiresMs - Date.now()) / 1000);
+    setInterval(function() {
+      var remSec = Math.ceil((topupExpiresMs - Date.now()) / 1000);
       document.getElementById('topupCountdown').textContent = fmtClock(remSec);
       if (remSec <= 0) autoRotateTopupQr();
     }, 1000);
 
-    setInterval(async () => {
+    setInterval(async function() {
       try {
-        const r = await fetch('/api/wallet/status?code=' + encodeURIComponent(activeTopupCode));
-        const j = await r.json();
-        if (j?.ok && j.topup?.status === 'paid') {
+        var r = await fetch('/api/wallet/status?code=' + encodeURIComponent(activeTopupCode));
+        var j = await r.json();
+        if (j && j.ok && j.topup && j.topup.status === 'paid') {
           location.reload();
         }
-      } catch {}
+      } catch (e) {}
     }, 3000);
   </script>
 </body>
@@ -852,133 +1304,109 @@ export function renderTopupPage({ user, topup, transactions = [], siteConfig }) 
 
 export function renderPaymentPage({ user, order, siteConfig }) {
   const isPaid = order.status === 'paid';
-  const isFull = order.plan === 'full';
-  const planTitle = isFull ? 'Locket Gold 60s + Full Features' : 'Locket Gold Chính Chủ';
-  const qrBaseUrl = buildMbQrUrl({
-    bankCode: siteConfig.bankCode,
-    bankAccount: siteConfig.bankAccount,
-    bankOwner: siteConfig.bankOwner,
-    amount: order.amount,
-    addInfo: order.orderCode,
-  });
-  const qrUrl = `${qrBaseUrl}&n=${Number(order.qrNonce || 1)}`;
+  const planTitle = order.plan === 'full' ? 'Locket Gold 60s + Full Features' : 'Locket Gold Chính Chủ';
+  const bankAcc = siteConfig?.bankAccount || '0589822346';
+  const bankOwner = siteConfig?.bankOwner || 'PHAN THANH DAT';
+  const canPayWallet = Number(user.balance || 0) >= Number(order.amount || 0);
+  const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(siteConfig?.bankCode || 'MB')}-${encodeURIComponent(bankAcc)}-compact2.png?amount=${encodeURIComponent(order.amount)}&addInfo=${encodeURIComponent(order.orderCode)}&accountName=${encodeURIComponent(bankOwner)}&n=${Number(order.qrNonce || 1)}`;
   const boundList = Array.isArray(order.boundUsernames) ? order.boundUsernames : [];
-  const hasEnoughBal = Number(user.balance || 0) >= Number(order.amount || 0);
 
-  return `${renderSharedHead(`Thanh Toán Đơn ${order.orderCode} — LocketGold.vn`)}
-  <script>window.__LG_USER__ = ${JSON.stringify({ username: user.username, balance: Number(user.balance || 0) })};</script>
-  <style>
-    .pay-wrap { padding: 36px 0 64px; }
-    .pay-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
-    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
-    .pay-card { padding: 26px; }
-    .qr-box { background: #fff; border-radius: 18px; padding: 14px; max-width: 280px; margin: 16px auto; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
-    .qr-box img { width: 100%; display: block; border-radius: 10px; }
-    .bank-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
-    .bank-row:last-child { border-bottom: none; }
-    .bank-val { font-family: var(--mono); font-weight: 700; color: var(--text); }
-    .copy-mini { padding: 4px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 600; background: rgba(240,196,90,0.14); color: var(--gold-bright); border: 1px solid rgba(240,196,90,0.3); }
-    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
-    .status-pill.pending { background: rgba(240,196,90,0.14); color: var(--gold-bright); border: 1px solid rgba(240,196,90,0.35); }
-    .status-pill.paid { background: rgba(52,211,153,0.15); color: var(--emerald); border: 1px solid rgba(52,211,153,0.38); }
-    .locked-gate { padding: 26px; text-align: center; border-radius: 16px; background: rgba(255,255,255,0.025); border: 1px dashed var(--line-strong); }
-    .bound-chip { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; margin-top: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); }
-    .guide-mini { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 7px; }
-    @media (max-width: 860px) { .pay-grid { grid-template-columns: 1fr; } }
-  </style>
-  ${renderNavbar(user, siteConfig)}
+  return `<!DOCTYPE html>
+<html lang="vi">
+${renderSharedHead(`Đơn hàng ${order.orderCode} — Locket Gold`)}
+<body>
+  <div class="lg-ambient" aria-hidden="true"></div>
+  <div class="lg-dots" aria-hidden="true"></div>
+  ${renderNavbar(user)}
 
-  <main class="lg-wrap pay-wrap">
-    <div class="pay-head">
+  <main class="lg-wrap" style="padding-top:30px;padding-bottom:64px;max-width:1040px;">
+    <style>
+      .pay-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+      .qr-box { padding:16px; border-radius:20px; background:#ffffff; display:inline-block; box-shadow:0 16px 40px rgba(0,0,0,0.22); }
+      .qr-box img { width:260px; max-width:100%; display:block; border-radius:10px; }
+      .kv { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+      .copy-btn { border:1px solid var(--line); background:var(--bg-soft); color:var(--text); border-radius:8px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer; }
+      .locked-gate { padding:26px; text-align:center; border-radius:18px; background:var(--bg-soft); border:1px dashed var(--line-strong); }
+      .slot-pill { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px; background:var(--emerald-soft); border:1px solid rgba(45,212,191,0.34); color:var(--emerald); font-size:13px; font-weight:700; margin:4px 6px 4px 0; }
+      .timer-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:rgba(246,196,83,0.14); border:1px solid var(--line-strong); color:var(--gold); font-size:12px; font-weight:800; font-family:var(--font-mono); }
+      @media (max-width:860px) { .pay-grid { grid-template-columns:1fr; } }
+    </style>
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
       <div>
-        <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px;">Tài khoản: <strong>${escapeHtml(user.username)}</strong> · Ví: <strong style="color:var(--emerald);">${formatVnd(user.balance || 0)}</strong> · <a href="/orders" style="color:var(--gold);text-decoration:underline;">Đơn hàng của tôi</a></div>
-        <h1 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;">Đơn hàng <span style="font-family:var(--mono);color:var(--gold-bright);">${escapeHtml(order.orderCode)}</span></h1>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:4px;">Tài khoản: <strong>${escapeHtml(user.username)}</strong> · Ví: <strong style="color:var(--emerald);">${escapeHtml(formatVnd(user.balance || 0))}</strong> · <a href="/orders" style="color:var(--gold);text-decoration:underline;">Đơn hàng của tôi</a></div>
+        <h1 style="margin:0;font-size:27px;font-weight:800;">Đơn hàng <span style="color:var(--gold);font-family:var(--font-mono);">${escapeHtml(order.orderCode)}</span></h1>
       </div>
-      <div class="status-pill ${isPaid ? 'paid' : 'pending'}" id="orderStatusPill">
-        <span class="lg-dot" style="${isPaid ? '' : 'background:var(--gold);box-shadow:0 0 10px var(--gold);'}"></span>
-        <span>${isPaid ? 'Đã thanh toán · Đã mở khóa tải hồ sơ' : 'Đang chờ thanh toán · QR hết hạn tự đổi sau <span id="qrTimer" style="font-family:var(--mono);">05:00</span>'}</span>
-      </div>
+      <span class="lg-plan-badge ${isPaid ? 'lg-badge-std' : 'lg-badge-full'}" style="padding:8px 14px;font-size:13px;" id="orderStatusBadge">
+        ${isPaid ? 'Đã thanh toán · Đã mở khóa' : 'Đang chờ chuyển khoản MB Bank'}
+      </span>
     </div>
 
     <div class="pay-grid">
-      <section class="lg-card pay-card">
-        <h2 style="font-size:18px;font-weight:800;">${isPaid ? 'Thông tin giao dịch đã hoàn tất' : 'Bước 1 · Quét mã QR MB Bank hoặc dùng Số dư ví'}</h2>
-        <p style="font-size:13px;color:var(--muted);margin-top:4px;">Gói đã chọn: <strong style="color:var(--text);">${escapeHtml(planTitle)}</strong> (${order.maxUsernames} Username)</p>
+      <section class="lg-card" style="padding:26px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="margin:0;font-size:18px;">${isPaid ? 'Thông tin giao dịch' : 'Quét VietQR MB Bank'}</h3>
+          ${!isPaid ? `<span class="timer-pill">QR còn: <span id="qrTimer">05:00</span></span>` : ''}
+        </div>
 
         ${isPaid ? `
-          <div style="margin:22px 0;padding:18px;border-radius:16px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--emerald);">
-            <strong>Thanh toán thành công (${formatVnd(order.amount)})!</strong>
-            <div style="font-size:12.5px;color:#c7f9e5;margin-top:4px;">Mã đơn <span style="font-family:var(--mono);">${escapeHtml(order.orderCode)}</span> đã được kích hoạt vĩnh viễn cho tài khoản của bạn.</div>
+          <div style="padding:20px;border-radius:18px;background:var(--emerald-soft);border:1px solid rgba(45,212,191,0.34);margin-bottom:16px;">
+            <strong style="color:var(--emerald);font-size:16px;">Thanh toán thành công</strong>
+            <div style="font-size:13.5px;color:var(--text);margin-top:6px;">Số tiền ${escapeHtml(formatVnd(order.amount))} đã được xác nhận. Bạn có thể nhập username Locket ở khung bên cạnh.</div>
           </div>
+          <div class="kv"><span style="color:var(--muted);">Gói đã mua</span><strong>${escapeHtml(planTitle)}</strong></div>
+          <div class="kv"><span style="color:var(--muted);">Số lượng Username</span><strong>${boundList.length} / ${order.maxUsernames}</strong></div>
+          <div class="kv" style="border-bottom:none;"><span style="color:var(--muted);">Mã tham chiếu</span><strong style="font-family:var(--font-mono);">${escapeHtml(order.bankTxId || order.orderCode)}</strong></div>
         ` : `
-          ${hasEnoughBal ? `
-            <div style="margin:14px 0;padding:14px;border-radius:14px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.32);">
-              <div style="font-size:13px;color:#d1fae5;margin-bottom:8px;">Ví của bạn có sẵn <strong>${formatVnd(user.balance)}</strong> — đủ thanh toán đơn này ngay!</div>
-              <button type="button" class="lg-btn lg-btn-emerald" style="width:100%;" onclick="payOrderWithWallet()">Trừ ${formatVnd(order.amount)} từ Số dư ví &amp; Mở khóa ngay</button>
-            </div>
-          ` : ''}
-          <div class="qr-box">
-            <img id="orderQrImg" src="${escapeHtml(qrUrl)}" alt="VietQR MB Bank" />
+          <div style="text-align:center;margin-bottom:16px;">
+            <div class="qr-box"><img id="orderQrImg" src="${qrUrl}" alt="VietQR MB Bank" /></div>
           </div>
-          <div style="margin-top:12px;">
-            <div class="bank-row"><span>Ngân hàng</span><span class="bank-val">MB Bank (${escapeHtml(siteConfig.bankCode)})</span></div>
-            <div class="bank-row">
-              <span>Số tài khoản</span>
-              <span><span class="bank-val">${escapeHtml(siteConfig.bankAccount)}</span> <button type="button" class="copy-mini" onclick="copyText('${escapeHtml(siteConfig.bankAccount)}', this)">Copy</button></span>
-            </div>
-            <div class="bank-row"><span>Chủ tài khoản</span><span class="bank-val">${escapeHtml(siteConfig.bankOwner)}</span></div>
-            <div class="bank-row">
-              <span>Số tiền</span>
-              <span><span class="bank-val" style="color:var(--gold-bright);">${formatVnd(order.amount)}</span> <button type="button" class="copy-mini" onclick="copyText('${Math.round(order.amount)}', this)">Copy</button></span>
-            </div>
-            <div class="bank-row">
-              <span>Nội dung CK bắt buộc</span>
-              <span><span class="bank-val" style="color:var(--emerald);">${escapeHtml(order.orderCode)}</span> <button type="button" class="copy-mini" onclick="copyText('${escapeHtml(order.orderCode)}', this)">Copy</button></span>
-            </div>
+          <div class="kv"><span style="color:var(--muted);">Ngân hàng</span><strong>MB Bank Quân Đội</strong></div>
+          <div class="kv"><span style="color:var(--muted);">Số tài khoản</span><span><strong style="font-family:var(--font-mono);font-size:15px;">${escapeHtml(bankAcc)}</strong> <button type="button" class="copy-btn" onclick="copyText('${escapeHtml(bankAcc)}', this)">Copy</button></span></div>
+          <div class="kv"><span style="color:var(--muted);">Chủ tài khoản</span><strong>${escapeHtml(bankOwner)}</strong></div>
+          <div class="kv"><span style="color:var(--muted);">Số tiền</span><span><strong style="color:var(--gold);font-size:16px;">${escapeHtml(formatVnd(order.amount))}</strong> <button type="button" class="copy-btn" onclick="copyText('${order.amount}', this)">Copy</button></span></div>
+          <div class="kv" style="border-bottom:none;"><span style="color:var(--muted);">Nội dung CK</span><span><strong style="color:var(--emerald);font-family:var(--font-mono);font-size:15.5px;">${escapeHtml(order.orderCode)}</strong> <button type="button" class="copy-btn" onclick="copyText('${escapeHtml(order.orderCode)}', this)">Copy</button></span></div>
+
+          <div style="display:grid;gap:10px;margin-top:14px;">
+            ${canPayWallet ? `<button type="button" class="lg-btn lg-btn-emerald" style="width:100%;" onclick="payOrderWithWallet()">Thanh toán bằng ví (${escapeHtml(formatVnd(user.balance))})</button>` : ''}
+            <button type="button" class="lg-btn lg-btn-gold" style="width:100%;" onclick="pollOrderStatusNow(true)">Tôi đã chuyển khoản · Kiểm tra ngay</button>
           </div>
-          <div style="margin-top:14px;padding:12px;border-radius:12px;background:rgba(240,196,90,0.08);border:1px solid rgba(240,196,90,0.22);font-size:12.5px;color:var(--gold-bright);">
-            Giữ nguyên nội dung <strong>${escapeHtml(order.orderCode)}</strong>. Mã QR tự làm mới sau mỗi <strong>5 phút</strong> nếu hết hạn; hệ thống kiểm tra tự động mỗi 3 giây.
-          </div>
-          <button type="button" class="lg-btn lg-btn-ghost" style="width:100%;margin-top:12px;" onclick="pollOrderStatusNow(true)">Kiểm tra thanh toán ngay</button>
         `}
       </section>
 
-      <section class="lg-card pay-card">
-        <h2 style="font-size:18px;font-weight:800;">Bước 2 · Nhập @username &amp; Tải hồ sơ</h2>
-        <p style="font-size:13px;color:var(--muted);margin-top:4px;">Đã sử dụng: <strong id="slotCountVal">${boundList.length} / ${order.maxUsernames}</strong> Username Locket</p>
+      <section class="lg-card" style="padding:26px;">
+        <h3 style="margin:0 0 8px;font-size:18px;">Nhập @username &amp; Kích hoạt</h3>
+        <div style="font-size:13.5px;color:var(--muted);">Gói <strong>${escapeHtml(planTitle)}</strong> · Tối đa <strong>${order.maxUsernames}</strong> username</div>
 
         ${isPaid ? `
-          <form onsubmit="submitDownloadProfile(event)" style="margin-top:16px;">
+          <form onsubmit="submitDownloadProfile(event)" novalidate style="margin-top:18px;">
             <div class="lg-field">
-              <label for="locketUserInput">Username Locket của bạn (không cần @)</label>
-              <input class="lg-input" id="locketUserInput" placeholder="vd: panhtuan" autocomplete="off" required />
+              <label for="locketUserInput">Username Locket của bạn (không cần nhập @)</label>
+              <input class="lg-input" id="locketUserInput" autocomplete="off" autocapitalize="none" spellcheck="false" />
+              <div class="lg-field-err" id="locketUserErr"></div>
             </div>
-            <div class="lg-msg" id="dlMsg"></div>
-            <button type="submit" class="lg-btn lg-btn-gold" id="dlBtn" style="width:100%;padding:13px;">Tạo &amp; Tải Hồ Sơ .mobileconfig</button>
+            <button type="submit" class="lg-btn lg-btn-gold" style="width:100%;padding:13px;" id="dlBtn">Kích hoạt &amp; Tải về ngay</button>
+            <div class="lg-msg" id="dlMsg" style="margin-top:10px;"></div>
           </form>
 
-          <div id="boundListBox" style="margin-top:18px;">
-            ${boundList.length ? `<div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">Username đã kích hoạt trong đơn này:</div>` + boundList.map((u) => `
-              <div class="bound-chip">
-                <span><strong>@${escapeHtml(u)}</strong> <span style="font-size:12px;color:var(--emerald);">· Đã mở khóa</span></span>
-                <button type="button" class="lg-btn lg-btn-ghost" style="padding:7px 12px;font-size:12px;" onclick="triggerProfileDownload('${escapeHtml(u)}')">Tải lại hồ sơ</button>
-              </div>`).join('') : ''}
-          </div>
+          ${boundList.length ? `
+            <div style="margin-top:18px;">
+              <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Username đã liên kết (${boundList.length}/${order.maxUsernames}):</div>
+              <div>${boundList.map((u) => `<span class="slot-pill">@${escapeHtml(u)} <button type="button" class="copy-btn" onclick="triggerProfileDownload('${escapeHtml(u)}')">Tải lại</button></span>`).join('')}</div>
+            </div>
+          ` : ''}
 
-          <div class="guide-mini">
-            <strong style="color:var(--text);">Hướng dẫn cài đặt nhanh trên iPhone (Safari):</strong>
-            <span>1. Bấm tải <strong>.mobileconfig</strong> và chọn Cho phép.</span>
-            <span>2. Mở <strong>Cài đặt</strong> &rarr; <strong>Đã tải về hồ sơ</strong> &rarr; Cài đặt.</span>
-            <span>3. Vào <strong>Cài đặt chung</strong> &rarr; <strong>Giới thiệu</strong> &rarr; <strong>Cài đặt tin cậy chứng chỉ</strong> &rarr; Bật tin cậy hoàn toàn.</span>
-            <span>4. Đóng hẳn app Locket rồi mở lại để kích hoạt Gold.</span>
-            <div style="margin-top:6px;"><a href="/profile/ca.mobileconfig" style="color:var(--gold);text-decoration:underline;">Tải riêng hồ sơ chứng chỉ CA (.mobileconfig)</a></div>
+          <div style="margin-top:20px;padding:15px;border-radius:16px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px;color:var(--muted);">
+            <strong style="color:var(--text);">Hướng dẫn nhanh trên iPhone:</strong>
+            <div>1. Nhập đúng username Locket ở trên và ấn tải về.</div>
+            <div>2. Mở <em>Cài đặt → Đã tải về hồ sơ → Cài đặt</em> để hoàn tất kích hoạt.</div>
+            <div style="margin-top:6px;"><a href="/profile/ca.mobileconfig" style="color:var(--gold);text-decoration:underline;">Tải gói hỗ trợ bổ sung</a></div>
           </div>
         ` : `
           <div class="locked-gate" style="margin-top:18px;">
-            <div style="font-size:32px;margin-bottom:8px;">🔒</div>
-            <strong style="display:block;font-size:15px;">Ô nhập @username &amp; Tải hồ sơ đang khóa</strong>
-            <p style="font-size:13px;color:var(--muted);margin-top:6px;">
-              Vui lòng quét mã QR MB Bank hoặc thanh toán bằng số dư ví. Ngay khi hệ thống xác nhận đủ <strong>${formatVnd(order.amount)}</strong>, mục này sẽ tự mở khóa.
+            <h4 style="margin:0 0 8px;font-size:16px;color:var(--gold);">Đang khóa cho tới khi nhận đủ thanh toán</h4>
+            <p style="margin:0;font-size:13.5px;color:var(--muted);">
+              Chuyển khoản MB Bank đúng nội dung <strong style="color:var(--text);font-family:var(--font-mono);">${escapeHtml(order.orderCode)}</strong>. Trang này tự động mở khóa khung nhập username ngay sau vài giây.
             </p>
           </div>
         `}
@@ -988,13 +1416,13 @@ export function renderPaymentPage({ user, order, siteConfig }) {
 
   ${renderAuthModalAndBaseJs()}
   <script>
-    const ORDER_CODE = ${JSON.stringify(order.orderCode)};
-    const IS_PAID = ${isPaid ? 'true' : 'false'};
-    let orderQrExpiresMs = Date.parse(${JSON.stringify(order.qrExpiresAt || '')}) || (Date.now() + 300000);
-    let orderQrRefreshing = false;
+    var ORDER_CODE = ${JSON.stringify(order.orderCode)};
+    var IS_PAID = ${isPaid ? 'true' : 'false'};
+    var orderQrExpiresMs = Date.parse(${JSON.stringify(order.qrExpiresAt || '')}) || (Date.now() + 300000);
+    var orderQrRefreshing = false;
 
     function fmtQrClock(sec) {
-      const s = Math.max(0, Math.floor(sec));
+      var s = Math.max(0, Math.floor(sec));
       return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
     }
 
@@ -1002,90 +1430,114 @@ export function renderPaymentPage({ user, order, siteConfig }) {
       if (orderQrRefreshing || IS_PAID) return;
       orderQrRefreshing = true;
       try {
-        const r = await fetch('/api/orders/refresh-qr', {
+        var r = await fetch('/api/orders/refresh-qr', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ orderCode: ORDER_CODE, force: true }),
         });
-        const j = await r.json();
-        if (j?.ok && j.order) {
+        var j = await r.json();
+        if (j && j.ok && j.order) {
           orderQrExpiresMs = Date.parse(j.order.qrExpiresAt) || (Date.now() + 300000);
           if (j.qrUrl) document.getElementById('orderQrImg').src = j.qrUrl;
         }
-      } catch {}
+      } catch (e) {}
       orderQrRefreshing = false;
     }
 
     async function payOrderWithWallet() {
-      const r = await fetch('/api/orders/pay-balance', {
+      var r = await fetch('/api/orders/pay-balance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ orderCode: ORDER_CODE, idempotencyKey: makeIdempKey('paybal:' + ORDER_CODE) }),
       });
-      const j = await r.json();
+      var j = await r.json();
       if (!r.ok || !j.ok) { alert(j.error || 'Thanh toán bằng ví thất bại.'); return; }
       location.reload();
     }
 
     function copyText(text, btn) {
-      navigator.clipboard?.writeText(text).then(() => {
+      navigator.clipboard?.writeText(text).then(function() {
         if (!btn) return;
-        const old = btn.textContent;
+        var old = btn.textContent;
         btn.textContent = 'Đã copy';
-        setTimeout(() => btn.textContent = old, 1400);
-      }).catch(() => {});
+        setTimeout(function() { btn.textContent = old; }, 1400);
+      }).catch(function(){});
     }
 
     async function pollOrderStatusNow(manual) {
       try {
-        const r = await fetch('/api/orders/status?order=' + encodeURIComponent(ORDER_CODE));
-        const j = await r.json();
-        if (j?.ok && j.order?.status === 'paid') {
+        var r = await fetch('/api/orders/status?order=' + encodeURIComponent(ORDER_CODE));
+        var j = await r.json();
+        if (j && j.ok && j.order && j.order.status === 'paid') {
           location.reload();
           return;
         }
-        if (manual) alert('Hệ thống chưa nhận được giao dịch cho mã ' + ORDER_CODE + '. Vui lòng đợi 5-15 giây rồi thử lại.');
-      } catch {}
+        if (manual) alert('Hệ thống chưa nhận được giao dịch cho mã ' + ORDER_CODE + '. Vui lòng đợi vài giây rồi thử lại.');
+      } catch (e) {}
     }
+
     if (!IS_PAID) {
-      setInterval(() => {
-        const rem = Math.ceil((orderQrExpiresMs - Date.now()) / 1000);
-        const el = document.getElementById('qrTimer');
+      setInterval(function() {
+        var rem = Math.ceil((orderQrExpiresMs - Date.now()) / 1000);
+        var el = document.getElementById('qrTimer');
         if (el) el.textContent = fmtQrClock(rem);
         if (rem <= 0) autoRefreshOrderQr();
       }, 1000);
-      setInterval(() => pollOrderStatusNow(false), 3200);
+      setInterval(function() { pollOrderStatusNow(false); }, 3200);
+    }
+
+    function validateLocketUsernameField(showEmpty) {
+      var inp = document.getElementById('locketUserInput');
+      if (!inp) return true;
+      var raw = String(inp.value || '').trim().replace(/^@+/, '');
+      if (!raw) {
+        return showEmpty ? setFieldErr('locketUserInput', 'locketUserErr', 'Vui lòng nhập username Locket của bạn.') : setFieldErr('locketUserInput', 'locketUserErr', '');
+      }
+      if (/\\s/.test(raw)) return setFieldErr('locketUserInput', 'locketUserErr', 'Username Locket không được chứa khoảng trắng.');
+      if (!/^[a-zA-Z0-9._-]{2,40}$/.test(raw)) {
+        return setFieldErr('locketUserInput', 'locketUserErr', 'Username chỉ gồm chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.');
+      }
+      return setFieldErr('locketUserInput', 'locketUserErr', '');
+    }
+
+    var luInp = document.getElementById('locketUserInput');
+    if (luInp) {
+      luInp.addEventListener('input', function() { validateLocketUsernameField(false); });
     }
 
     async function triggerProfileDownload(usernameVal) {
-      const msg = document.getElementById('dlMsg');
-      const btn = document.getElementById('dlBtn');
-      const u = String(usernameVal || '').trim().replace(/^@+/, '').toLowerCase();
-      if (!u) return;
-      if (msg) { msg.className = 'lg-msg'; msg.textContent = 'Đang tạo hồ sơ cá nhân hóa cho @' + u + '...'; }
+      var msg = document.getElementById('dlMsg');
+      var btn = document.getElementById('dlBtn');
+      var u = String(usernameVal || '').trim().replace(/^@+/, '').toLowerCase();
+      if (!u || !/^[a-z0-9._-]{2,40}$/.test(u)) {
+        validateLocketUsernameField(true);
+        return;
+      }
+      if (msg) { msg.className = 'lg-msg'; msg.textContent = 'Đang tạo gói cài đặt cho @' + u + '...'; }
       if (btn) btn.disabled = true;
       try {
-        const r = await fetch('/api/profile', {
+        var r = await fetch('/api/profile', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ orderCode: ORDER_CODE, username: u }),
         });
-        const j = await r.json();
+        var j = await r.json();
         if (!r.ok || !j.ok || !j.downloadUrl) {
-          if (msg) msg.textContent = j.error || 'Không tạo được hồ sơ.';
+          if (msg) msg.textContent = j.error || 'Không tạo được gói cài đặt.';
           if (btn) btn.disabled = false;
           return;
         }
-        if (msg) { msg.className = 'lg-msg ok'; msg.textContent = 'Đã tạo hồ sơ cho @' + (j.username || u) + '! Đang tải xuống...'; }
+        if (msg) { msg.className = 'lg-msg ok'; msg.textContent = 'Đã tạo thành công cho @' + (j.username || u) + '! Đang tải xuống...'; }
         location.href = j.downloadUrl;
-        setTimeout(() => location.reload(), 1600);
+        setTimeout(function() { location.reload(); }, 1600);
       } catch (e) {
-        if (msg) msg.textContent = 'Lỗi kết nối: ' + (e?.message || 'unknown');
+        if (msg) msg.textContent = 'Lỗi kết nối: ' + (e && e.message ? e.message : 'unknown');
         if (btn) btn.disabled = false;
       }
     }
     function submitDownloadProfile(ev) {
       ev.preventDefault();
+      if (!validateLocketUsernameField(true)) return;
       triggerProfileDownload(document.getElementById('locketUserInput')?.value || '');
     }
   </script>
@@ -1095,44 +1547,47 @@ export function renderPaymentPage({ user, order, siteConfig }) {
 
 export function renderOrdersPage({ user, orders, siteConfig }) {
   const list = Array.isArray(orders) ? orders : [];
-  return `${renderSharedHead('Đơn Hàng Của Tôi — LocketGold.vn')}
-  <script>window.__LG_USER__ = ${JSON.stringify({ username: user.username, balance: Number(user.balance || 0) })};</script>
-  ${renderNavbar(user, siteConfig)}
-  <main class="lg-wrap" style="padding:36px 0 64px;">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;">
+  return `<!DOCTYPE html>
+<html lang="vi">
+${renderSharedHead('Đơn hàng của tôi — Locket Gold')}
+<body>
+  <div class="lg-ambient" aria-hidden="true"></div>
+  <div class="lg-dots" aria-hidden="true"></div>
+  ${renderNavbar(user)}
+
+  <main class="lg-wrap" style="padding-top:34px;padding-bottom:64px;max-width:960px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
       <div>
-        <h1 style="font-size:26px;font-weight:800;">Đơn hàng &amp; Hồ sơ đã mua</h1>
-        <p style="font-size:13.5px;color:var(--muted);margin-top:4px;">Tài khoản: <strong>${escapeHtml(user.username)}</strong> · Số dư ví: <strong style="color:var(--emerald);">${formatVnd(user.balance || 0)}</strong></p>
+        <h1 style="margin:0 0 4px;font-size:28px;font-weight:800;">Đơn hàng của <span style="color:var(--gold);">${escapeHtml(user.username)}</span></h1>
+        <div style="font-size:14px;color:var(--muted);">Số dư ví: <strong style="color:var(--emerald);">${escapeHtml(formatVnd(user.balance || 0))}</strong></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="/topup" class="lg-btn lg-btn-emerald">+ Nạp tiền MB Bank</a>
-        <a href="/#pricing" class="lg-btn lg-btn-gold">+ Mua thêm gói mới</a>
+      <div style="display:flex;gap:8px;">
+        <a href="/topup" class="lg-btn lg-btn-emerald">+ Nạp tiền vào ví</a>
+        <a href="/#pricing" class="lg-btn lg-btn-gold">+ Mua gói mới</a>
       </div>
     </div>
 
-    ${list.length === 0 ? `
-      <div class="lg-card" style="padding:40px;text-align:center;">
-        <h3 style="font-size:18px;font-weight:700;">Bạn chưa có đơn hàng nào</h3>
-        <p style="color:var(--muted);font-size:13.5px;margin:8px 0 18px;">Hãy nạp tiền hoặc chọn gói Chính Chủ / 60s Full để kích hoạt Locket Gold.</p>
-        <a href="/#pricing" class="lg-btn lg-btn-gold">Xem bảng giá</a>
-      </div>
-    ` : `<div style="display:grid;gap:14px;">${list.map((o) => {
+    ${list.length ? `<div style="display:grid;gap:14px;">${list.map((o) => {
       const paid = o.status === 'paid';
-      const label = o.plan === 'full' ? 'Locket Gold 60s + Full' : 'Locket Gold Chính Chủ';
+      const title = o.plan === 'full' ? 'Locket Gold 60s + Full Features' : 'Locket Gold Chính Chủ';
       const bound = Array.isArray(o.boundUsernames) ? o.boundUsernames : [];
-      return `<div class="lg-card" style="padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+      return `<article class="lg-card" style="padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
         <div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="font-family:var(--mono);font-weight:700;color:var(--gold-bright);">${escapeHtml(o.orderCode)}</span>
-            <span style="font-size:12px;padding:3px 9px;border-radius:999px;font-weight:700;${paid ? 'background:rgba(52,211,153,0.14);color:var(--emerald);' : 'background:rgba(240,196,90,0.14);color:var(--gold-bright);'}">${paid ? 'Đã thanh toán' : 'Chờ thanh toán'}</span>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+            <strong style="font-family:var(--font-mono);font-size:16px;color:var(--gold);">${escapeHtml(o.orderCode)}</strong>
+            <span class="lg-plan-badge ${paid ? 'lg-badge-std' : 'lg-badge-full'}">${paid ? 'Đã mở khóa' : 'Chờ chuyển khoản'}</span>
           </div>
-          <div style="font-weight:700;font-size:15.5px;margin-top:6px;">${escapeHtml(label)} · ${formatVnd(o.amount)}</div>
-          <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">Đã gắn: ${bound.length ? bound.map((u) => '@' + escapeHtml(u)).join(', ') : 'Chưa nhập username'} (${bound.length}/${o.maxUsernames})</div>
+          <div style="font-weight:700;font-size:15px;">${escapeHtml(title)} · ${escapeHtml(formatVnd(o.amount))}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Đã liên kết: ${bound.length}/${o.maxUsernames} username ${bound.length ? '(' + bound.map((u) => '@' + escapeHtml(u)).join(', ') + ')' : ''}</div>
         </div>
-        <a href="/payment?order=${encodeURIComponent(o.orderCode)}" class="lg-btn ${paid ? 'lg-btn-emerald' : 'lg-btn-gold'}">${paid ? 'Nhập @username / Tải hồ sơ' : 'Tiếp tục quét QR'}</a>
-      </div>`;
-    }).join('')}</div>`}
+        <a href="/payment?order=${encodeURIComponent(o.orderCode)}" class="lg-btn ${paid ? 'lg-btn-emerald' : 'lg-btn-gold'}">${paid ? 'Nhập @username / Tải lại' : 'Quét QR thanh toán'}</a>
+      </article>`;
+    }).join('')}</div>` : `<div class="lg-card" style="padding:40px;text-align:center;">
+      <p style="color:var(--muted);margin:0 0 18px;">Bạn chưa có đơn hàng nào.</p>
+      <a href="/#pricing" class="lg-btn lg-btn-gold">Xem bảng giá Locket Gold</a>
+    </div>`}
   </main>
+
   ${renderAuthModalAndBaseJs()}
 </body>
 </html>`;

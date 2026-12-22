@@ -9,7 +9,7 @@ const DEFAULT_SITE_CONFIG = Object.freeze({
   fullMaxUsers: 1,
   bankCode: 'MB',
   bankBin: '970422',
-  bankAccount: '0782771712',
+  bankAccount: '0589822346',
   bankOwner: 'PHAN THANH DAT',
   noticeText: '',
   noticeActive: false,

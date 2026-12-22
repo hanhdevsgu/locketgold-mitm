@@ -1,4 +1,4 @@
-import { escapeHtml } from './storefront.mjs';
+import { escapeHtml, LOCKET_FAVICON_URI } from './storefront.mjs';
 
 export function renderAdminLoginHtml(errMsg = '') {
   return `<!DOCTYPE html>
@@ -7,6 +7,7 @@ export function renderAdminLoginHtml(errMsg = '') {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" type="image/svg+xml" href="${LOCKET_FAVICON_URI}" />
   <title>Admin Console</title>
   <style>
     body { margin:0; min-height:100vh; display:grid; place-items:center; background:#07090d; color:#f1f5f9; font-family:-apple-system,BlinkMacSystemFont,'Be Vietnam Pro',sans-serif; padding:16px; }
@@ -53,6 +54,7 @@ export function renderAdminPanelHtml({
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" type="image/svg+xml" href="${LOCKET_FAVICON_URI}" />
   <title>Admin Console — LocketGold</title>
   <style>
     :root {
@@ -223,7 +225,7 @@ export function renderAdminPanelHtml({
       </div>
 
       <div class="adm-card">
-        <h3 style="margin:0 0 10px;font-size:16px;">Webhook MB Bank tự động (SePay / Casso / PayOS / App Noti)</h3>
+        <h3 style="margin:0 0 10px;font-size:16px;">Webhook MB Bank tự động (SePay / Casso / PayOS / Web2M / NAPAS VietQR)</h3>
         <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">
           Hỗ trợ tự động cộng tiền ví (<code style="color:var(--emerald);">NAPxxxxxx</code>) và kích hoạt đơn (<code style="color:var(--gold);">LGxxxxxx</code>) kèm chống trùng <code>bank_tx_id</code>:
         </p>
