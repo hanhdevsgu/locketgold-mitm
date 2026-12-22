@@ -2475,6 +2475,9 @@ function selectPlan(plan, triggerDownload){
       const out=document.getElementById('out');
       if(out) out.innerHTML='<div class="ok-box" style="border-color:rgba(245,158,11,.4);color:#FDE68A;background:rgba(245,158,11,.1)">✓ Đã chọn <b>'+(p==='standard'?'Gói 01 · Locket Gold Chính Chủ':'Gói 02 · Locket Gold 60s + Full Studio')+'</b> — hãy nhập @username vào ô phía trên rồi bấm Tải nhé!</div>';
     }
+  } else {
+    const out=document.getElementById('out');
+    if(out && out.textContent.includes('Đã chọn Gói')) out.innerHTML='';
   }
 }
 function cleanRh(s){
