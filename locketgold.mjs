@@ -2054,11 +2054,29 @@ function patchRemoteConfig(json, plan = 'full') {
     for (const k of ['profile_badge', 'gold_badge', 'app_icon_picker', 'camera_theme', 'unlimited_friends', 'locket_views', 'long_captions', 'remove_ads', 'streak_recovery', 'close_friends', 'camera_roll', 'custom_widget_frames']) {
       gates[k] = 'enabled';
     }
+    gates.photobooth = 'disabled';
+    gates.camera_roll_video = 'disabled';
+    gates.video_upload = 'disabled';
     e.feature_gates = JSON.stringify(gates);
     const ovGates = {};
     try { Object.assign(ovGates, JSON.parse(e.feature_gates_override || '{}')); } catch { /* bo qua */ }
     Object.assign(ovGates, gates);
     e.feature_gates_override = JSON.stringify(ovGates);
+    try {
+      const cam = (typeof e.camera === 'string') ? JSON.parse(e.camera) : (e.camera || {});
+      cam.gold_max_duration = 3;
+      cam.max_duration = 3;
+      e.camera = JSON.stringify(cam);
+    } catch { /* bo qua */ }
+    try {
+      const roll = (typeof e.camera_roll === 'string') ? JSON.parse(e.camera_roll) : (e.camera_roll || {});
+      roll.enabled = true;
+      roll.video_enabled = false;
+      roll.video_upload_enabled = false;
+      roll.gold_max_duration = 3;
+      roll.max_duration = 3;
+      e.camera_roll = JSON.stringify(roll);
+    } catch { /* bo qua */ }
     json.state = 'UPDATE';
     json.vip = true;
     json.is_gold = true;
@@ -2560,15 +2578,27 @@ function setUserPlan({ uid, username, ip, plan } = {}) {
 }
 function resolveClientPlan({ uid, username, ip } = {}) {
   const cleanUid = String(uid || '').trim();
-  if (cleanUid && userPlans.has(`uid:${cleanUid}`)) return userPlans.get(`uid:${cleanUid}`);
+  if (cleanUid) {
+    if (userPlans.has(`uid:${cleanUid}`)) return userPlans.get(`uid:${cleanUid}`);
+    if (userPlans.has(cleanUid)) return userPlans.get(cleanUid);
+  }
   const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
-  if (cleanU && userPlans.has(`user:${cleanU}`)) return userPlans.get(`user:${cleanU}`);
+  if (cleanU) {
+    if (userPlans.has(`user:${cleanU}`)) return userPlans.get(`user:${cleanU}`);
+    if (userPlans.has(cleanU)) return userPlans.get(cleanU);
+  }
   if (cleanUid && trackedUsers.has(`uid:${cleanUid}`)) {
     const tu = trackedUsers.get(`uid:${cleanUid}`);
-    if (tu?.username && userPlans.has(`user:${tu.username}`)) return userPlans.get(`user:${tu.username}`);
+    const tuName = String(tu?.username || '').toLowerCase();
+    if (tuName && userPlans.has(`user:${tuName}`)) return userPlans.get(`user:${tuName}`);
+    if (tuName && userPlans.has(tuName)) return userPlans.get(tuName);
+    if (tu?.plan === 'standard' || tu?.plan === 'full') return tu.plan;
   }
   const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
-  if (cleanIp && userPlans.has(`ip:${cleanIp}`)) return userPlans.get(`ip:${cleanIp}`);
+  if (cleanIp) {
+    if (userPlans.has(`ip:${cleanIp}`)) return userPlans.get(`ip:${cleanIp}`);
+    if (userPlans.has(cleanIp)) return userPlans.get(cleanIp);
+  }
   return 'full';
 }
 
@@ -5320,7 +5350,12 @@ function startWeb(webPort) {
             .sort((a, b) => String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')))
             .map((x) => {
               const uname = String(x.username || '').toLowerCase();
-              const resolvedPlan = (uname && userPlans.get(uname)) || (x.uid && userPlans.get(x.uid)) || (x.ip && userPlans.get(x.ip)) || x.plan || 'full';
+              const resolvedPlan =
+                (uname && (userPlans.get(`user:${uname}`) || userPlans.get(uname))) ||
+                (x.uid && (userPlans.get(`uid:${x.uid}`) || userPlans.get(x.uid))) ||
+                (x.ip && (userPlans.get(`ip:${x.ip}`) || userPlans.get(x.ip))) ||
+                x.plan ||
+                'full';
               const lastMs = x.lastSeen ? Date.parse(x.lastSeen) : 0;
               return {
                 ...x,
@@ -5418,10 +5453,19 @@ function startWeb(webPort) {
             return res.end(JSON.stringify({ ok: false, error: 'Missing target' }));
           }
           setCappedMap(userPlans, rawTarget, plan, 2000);
+          if (/^[a-z0-9._-]{2,40}$/i.test(rawTarget) && !rawTarget.includes(':')) {
+            setCappedMap(userPlans, `user:${rawTarget}`, plan, 2000);
+            setCappedMap(userPlans, `uid:${rawTarget}`, plan, 2000);
+          }
           for (const item of trackedUsers.values()) {
             if (String(item.username || '').toLowerCase() === rawTarget || String(item.uid || '').toLowerCase() === rawTarget || item.ip === rawTarget) {
               item.plan = plan;
-              if (item.uid) setCappedMap(userPlans, item.uid, plan, 2000);
+              if (item.username) setCappedMap(userPlans, `user:${String(item.username).toLowerCase()}`, plan, 2000);
+              if (item.uid) {
+                setCappedMap(userPlans, `uid:${item.uid}`, plan, 2000);
+                setCappedMap(userPlans, item.uid, plan, 2000);
+              }
+              if (item.ip) setCappedMap(userPlans, `ip:${item.ip}`, plan, 2000);
             }
           }
           patchedResCache.clear();
