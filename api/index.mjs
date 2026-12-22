@@ -40,7 +40,7 @@ function cleanExternalHost(raw) {
   return s;
 }
 
-const RAW_ENV_MITM_IP = (process.env.LOCKETGOLD_MITM_IP || '').trim();
+const RAW_ENV_MITM_IP = (process.env.LOCKETGOLD_MITM_IP || '13.214.140.217').trim();
 const DEFAULT_MITM_IPV6 = (process.env.LOCKETGOLD_MITM_IPV6 || '').trim();
 const DEFAULT_FLY_HOST = cleanExternalHost(process.env.LOCKETGOLD_FLY_HOST || 'locketgold-mitm-vn.fly.dev');
 
