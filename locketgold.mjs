@@ -2670,6 +2670,7 @@ function revokeTarget({ uid, username, ip, reason } = {}) {
   patchedResCache.clear();
   RC_TARGET_VERSION = String(Date.now());
   saveRevokedUsers();
+  pushRealtimeRcInvalidation({ uid: cleanUid, ip: cleanIp });
   return entry;
 }
 
@@ -3765,7 +3766,19 @@ async function handlePhotoboothLocal(req, res, body, ip) {
   }
 }
 
-function handleRealtimeRc(req, res, body) {
+const activeRealtimeStreams = new Set();
+function pushRealtimeRcInvalidation({ uid = '', ip = '' } = {}) {
+  const cleanUid = String(uid || '').trim();
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  const msg = JSON.stringify({ latestTemplateVersionNumber: RC_TARGET_VERSION, featureDisabled: false }) + '\n';
+  for (const s of activeRealtimeStreams) {
+    if ((!cleanUid && !cleanIp) || (cleanUid && s.uid === cleanUid) || (cleanIp && s.ip === cleanIp)) {
+      try { s.res.write(msg); } catch { /* stream closed */ }
+    }
+  }
+}
+
+function handleRealtimeRc(req, res, body, meta = {}) {
   let text = '';
   try {
     const raw = (body && body.length > 2 && body[0] === 0x1f && body[1] === 0x8b) ? zlib.gunzipSync(body) : body;
@@ -3777,14 +3790,17 @@ function handleRealtimeRc(req, res, body) {
   stats.last_mitm = { at: new Date().toISOString(), host: REALTIME_RC_HOST, method: req.method, path: req.url, status: 200 };
   console.log(`[realtime] ${new Date().toLocaleTimeString()} lastKnown=${lastKnown} target=${RC_TARGET_VERSION} (${req.url})`);
   res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'Transfer-Encoding': 'chunked' });
+  const entry = { res, uid: String(meta.uid || ''), ip: String(meta.ip || '') };
+  activeRealtimeStreams.add(entry);
   try {
     if (Number(lastKnown) < Number(RC_TARGET_VERSION)) {
       res.write(JSON.stringify({ latestTemplateVersionNumber: RC_TARGET_VERSION, featureDisabled: false }) + '\n');
     }
   } catch { /* bo qua */ }
-  const t = setTimeout(() => { try { res.end(); } catch { /* bo qua */ } }, 10 * 60 * 1000);
-  res.on('close', () => clearTimeout(t));
-  res.on('error', () => clearTimeout(t));
+  const cleanup = () => { clearTimeout(t); activeRealtimeStreams.delete(entry); };
+  const t = setTimeout(() => { activeRealtimeStreams.delete(entry); try { res.end(); } catch { /* bo qua */ } }, 10 * 60 * 1000);
+  res.on('close', cleanup);
+  res.on('error', cleanup);
 }
 
 // Momenta vua post trong ~45s: chan lenh deleteMomentV2 tu dong (app rollback khi chua xac nhan
@@ -4518,7 +4534,7 @@ async function handleMitm(req, res, host) {
   const allowPatch = isAuthorized(ip) && !userRevoked;
   const clientPlan = resolveClientPlan({ uid: activeClientUid, ip });
 
-  if (host === REALTIME_RC_HOST) return handleRealtimeRc(req, res, body);
+  if (host === REALTIME_RC_HOST) return handleRealtimeRc(req, res, body, { uid: activeClientUid, ip });
 
   if (host === 'api.locketcamera.com' && (req.method === 'GET' || req.method === 'HEAD')) {
     const p = String(req.url || '').split('?')[0];
@@ -5493,6 +5509,7 @@ function startWeb(webPort) {
           }
           RC_TARGET_VERSION = String(Date.now());
           patchedResCache.clear();
+          pushRealtimeRcInvalidation();
           scheduleGistSave();
           res.writeHead(200, admHeaders);
           return res.end(JSON.stringify({ ok: true, target: rawTarget, plan }));
