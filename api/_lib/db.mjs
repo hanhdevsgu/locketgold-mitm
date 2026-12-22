@@ -232,11 +232,23 @@ export async function getAdminAccount(username, seedFallback = null) {
   if (usePg()) {
     await dbInit(seedFallback || {});
     const p = getSqlPool();
-    const { rows } = await p.query(
+    let { rows } = await p.query(
       `SELECT username, password_hash AS "passwordHash", token_version AS "tokenVersion", role, updated_at AS "updatedAt"
        FROM admin_accounts WHERE username = $1`,
       [clean]
     );
+    // Guarantee initial admin row even if dbInit was triggered earlier by a public route without seedFallback
+    if (!rows[0] && seedFallback?.seedAdminHash && clean === String(seedFallback.seedAdminUser || 'admin').trim().toLowerCase()) {
+      await p.query(
+        `INSERT INTO admin_accounts (username, password_hash) VALUES ($1, $2) ON CONFLICT (username) DO NOTHING`,
+        [clean, String(seedFallback.seedAdminHash)]
+      );
+      ({ rows } = await p.query(
+        `SELECT username, password_hash AS "passwordHash", token_version AS "tokenVersion", role, updated_at AS "updatedAt"
+         FROM admin_accounts WHERE username = $1`,
+        [clean]
+      ));
+    }
     return rows[0] || null;
   }
   if (memoryTestDb !== null) {
