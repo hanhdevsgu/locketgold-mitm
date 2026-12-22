@@ -4010,6 +4010,7 @@ async function runSelftest() {
       homeHtml.includes('Không cần phần mềm thứ 3') &&
       homeHtml.includes('Không cần iCloud') &&
       homeHtml.includes('Hệ thống thanh toán tự động') &&
+      homeHtml.includes('website còn hoạt động') &&
       homeHtml.includes('data-theme') &&
       homeHtml.includes('rel="icon"') &&
       !homeHtml.includes('/admin') &&
@@ -4021,6 +4022,9 @@ async function runSelftest() {
       !homeHtml.includes('3105') &&
       !homeHtml.includes('Wi-Fi') &&
       !homeHtml.includes('Huy hiệu') &&
+      !homeHtml.includes('trọn đời') &&
+      !homeHtml.includes('mãi mãi') &&
+      !homeHtml.includes('vĩnh viễn') &&
       !homeHtml.includes('Quét VietQR MB Bank') &&
       !homeHtml.includes('Thanh toán an toàn qua MB Bank') &&
       !homeHtml.includes('authEmail') &&

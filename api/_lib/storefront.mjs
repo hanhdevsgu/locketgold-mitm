@@ -594,7 +594,7 @@ function renderNavbar(user) {
         ${renderLocketBrandMark(38)}
         <span>
           <span class="lg-brand-txt">Locket Gold</span>
-          <span class="lg-brand-sub">Bản quyền trọn đời</span>
+          <span class="lg-brand-sub">Dùng theo thời hạn web</span>
         </span>
       </a>
       <nav class="lg-nav-links" aria-label="Điều hướng chính">
@@ -621,7 +621,7 @@ function renderAuthModalAndBaseJs() {
       <div class="lg-modal-head">
         <div>
           <h3 style="margin:0;font-size:20px;font-weight:800;" id="authModalTitle">Tạo tài khoản</h3>
-          <div style="font-size:13px;color:var(--muted);margin-top:3px;">Quản lý đơn hàng, số dư ví &amp; tải lại trọn đời</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:3px;">Quản lý đơn hàng, số dư ví &amp; tải lại khi đổi máy</div>
         </div>
         <button type="button" class="lg-btn lg-btn-ghost" style="padding:7px 11px;" onclick="closeAuthModal()" aria-label="Đóng">${svgIcon('cross', 15)}</button>
       </div>
@@ -906,7 +906,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
         <div class="lg-trust-row">
           <span class="lg-trust-item">${svgIcon('check', 15)} Không cần phần mềm thứ 3</span>
           <span class="lg-trust-item">${svgIcon('check', 15)} Không cần iCloud</span>
-          <span class="lg-trust-item">${svgIcon('check', 15)} Kích hoạt tự động trọn đời</span>
+          <span class="lg-trust-item">${svgIcon('check', 15)} Thời hạn tới khi web còn hoạt động</span>
         </div>
       </div>
 
@@ -989,7 +989,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
       <div class="lg-sec-head">
         <div>
           <h2>Chọn gói Locket Gold</h2>
-          <p>Mua 1 lần, dùng mãi mãi — đầy đủ quyền lợi Locket Gold chính thức.</p>
+          <p>Thanh toán 1 lần — thời hạn sử dụng tới khi website còn hoạt động.</p>
         </div>
         ${user
           ? `<a href="/topup" class="lg-btn lg-btn-emerald">${svgIcon('wallet', 15)} Ví của bạn: ${escapeHtml(formatVnd(user.balance || 0))}</a>`
@@ -1006,7 +1006,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
           <p class="lg-plan-desc">Giữ trải nghiệm quay 3 giây chuẩn mặc định &amp; đăng ảnh từ thư viện, mở khóa toàn bộ quyền riêng tư và giao diện Locket Gold.</p>
           <div class="lg-price-row">
             <span class="lg-price">${escapeHtml(formatVnd(stdPrice))}</span>
-            <span class="lg-price-sub">Mua 1 lần · Dùng mãi mãi</span>
+            <span class="lg-price-sub">Thời hạn tới khi web còn hoạt động</span>
           </div>
           <ul class="lg-feat-list">
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ tối đa <strong>${stdMax} Username / ${stdMax} Thiết bị</strong></span></li>
@@ -1016,7 +1016,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Xem danh sách bạn bè đã xem Locket của bạn</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không giới hạn kết bạn</strong> &amp; chế độ Bạn thân</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Ẩn quảng cáo lịch sử &amp; viết caption dài hơn</span></li>
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bảo lưu trọn đời, kích hoạt lại miễn phí bất cứ lúc nào</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Kích hoạt lại miễn phí trong thời gian website còn hoạt động</span></li>
           </ul>
           <button type="button" class="lg-btn lg-btn-emerald" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('standard', ${stdPrice})">Mua Locket Gold Chính Chủ · ${escapeHtml(formatVnd(stdPrice))}</button>
         </article>
@@ -1030,7 +1030,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
           <p class="lg-plan-desc">Có toàn bộ tính năng của gói 20.000 đ và mở thêm quay video 60 giây có tiếng, đăng video từ thư viện, Photobooth &amp; bộ caption sắc màu.</p>
           <div class="lg-price-row">
             <span class="lg-price">${escapeHtml(formatVnd(fullPrice))}</span>
-            <span class="lg-price-sub">Đầy đủ tất cả tính năng · Dùng mãi mãi</span>
+            <span class="lg-price-sub">Thời hạn tới khi web còn hoạt động</span>
           </div>
           <ul class="lg-feat-list">
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ tối đa <strong>${fullMax} Username / ${fullMax} Thiết bị</strong></span></li>
@@ -1043,7 +1043,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ <strong>âm thanh &amp; thu mic rõ nét</strong> cho video Locket</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bộ lọc màu nổi bật &amp; khung <strong>Photobooth 4 ô</strong> Hàn Quốc</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Mở khóa bộ <strong>caption sắc màu</strong> &amp; khung chữ trang trí</span></li>
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Bảo lưu trọn đời, kích hoạt lại miễn phí bất cứ lúc nào</span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Kích hoạt lại miễn phí trong thời gian website còn hoạt động</span></li>
           </ul>
           <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('full', ${fullPrice})">Mua Locket Gold 60s Full · ${escapeHtml(formatVnd(fullPrice))}</button>
         </article>
