@@ -448,7 +448,7 @@ async function callMitmAdmin(host, method, subPath, bodyObj = null, timeoutMs = 
 
 async function refreshVercelRevokedCache(force = false) {
   const now = Date.now();
-  if (!force && now - vercelRevokedCache.fetchedAt < 20000) return vercelRevokedCache.list;
+  if (!force && now - vercelRevokedCache.fetchedAt < 5000) return vercelRevokedCache.list;
   if (!ADMIN_API_KEY) return vercelRevokedCache.list;
   vercelRevokedCache.fetchedAt = now;
   for (const h of getMitmHostsOrdered()) {
@@ -492,7 +492,7 @@ async function isRevokedOnVercel({ uid, username, ip } = {}) {
 
 async function fastIsRevokedForDns({ uid, username, ip } = {}) {
   if (matchesRevokedList(vercelRevokedCache.list, { uid, username, ip })) return true;
-  if (Date.now() - dnsRevokedSnap.ts < 45000) {
+  if (Date.now() - dnsRevokedSnap.ts < 5000) {
     return matchesRevokedList(dnsRevokedSnap.list, { uid, username, ip });
   }
   if (!dnsRevokedSnap.inflight) {
@@ -3891,14 +3891,13 @@ export default async function handler(req, res) {
         if (!verified) {
           return sendJson(res, 403, { error: 'invalid token' });
         }
-        if (q.qname === 'firebasestorage.googleapis.com' && verified.plan === 'standard') {
-          try { answer = await forwardDohHttps(query, q); } catch { answer = buildDnsResponse(query, [], 2); }
-        } else if (await fastIsRevokedForDns({ uid: verified.uid, username: verified.username, ip: clientIp })) {
+        const isDnsRevoked = await fastIsRevokedForDns({ uid: verified.uid, username: verified.username, ip: clientIp });
+        if (q.qname === 'firebasestorage.googleapis.com' && (verified.plan === 'standard' || isDnsRevoked)) {
           try { answer = await forwardDohHttps(query, q); } catch { answer = buildDnsResponse(query, [], 2); }
         } else {
           isIntercepted = true;
           triggerBackgroundWake();
-          notifyAdminTrack({ uid: verified.uid, username: verified.username, ip: clientIp, source: 'doh', plan: verified.plan });
+          if (!isDnsRevoked) notifyAdminTrack({ uid: verified.uid, username: verified.username, ip: clientIp, source: 'doh', plan: verified.plan });
           const backupIp = (process.env.LOCKETGOLD_BACKUP_MITM_IP || '').trim();
           const vpsUp = (!verified.mitmIp && isValidIpv4(DEFAULT_MITM_IP)) ? await isVpsHealthyCached() : true;
           const activeDefaultIp = (!vpsUp && isValidIpv4(backupIp)) ? backupIp : DEFAULT_MITM_IP;
@@ -3911,9 +3910,9 @@ export default async function handler(req, res) {
             return sendJson(res, 503, { error: 'mitm ip not configured' });
           }
           if (q.qtype === 1 && isValidIpv4(targetIp)) {
-            answer = buildDnsResponse(query, [{ type: 1, ttl: 300, rdata: ipToBytes(targetIp) }]);
+            answer = buildDnsResponse(query, [{ type: 1, ttl: 60, rdata: ipToBytes(targetIp) }]);
           } else if (q.qtype === 28 && targetIp6) {
-            answer = buildDnsResponse(query, [{ type: 28, ttl: 300, rdata: ipv6ToBytes(targetIp6) }]);
+            answer = buildDnsResponse(query, [{ type: 28, ttl: 60, rdata: ipv6ToBytes(targetIp6) }]);
           } else {
             answer = buildDnsResponse(query, []);
           }

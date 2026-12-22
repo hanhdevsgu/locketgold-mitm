@@ -4189,9 +4189,11 @@ async function handleFirebaseStorage(req, res, ip) {
   const urlStr = req.url || '/';
   const isVideoBucket = /^\/v0\/b\/locket-video\b/i.test(urlStr);
 
-  const storagePlan = resolveClientPlan({ uid: clientUidByIp.get(ip) || '', ip });
-  // Chi chan upload video vao gs://locket-video cho goi Full 60s; goi Chinh Chu (standard) hoac GET/HEAD/locket-img di thang zero-copy pipe
-  if (storagePlan === 'standard' || !isVideoBucket || (method !== 'POST' && method !== 'PUT')) {
+  const storageUid = clientUidByIp.get(ip) || '';
+  const storageRevoked = isUserRevoked({ uid: storageUid, ip });
+  const storagePlan = resolveClientPlan({ uid: storageUid, ip });
+  // Chi chan upload video vao gs://locket-video cho goi Full 60s; user bi khoa / goi Chinh Chu (standard) hoac GET/HEAD/locket-img di thang zero-copy pipe
+  if (storageRevoked || storagePlan === 'standard' || !isVideoBucket || (method !== 'POST' && method !== 'PUT')) {
     if ((method === 'POST' || method === 'PUT') && !/^\/v0\/b\/locket-img\b/i.test(urlStr)) {
       console.log(`[storage-other] ${method} ${urlStr.slice(0, 120)} ct=${req.headers['content-type'] || ''}`);
     }
@@ -4822,6 +4824,18 @@ async function handleMitm(req, res, host) {
         const lj = JSON.parse(outBody.toString('utf8'));
         const patchedFree = patchLocket(lj, false, callerUid, true);
         if (patchedFree) outBody = Buffer.from(JSON.stringify(patchedFree));
+      } catch { /* bo qua */ }
+    } else if (host === 'firebaseremoteconfig.googleapis.com') {
+      try {
+        const rcf = JSON.parse(outBody.toString('utf8'));
+        if (rcf && typeof rcf === 'object') {
+          rcf.state = 'UPDATE';
+          rcf.vip = false;
+          rcf.is_gold = false;
+          rcf.enable_gold = false;
+          rcf.templateVersion = String(Date.now());
+          outBody = Buffer.from(JSON.stringify(rcf));
+        }
       } catch { /* bo qua */ }
     }
     for (const k of ['etag', 'x-revenuecat-etag', 'x-signature', 'x-rc-subscriber-source', 'cache-control', 'expires']) delete outHeaders[k];
