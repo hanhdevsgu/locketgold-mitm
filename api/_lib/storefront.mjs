@@ -624,6 +624,11 @@ function renderNavbar(user) {
 
 function renderAuthModalAndBaseJs() {
   return `
+  <a href="https://www.facebook.com/datphan16012002" target="_blank" rel="noopener noreferrer" aria-label="Liên hệ hỗ trợ Facebook" title="Hỗ trợ trực tiếp qua Facebook"
+     style="position:fixed;right:18px;bottom:18px;z-index:85;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:#1877F2;color:#fff;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 10px 26px rgba(24,119,242,.38);border:1px solid rgba(255,255,255,.22);transition:transform .15s ease;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.07C22 6.49 17.52 2 12 2S2 6.49 2 12.07c0 4.99 3.66 9.13 8.44 9.93v-7.02H7.9v-2.91h2.54V9.85c0-2.51 1.49-3.9 3.78-3.9 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.91h-2.34V22c4.78-.8 8.44-4.94 8.44-9.93z"/></svg>
+    <span>Hỗ trợ</span>
+  </a>
   <div class="lg-modal-mask" id="authModalMask" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAuthModal()">
     <div class="lg-modal" onclick="event.stopPropagation()">
       <div class="lg-modal-head">
@@ -1443,15 +1448,22 @@ ${renderSharedHead(`Đơn hàng ${order.orderCode} — Locket Gold`)}
       orderQrRefreshing = false;
     }
 
+    var walletPayInFlight = false;
     async function payOrderWithWallet() {
-      var r = await fetch('/api/orders/pay-balance', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderCode: ORDER_CODE, idempotencyKey: makeIdempKey('paybal:' + ORDER_CODE) }),
-      });
-      var j = await r.json();
-      if (!r.ok || !j.ok) { alert(j.error || 'Thanh toán bằng ví thất bại.'); return; }
-      location.reload();
+      if (walletPayInFlight) return;
+      walletPayInFlight = true;
+      try {
+        var r = await fetch('/api/orders/pay-balance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderCode: ORDER_CODE, idempotencyKey: makeIdempKey('paybal:' + ORDER_CODE) }),
+        });
+        var j = await r.json();
+        if (!r.ok || !j.ok) { alert(j.error || 'Thanh toán bằng ví thất bại.'); return; }
+        location.reload();
+      } finally {
+        walletPayInFlight = false;
+      }
     }
 
     function copyText(text, btn) {

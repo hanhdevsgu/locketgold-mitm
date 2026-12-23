@@ -1198,6 +1198,7 @@ export async function adminCancelOrder(orderCode, remove = false) {
   if (usePg()) {
     await dbInit();
     const res = await withTransaction(async (client) => {
+      await client.query(`SELECT username FROM customer_accounts WHERE username = $1 FOR UPDATE`, [cleanAcc]);
       const { rows } = await client.query(`SELECT * FROM orders WHERE order_code = $1 FOR UPDATE`, [code]);
       const o = rows[0];
       if (!o) return { ok: false, error: 'Không tìm thấy đơn hàng.', code: 404 };
@@ -1261,6 +1262,7 @@ export async function bindUsernameToOrder({ orderCode, accountUser, targetUserna
   if (usePg()) {
     await dbInit();
     const res = await withTransaction(async (client) => {
+      await client.query(`SELECT username FROM customer_accounts WHERE username = $1 FOR UPDATE`, [cleanAcc]);
       const { rows } = await client.query(`SELECT * FROM orders WHERE order_code = $1 FOR UPDATE`, [code]);
       const o = rows[0];
       if (!o) return { ok: false, error: 'Không tìm thấy đơn hàng.', code: 404 };

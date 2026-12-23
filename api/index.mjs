@@ -1038,13 +1038,14 @@ function getTokenSecret() {
   return 'lg-stateless-' + crypto.createHash('sha256').update(ca.der).digest('hex').slice(0, 32);
 }
 
-export function signStatelessToken({ username, uid = '', mitmIp = '', dohMode = 'vercel', plan = 'full' }) {
+export function signStatelessToken({ username, uid = '', mitmIp = '', dohMode = 'vercel', plan = 'full', orderCode = '' }) {
   const payloadObj = {
     u: String(username || 'user').slice(0, 36),
     id: uid ? String(uid).slice(0, 64) : '',
     ip: isValidIpv4(mitmIp) ? String(mitmIp).trim() : '',
     dm: dohMode === 'mitm' ? 'mitm' : 'vercel',
     pl: plan === 'standard' ? 'standard' : 'full',
+    oc: orderCode ? String(orderCode).trim().toUpperCase().slice(0, 24) : '',
     t: Math.floor(Date.now() / 1000),
   };
   const payloadB64 = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url');
@@ -1069,6 +1070,7 @@ export function verifyStatelessToken(token) {
       mitmIp: isValidIpv4(obj.ip) ? obj.ip : '',
       dohMode: obj.dm === 'mitm' ? 'mitm' : 'vercel',
       plan: obj.pl === 'standard' ? 'standard' : 'full',
+      orderCode: typeof obj.oc === 'string' ? obj.oc : '',
       issuedAt: Number(obj.t || 0),
     };
   } catch {
@@ -3867,7 +3869,7 @@ export default async function handler(req, res) {
       if (hosts.length) {
         Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/user-plan', { target: username, plan: effectivePlan }, 4500))).catch(() => {});
       }
-      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode, plan: effectivePlan });
+      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode, plan: effectivePlan, orderCode: updatedOrder?.orderCode || '' });
       const downloadUrl = `${origin}/profile/${encodeURIComponent(token)}.mobileconfig`;
       return sendJson(res, 200, {
         ok: true,
@@ -3891,6 +3893,7 @@ export default async function handler(req, res) {
       }
       const adm = await verifyAdminCookie(req);
       let effectivePlan = u.searchParams.get('plan') === 'standard' ? 'standard' : 'full';
+      let boundOrderCode = '';
       if (!adm) {
         const cust = await verifyCustomerSession(req);
         if (!cust) {
@@ -3908,6 +3911,7 @@ export default async function handler(req, res) {
         const resBind = await bindUsernameToOrder({ orderCode: matched.orderCode, accountUser: cust.username, targetUsername: normTarget });
         if (!resBind.ok) return sendJson(res, resBind.code || 402, { ok: false, error: resBind.error });
         effectivePlan = resBind.order.plan === 'standard' ? 'standard' : 'full';
+        boundOrderCode = resBind.order.orderCode;
       }
       const reqIp = String(u.searchParams.get('ip') || '').trim();
       const safeReqIp = (isValidIpv4(reqIp) && (!process.env.VERCEL || !isPrivateIpv4(reqIp))) ? reqIp : '';
@@ -3919,7 +3923,7 @@ export default async function handler(req, res) {
       }
       const reqClientIp = getClientIp(req);
       notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile', plan: effectivePlan });
-      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode, plan: effectivePlan });
+      const token = signStatelessToken({ username, uid: found.uid || '', mitmIp: dohMode === 'mitm' ? mitmIp : '', dohMode, plan: effectivePlan, orderCode: boundOrderCode });
       const xml = buildMobileconfig({ token, username, mitmIp, dohMode, origin, plan: effectivePlan });
       const buf = Buffer.from(xml, 'utf8');
       res.writeHead(200, {
@@ -3962,6 +3966,18 @@ export default async function handler(req, res) {
       if (await isRevokedOnVercel({ uid: parsed.uid, username: parsed.username })) {
         res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
         return res.end('revoked');
+      }
+      if (parsed.orderCode) {
+        const ord = await getOrderByCode(parsed.orderCode);
+        if (!ord || ord.status !== 'paid') {
+          res.writeHead(402, { 'Content-Type': 'text/plain; charset=utf-8' });
+          return res.end('payment required');
+        }
+        const normU = normalizeLocketUsername(parsed.username);
+        if (!Array.isArray(ord.boundUsernames) || !ord.boundUsernames.includes(normU)) {
+          res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+          return res.end('username mismatch');
+        }
       }
       const rawIp = parsed.mitmIp || DEFAULT_MITM_IP;
       const mitmIp = (process.env.VERCEL && isPrivateIpv4(rawIp)) ? '' : rawIp;
