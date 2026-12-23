@@ -672,6 +672,75 @@ function setCachedMusicPreview(key, url) {
   });
 }
 
+function extractTiktokUrlFromOverlay(ov) {
+  if (!ov || typeof ov !== 'object') return '';
+  const p = ov.data?.payload || ov.payload || ov.caption || ov;
+  const candidates = [p?.url, p?.link_url, p?.href, ov.data?.url, ov.url];
+  for (const c of candidates) {
+    const m = String(c || '').match(/https?:\/\/(?:(?:vt|vm|www|m)\.)?tiktok\.com\/[^\s"'<>]+/i);
+    if (m) return m[0];
+  }
+  return '';
+}
+
+async function resolveTiktokAudioMeta(tiktokUrl) {
+  const cleanUrl = String(tiktokUrl || '').trim();
+  if (!cleanUrl) return null;
+  const cacheKey = `tt:${cleanUrl}`;
+  const cached = getCachedMusicPreview(cacheKey);
+  if (cached !== undefined) return cached;
+  try {
+    const r = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(cleanUrl)}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15' },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!r.ok) { setCachedMusicPreview(cacheKey, null); return null; }
+    const j = await r.json();
+    const d = j && j.data;
+    const audioUrl = String(d?.music || d?.music_info?.play || '').trim();
+    if (!/^https?:\/\//i.test(audioUrl)) { setCachedMusicPreview(cacheKey, null); return null; }
+    const meta = {
+      preview_url: audioUrl,
+      song_title: String(d?.music_info?.title || d?.title || 'TikTok Sound').replace(/\s+/g, ' ').trim().slice(0, 120),
+      artist: String(d?.music_info?.author || d?.author?.nickname || d?.author?.unique_id || 'TikTok').replace(/\s+/g, ' ').trim().slice(0, 80),
+      image_url: String(d?.music_info?.cover || d?.cover || '').trim(),
+      duration: Number(d?.music_info?.duration || d?.duration || 0) || 0,
+    };
+    setCachedMusicPreview(cacheKey, meta);
+    return meta;
+  } catch {
+    setCachedMusicPreview(cacheKey, null);
+    return null;
+  }
+}
+
+function applyMusicToLinkOverlay(ov, meta) {
+  if (!ov || typeof ov !== 'object' || !meta || !meta.preview_url) return false;
+  ov.overlay_id = 'caption:music';
+  ov.overlay_type = 'caption';
+  ov.alt_text = `${meta.song_title} - ${meta.artist}`;
+  if (!ov.data || typeof ov.data !== 'object') ov.data = {};
+  ov.data.type = 'music';
+  const prevPayload = (ov.data.payload && typeof ov.data.payload === 'object') ? ov.data.payload : {};
+  const nextPayload = {
+    ...prevPayload,
+    preview_url: meta.preview_url,
+    song_title: meta.song_title,
+    artist: meta.artist,
+    is_playing: false,
+  };
+  if (meta.image_url) {
+    nextPayload.image_url = meta.image_url;
+    nextPayload.album_art_url = meta.image_url;
+  }
+  if (meta.duration > 0) nextPayload.duration_ms = Math.round(meta.duration * 1000);
+  delete nextPayload.url;
+  delete nextPayload.link_url;
+  delete nextPayload.link_text;
+  ov.data.payload = nextPayload;
+  return true;
+}
+
 async function fetchSpotifyEmbedPreview(trackId) {
   if (!trackId) return null;
   try {
@@ -759,10 +828,10 @@ async function resolveMusicPreviewUrl(payload) {
   return url || null;
 }
 
-function collectMissingMusicOverlays(node, out = [], depth = 0, includeSpotifyTrackObj = false) {
+function collectMissingMusicOverlays(node, out = [], depth = 0, includeSpotifyTrackObj = false, linkTargets = null) {
   if (!node || typeof node !== 'object' || depth > 7) return out;
   if (Array.isArray(node)) {
-    for (const item of node) collectMissingMusicOverlays(item, out, depth + 1, includeSpotifyTrackObj);
+    for (const item of node) collectMissingMusicOverlays(item, out, depth + 1, includeSpotifyTrackObj, linkTargets);
     return out;
   }
   if (Array.isArray(node.overlays)) {
@@ -773,6 +842,9 @@ function collectMissingMusicOverlays(node, out = [], depth = 0, includeSpotifyTr
           && !String(p.preview_url || '').trim()
           && (extractSpotifyTrackId(p) || p.song_title || p.title)) {
         out.push(p);
+      } else if (linkTargets && (ov?.overlay_id === 'caption:link' || ov?.data?.type === 'link')) {
+        const ttUrl = extractTiktokUrlFromOverlay(ov);
+        if (ttUrl) linkTargets.push({ ov, ttUrl });
       }
     }
   }
@@ -783,7 +855,7 @@ function collectMissingMusicOverlays(node, out = [], depth = 0, includeSpotifyTr
     out.push(node);
   }
   for (const k of ['result', 'data', 'track', 'tracks', 'items', 'item']) {
-    if (node[k] && typeof node[k] === 'object') collectMissingMusicOverlays(node[k], out, depth + 1, includeSpotifyTrackObj);
+    if (node[k] && typeof node[k] === 'object') collectMissingMusicOverlays(node[k], out, depth + 1, includeSpotifyTrackObj, linkTargets);
   }
   return out;
 }
@@ -797,15 +869,22 @@ async function enrichMusicOverlaysInBody(urlPath, body, isPostReq = false) {
   if (!re.test(pathStr)) return body;
   try {
     const j = JSON.parse(body.toString('utf8'));
-    const targets = collectMissingMusicOverlays(j, [], 0, !isPostReq && isSpotifyEndpoint);
-    if (!targets.length) return body;
+    const linkTargets = [];
+    const targets = collectMissingMusicOverlays(j, [], 0, !isPostReq && isSpotifyEndpoint, linkTargets);
+    if (!targets.length && !linkTargets.length) return body;
     let changed = false;
-    await Promise.all(targets.map(async (p) => {
-      const url = await resolveMusicPreviewUrl(p);
-      if (url) { p.preview_url = url; changed = true; }
-    }));
+    await Promise.all([
+      ...targets.map(async (p) => {
+        const url = await resolveMusicPreviewUrl(p);
+        if (url) { p.preview_url = url; changed = true; }
+      }),
+      ...linkTargets.map(async ({ ov, ttUrl }) => {
+        const meta = await resolveTiktokAudioMeta(ttUrl);
+        if (!isPostReq && meta && applyMusicToLinkOverlay(ov, meta)) changed = true;
+      }),
+    ]);
     if (changed) {
-      console.log(`[music-preview] injected preview_url for ${targets.filter((t) => t.preview_url).length}/${targets.length} track(s) on ${pathStr}`);
+      console.log(`[music-preview] injected preview_url/tiktok for ${targets.filter((t) => t.preview_url).length}/${targets.length} spotify, ${linkTargets.length} tiktok on ${pathStr}`);
       return Buffer.from(JSON.stringify(j));
     }
   } catch { /* giu nguyen body neu khong phai JSON */ }
@@ -2885,7 +2964,7 @@ async function handleDoh(req, res, ip) {
   let answer;
   if (intercepted) {
     if (q.qtype === 1) {
-      answer = buildDnsResponse(query, [{ type: 1, ttl: 300, rdata: ipToBytes(getIp()) }]);
+      answer = buildDnsResponse(query, [{ type: 1, ttl: 30, rdata: ipToBytes(getIp()) }]);
     } else {
       answer = buildDnsResponse(query, []);
     }
@@ -2896,7 +2975,7 @@ async function handleDoh(req, res, ip) {
   res.writeHead(200, {
     'Content-Type': 'application/dns-message',
     'Content-Length': answer.length,
-    'Cache-Control': intercepted ? 'private, max-age=300' : 'private, max-age=60',
+    'Cache-Control': intercepted ? 'private, max-age=30' : 'private, max-age=60',
   });
   res.end(answer);
 }
@@ -4869,7 +4948,7 @@ async function handleMitm(req, res, host) {
   }
 
   const outHeaders = { ...up.headers };
-  for (const k of ['content-encoding', 'transfer-encoding', 'content-length', 'connection']) delete outHeaders[k];
+  for (const k of ['content-encoding', 'transfer-encoding', 'content-length', 'connection', 'alt-svc']) delete outHeaders[k];
 
   let outBody = up.body;
   stats.mitm++;
@@ -5010,6 +5089,8 @@ function buildProfile(token, username) {
         <key>ServerURL</key><string>${xmlEsc(dohUrl)}</string>
         <key>ServerAddresses</key><array><string>${xmlEsc(getIp())}</string></array>
       </dict>
+      <key>OnDemandRules</key>
+      <array><dict><key>Action</key><string>Connect</string></dict></array>
       <key>PayloadDescription</key><string>DNS dinh tuyen API Locket qua LocketGold</string>
       <key>PayloadDisplayName</key><string>LocketGold DNS</string>
       <key>PayloadIdentifier</key><string>vn.locketgold.dns.${xmlEsc(token.slice(0, 16))}</string>
@@ -6484,6 +6565,17 @@ async function selftest() {
   const pmIn = Buffer.from(JSON.stringify({ data: { video_url: 'https://x/v.mp4', is_muted: true, video_muted: true } }));
   const pmOut = JSON.parse(patchLocketRequest('/postMomentV2', pmIn).toString());
   ok('postMomentV2 unmutes existing mute flags without adding keys', pmOut.data.is_muted === false && pmOut.data.video_muted === false && Object.keys(pmOut.data).length === 3);
+  const ttOv = {
+    overlay_id: 'caption:link',
+    overlay_type: 'caption',
+    data: { type: 'link', payload: { url: 'https://vt.tiktok.com/ZSGtjbnjQ/', link_text: 'Hah' } },
+  };
+  ok('extractTiktokUrlFromOverlay & applyMusicToLinkOverlay converts TikTok link into Photobooth Music card',
+    extractTiktokUrlFromOverlay(ttOv) === 'https://vt.tiktok.com/ZSGtjbnjQ/'
+    && applyMusicToLinkOverlay(ttOv, { preview_url: 'https://cdn.example/music.mp3', song_title: 'Qtrang Remix', artist: 'Dat G', image_url: 'https://cdn.example/cover.jpg', duration: 226 })
+    && ttOv.overlay_id === 'caption:music' && ttOv.data.type === 'music'
+    && ttOv.data.payload.preview_url === 'https://cdn.example/music.mp3'
+    && ttOv.data.payload.duration_ms === 226000 && !ttOv.data.payload.url);
   const otherUid = 'OtherUserUid1234567890abcd';
   registerGoldUser({ uid: otherUid, username: 'other_user_test' });
   const otherOut = JSON.parse(patchResponse('api.locketcamera.com', 'POST', '/fetchUserV2', Buffer.from(JSON.stringify({ result: { data: { uid: otherUid, badge: null } } })), null, otherUid).toString());

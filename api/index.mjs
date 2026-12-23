@@ -1175,6 +1175,8 @@ function buildMobileconfig({ token, username, mitmIp, dohMode, origin, caOnly = 
         <key>ServerURL</key><string>${xmlEsc(dohUrl)}</string>${serverAddrBlock}
         <key>SupplementalMatchDomains</key><array>${matchDomainsXml}</array>
       </dict>
+      <key>OnDemandRules</key>
+      <array><dict><key>Action</key><string>Connect</string></dict></array>
       <key>PayloadDescription</key><string>DNS dinh tuyen Locket Gold + Video 60s + Am thanh + Photobooth</string>
       <key>PayloadDisplayName</key><string>LocketGold DNS</string>
       <key>PayloadIdentifier</key><string>vn.locketgold.dns</string>
@@ -3949,7 +3951,7 @@ export default async function handler(req, res) {
       res.writeHead(200, {
         'Content-Type': 'application/dns-message',
         'Content-Length': String(answer.length),
-        'Cache-Control': isIntercepted ? 'private, max-age=300' : 'private, max-age=60',
+        'Cache-Control': isIntercepted ? 'private, max-age=30' : 'private, max-age=60',
       });
       return res.end(answer);
     }
