@@ -145,9 +145,14 @@ export function renderAdminPanelHtml({
             <option value="full">Locket Gold Ultimate (40K)</option>
             <option value="standard">Locket Gold Classic (20K)</option>
           </select>
-          <button type="submit" class="adm-btn adm-btn-gold">Tải hồ sơ ngay</button>
+          <button type="submit" class="adm-btn adm-btn-gold">Tạo link hồ sơ</button>
         </form>
         <div class="msg-line" id="admGenMsg"></div>
+        <div id="admGenLinkBox" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);gap:8px;align-items:center;flex-wrap:wrap;">
+          <input class="adm-inp" id="admGenLinkInp" readonly onclick="this.select()" style="flex:1;min-width:240px;font-family:var(--mono);font-size:12px;" />
+          <button type="button" class="adm-btn adm-btn-em" id="admGenCopyBtn" onclick="copyAdmGenLink()">Copy link</button>
+          <a id="admGenDlLink" href="#" class="adm-btn" style="text-decoration:none;">Tải file</a>
+        </div>
       </div>
 
       <div class="adm-card">
@@ -414,11 +419,38 @@ export function renderAdminPanelHtml({
       const u = document.getElementById('admGenUser').value.trim().replace(/^@+/, '');
       const plan = document.getElementById('admGenPlan').value;
       const msg = document.getElementById('admGenMsg');
-      msg.textContent = 'Đang tạo...';
+      const box = document.getElementById('admGenLinkBox');
+      const inp = document.getElementById('admGenLinkInp');
+      const dl = document.getElementById('admGenDlLink');
+      const copyBtn = document.getElementById('admGenCopyBtn');
+      msg.textContent = 'Đang tạo link...';
+      if (box) box.style.display = 'none';
       const r = await fetch('/api/profile', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ username: u, plan, adminBypass: true }) });
       const j = await r.json();
-      if (j.ok && j.downloadUrl) { msg.textContent = 'Đã tạo cho @' + j.username + ': ' + j.downloadUrl; location.href = j.downloadUrl; }
-      else msg.textContent = j.error || 'Thất bại';
+      if (j.ok && j.downloadUrl) {
+        msg.textContent = 'Đã tạo link cho @' + j.username + ' — copy gửi khách mở bằng Safari iPhone sẽ tự hiện Cho phép tải hồ sơ:';
+        if (inp) inp.value = j.downloadUrl;
+        if (dl) dl.href = j.downloadUrl;
+        if (copyBtn) copyBtn.textContent = 'Copy link';
+        if (box) box.style.display = 'flex';
+      } else {
+        msg.textContent = j.error || 'Thất bại';
+      }
+    }
+    async function copyAdmGenLink() {
+      const inp = document.getElementById('admGenLinkInp');
+      const btn = document.getElementById('admGenCopyBtn');
+      if (!inp || !inp.value) return;
+      try {
+        await navigator.clipboard.writeText(inp.value);
+      } catch {
+        inp.select();
+        document.execCommand('copy');
+      }
+      if (btn) {
+        btn.textContent = 'Đã copy ✓';
+        setTimeout(() => { btn.textContent = 'Copy link'; }, 1800);
+      }
     }
 
     async function loadOrdersData() {
