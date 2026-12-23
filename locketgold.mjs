@@ -1456,7 +1456,10 @@ const STUDIO_EXTRA_CAPTIONS = [
   { id: 'caption:lg_anim_birds', emoji: '🕊️', vi: 'Đàn chim bay ngang trời', en: 'Flying birds', category: 'Hiệu Ứng Ảnh Động', fx: 'birds_sky', bg: ['#581C87', '#DB2777'], tc: '#FFFFFFFF' },
   { id: 'caption:lg_anim_fish', emoji: '🐠', vi: 'Đàn cá bay tung tăng', en: 'Swimming fish', category: 'Hiệu Ứng Ảnh Động', fx: 'fish_swim', bg: ['#0F1742', '#1E40AF'], tc: '#FFFFFFFF' },
   { id: 'caption:lg_anim_idol', emoji: '🎤', vi: 'Idol ló đầu chào nè', en: 'Idol greeting', category: 'Hiệu Ứng Ảnh Động', fx: 'idol_peek', bg: ['#A78BFA', '#F472B6'], tc: '#FFFFFFFF' },
-  { id: 'caption:lg_anim_luck', emoji: '🍀', vi: 'koi về, lộc tới', en: 'Lucky koi', category: 'Hiệu Ứng Ảnh Động', fx: 'koi_luck', bg: ['#064E3B', '#0F172A'], tc: '#A7F3D0FF' },
+  { id: 'caption:lg_anim_luck', emoji: '🍀', vi: 'koi về, lộc tới', en: 'Lucky koi', category: 'Nền Động Chill', fx: 'koi_luck', bg: ['#064E3B', '#0F172A'], tc: '#A7F3D0FF' },
+  { id: 'caption:lg_anim_snow', emoji: '❄️', vi: 'Tuyết rơi đêm đông', en: 'Snowfall night', category: 'Nền Động Chill', fx: 'snow_fall', bg: ['#0C2444', '#38BDF8'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_anim_sakura', emoji: '🌸', vi: 'Mưa hoa anh đào', en: 'Sakura shower', category: 'Nền Động Chill', fx: 'sakura_fall', bg: ['#9D174D', '#F472B6'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_anim_hearts', emoji: '💖', vi: 'Mưa tim đáng yêu', en: 'Floating hearts', category: 'Nền Động Chill', fx: 'hearts_fly', bg: ['#BE123C', '#FB7185'], tc: '#FFFFFFFF' },
 ];
 
 function defaultGeneralOverlayItems() {
@@ -1550,7 +1553,7 @@ function writeFileAtomicSync(filePath, content) {
   } catch { /* bo qua */ }
 }
 
-const CAP_BG_FX_ANIMATED = new Set(['bubble_dream', 'clouds_chill', 'koi_lotus', 'birds_sky', 'fish_swim', 'idol_peek', 'koi_luck']);
+const CAP_BG_FX_ANIMATED = new Set(['bubble_dream', 'clouds_chill', 'koi_lotus', 'birds_sky', 'fish_swim', 'idol_peek', 'koi_luck', 'snow_fall', 'sakura_fall', 'hearts_fly']);
 const CAP_BG_FX_ALLOWED = new Set(['stars', 'snow', 'pink_glow', 'galaxy', 'sakura', 'fire', 'sparkle', 'ocean', 'ice', 'neon_purple', 'sunset_gold', 'rainbow', 'rain', 'tet', ...CAP_BG_FX_ANIMATED]);
 
 function sanitizeCapFx(rawFx) {
@@ -1918,9 +1921,11 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
           catKnown.add(catId);
           const catTitle = catId === 'lg_tu_tao'
             ? '💖 Caption của tôi'
-            : (catId === 'lg_hieu_ung_anh_dong' ? '🪄 Hiệu Ứng Ảnh Động' : String(s.category));
+            : (catId === 'lg_hieu_ung_anh_dong'
+              ? '🪄 Hiệu Ứng Ảnh Động'
+              : (catId === 'lg_nen_dong_chill' ? '🌊 Nền Động Chill' : String(s.category)));
           const catObj = { id: catId, title: catTitle };
-          if (catId === 'lg_tu_tao' || catId === 'lg_hieu_ung_anh_dong') {
+          if (catId === 'lg_tu_tao' || catId === 'lg_hieu_ung_anh_dong' || catId === 'lg_nen_dong_chill') {
             const decIdx = categoryList.findIndex((c) => c && /decorative|general/i.test(String(c.id || '')));
             if (decIdx >= 0) categoryList.splice(decIdx + 1, 0, catObj);
             else categoryList.unshift(catObj);
@@ -3269,7 +3274,7 @@ try {
   }
 } catch { PB_FILTERS = {}; }
 
-const MIME_BY_EXT = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.json': 'application/json; charset=utf-8' };
+const MIME_BY_EXT = { '.png': 'image/png', '.apng': 'image/apng', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.json': 'application/json; charset=utf-8' };
 const pbOvPending = new Map();
 function serveLocalFile(req, res, baseDir, relEncoded) {
   let rel;
@@ -4442,12 +4447,256 @@ function getStorageSessionKey(urlStr) {
   }
 }
 
+const recentStorageAuthByUid = new Map(); // uid -> { headers, at }
+
+function rememberStorageAuthHeaders(uid, reqHeaders = {}) {
+  const cleanUid = isValidTrackedUid(uid) ? String(uid).trim() : '';
+  if (!cleanUid || !reqHeaders) return;
+  const saved = {};
+  for (const hk of ['authorization', 'x-firebase-appcheck', 'x-firebase-gmpid', 'x-firebase-storage-version', 'user-agent']) {
+    if (reqHeaders[hk]) saved[hk] = reqHeaders[hk];
+  }
+  if (Object.keys(saved).length) {
+    setCappedMap(recentStorageAuthByUid, cleanUid, { headers: saved, at: Date.now() }, 1000);
+  }
+}
+
+function detectAnimatedEffectFromOverlays(overlays) {
+  if (!Array.isArray(overlays) || !overlays.length) return '';
+  const seeds = effectiveStudioCaptionSeeds();
+  const byId = new Map();
+  const byText = new Map();
+  for (const s of seeds) {
+    if (!s || !s.fx || !CAP_BG_FX_ANIMATED.has(s.fx)) continue;
+    if (s.id) byId.set(String(s.id), s.fx);
+    if (s.vi) byText.set(String(s.vi).trim().toLowerCase(), s.fx);
+  }
+  for (const ov of overlays) {
+    if (!ov || typeof ov !== 'object') continue;
+    const rawId = String(ov.overlay_id || ov.id || '').trim().replace(/_d$/, '');
+    if (rawId && byId.has(rawId)) return byId.get(rawId);
+    const bgUrl = String(ov?.data?.background?.image_url || ov?.caption?.background?.image_url || '');
+    const m = bgUrl.match(/\/cap-bg\/([a-z0-9_]+)\.webp/i);
+    if (m && CAP_BG_FX_ANIMATED.has(m[1].toLowerCase())) return m[1].toLowerCase();
+    const txt = String(ov?.data?.text || ov?.caption?.text || ov?.alt_text || '').trim().toLowerCase();
+    if (txt && byText.has(txt)) return byText.get(txt);
+  }
+  return '';
+}
+
+function composeAnimatedOverlayVideo(photoFile, apngFile, outMp4File, durationSec = 4.8) {
+  return enqueueFfmpeg(() => new Promise((resolve, reject) => {
+    const filter = `[0:v]scale=720:720:force_original_aspect_ratio=increase,crop=720:720,fps=25[bg];[1:v]scale=720:720[ov];[bg][ov]overlay=0:0:shortest=1:format=auto,format=yuv420p[v]`;
+    const args = [
+      '-y', '-loglevel', 'error',
+      '-loop', '1', '-t', String(durationSec), '-i', photoFile,
+      '-ignore_loop', '0', '-i', apngFile,
+      '-filter_complex', filter,
+      '-map', '[v]', '-t', String(durationSec),
+      '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-crf', '19',
+      '-maxrate', '1800k', '-bufsize', '2400k',
+      '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+      outMp4File,
+    ];
+    execFile(PB_FFMPEG, args, { timeout: 25000, windowsHide: true }, (err, _stdout, stderr) => {
+      if (err) return reject(new Error('ffmpeg-anim: ' + err.message + ' ' + String(stderr || '').slice(0, 180)));
+      resolve(outMp4File);
+    });
+  }));
+}
+
+async function downloadThumbnailBytes(thumbUrl) {
+  const u = new URL(String(thumbUrl));
+  if (u.hostname === FIREBASE_STORAGE_HOST) {
+    const r = await sendBufferedHttps({
+      method: 'GET',
+      urlPath: u.pathname + u.search,
+      headers: {
+        host: FIREBASE_STORAGE_HOST,
+        'user-agent': 'Locket/6301 CFNetwork/3860.700.1 Darwin/25.6.0',
+        'accept-encoding': 'identity',
+      },
+      bodyBuf: null,
+      useAgent: true,
+    });
+    if (r.status < 200 || r.status >= 300 || !r.body?.length) {
+      throw new Error(`thumb-get HTTP ${r.status}`);
+    }
+    return r.body;
+  }
+  const fr = await fetch(String(thumbUrl), { signal: AbortSignal.timeout(8000) });
+  if (!fr.ok) throw new Error(`thumb-fetch HTTP ${fr.status}`);
+  return Buffer.from(await fr.arrayBuffer());
+}
+
+function randomLocketDocId(len = 20) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const bytes = crypto.randomBytes(len);
+  let out = '';
+  for (let i = 0; i < len; i++) out += alphabet[bytes[i] % alphabet.length];
+  return out;
+}
+
+async function uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders = {}) {
+  const cached = recentStorageAuthByUid.get(uid);
+  const baseAuth = (cached && Date.now() - cached.at < 15 * 60 * 1000) ? cached.headers : {};
+  const auth = reqHeaders.authorization || baseAuth.authorization || '';
+  if (!auth) throw new Error('missing authorization header for locket-video upload');
+  const appcheck = reqHeaders['x-firebase-appcheck'] || baseAuth['x-firebase-appcheck'] || '';
+  const gmpid = reqHeaders['x-firebase-gmpid'] || baseAuth['x-firebase-gmpid'] || '';
+  const stVer = baseAuth['x-firebase-storage-version'] || 'ios/10.24.0';
+  const ua = baseAuth['user-agent'] || reqHeaders['user-agent'] || 'Locket/6301 CFNetwork/3860.700.1 Darwin/25.6.0';
+
+  const vidId = randomLocketDocId(20);
+  const objName = `users/${uid}/moments/videos/${vidId}.mp4`;
+  const encObj = encodeURIComponent(objName);
+  const dlUuid = crypto.randomUUID();
+  const startMeta = Buffer.from(JSON.stringify({
+    name: objName,
+    contentType: 'video/mp4',
+    metadata: { firebaseStorageDownloadTokens: dlUuid },
+  }), 'utf8');
+
+  const commonHeaders = {
+    host: FIREBASE_STORAGE_HOST,
+    authorization: auth,
+    'user-agent': ua,
+    'x-firebase-storage-version': stVer,
+    'accept-encoding': 'identity',
+  };
+  if (appcheck) commonHeaders['x-firebase-appcheck'] = appcheck;
+  if (gmpid) commonHeaders['x-firebase-gmpid'] = gmpid;
+
+  const startRes = await sendBufferedHttps({
+    method: 'POST',
+    urlPath: `/v0/b/locket-video/o?name=${encObj}&uploadType=resumable`,
+    headers: {
+      ...commonHeaders,
+      'x-goog-upload-protocol': 'resumable',
+      'x-goog-upload-command': 'start',
+      'x-goog-upload-header-content-type': 'video/mp4',
+      'x-goog-upload-header-content-length': String(mp4Buf.length),
+      'content-type': 'application/json; charset=UTF-8',
+      'content-length': String(startMeta.length),
+    },
+    bodyBuf: startMeta,
+    useAgent: false,
+  });
+
+  let metaJson = null;
+  const uploadUrl = startRes.headers['x-goog-upload-url'] || startRes.headers.location;
+  if (startRes.status >= 200 && startRes.status < 300 && uploadUrl) {
+    const parsedUp = new URL(String(uploadUrl), 'https://' + FIREBASE_STORAGE_HOST);
+    const finRes = await sendBufferedHttps({
+      method: 'POST',
+      urlPath: parsedUp.pathname + parsedUp.search,
+      headers: {
+        ...commonHeaders,
+        'x-goog-upload-command': 'upload, finalize',
+        'x-goog-upload-offset': '0',
+        'content-type': 'video/mp4',
+        'content-length': String(mp4Buf.length),
+      },
+      bodyBuf: mp4Buf,
+      useAgent: false,
+    });
+    if (finRes.status < 200 || finRes.status >= 300) {
+      throw new Error(`resumable finalize HTTP ${finRes.status}: ${finRes.body.toString('utf8').slice(0, 160)}`);
+    }
+    try { metaJson = JSON.parse(finRes.body.toString('utf8')); } catch { metaJson = null; }
+  } else {
+    // Fallback: single-shot uploadType=media
+    const medRes = await sendBufferedHttps({
+      method: 'POST',
+      urlPath: `/v0/b/locket-video/o?name=${encObj}&uploadType=media`,
+      headers: {
+        ...commonHeaders,
+        'content-type': 'video/mp4',
+        'content-length': String(mp4Buf.length),
+      },
+      bodyBuf: mp4Buf,
+      useAgent: false,
+    });
+    if (medRes.status < 200 || medRes.status >= 300) {
+      throw new Error(`media upload HTTP ${medRes.status} (start=${startRes.status}): ${medRes.body.toString('utf8').slice(0, 160)}`);
+    }
+    try { metaJson = JSON.parse(medRes.body.toString('utf8')); } catch { metaJson = null; }
+  }
+
+  let token = String(metaJson?.downloadTokens || '').split(',')[0].trim();
+  if (!token) {
+    const getRes = await sendBufferedHttps({
+      method: 'GET',
+      urlPath: `/v0/b/locket-video/o/${encObj}`,
+      headers: commonHeaders,
+      bodyBuf: null,
+      useAgent: true,
+    });
+    if (getRes.status >= 200 && getRes.status < 300) {
+      try {
+        const gj = JSON.parse(getRes.body.toString('utf8'));
+        token = String(gj?.downloadTokens || '').split(',')[0].trim();
+      } catch { /* bo qua */ }
+    }
+  }
+  if (!token) token = dlUuid;
+  return `https://firebasestorage.googleapis.com:443/v0/b/locket-video/o/${encObj}?alt=media&token=${encodeURIComponent(token)}`;
+}
+
+async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, fallbackUid = '') {
+  if (!/^\/postMoment(?:V2|V3)?(\?|$)/i.test(String(urlPath || ''))) return body;
+  let j;
+  try { j = JSON.parse(body.toString('utf8')); } catch { return body; }
+  const d = j && j.data && typeof j.data === 'object' ? j.data : j;
+  if (!d || typeof d !== 'object') return body;
+  if (d.video_url || !d.thumbnail_url) return body;
+
+  const animFx = detectAnimatedEffectFromOverlays(d.overlays);
+  if (!animFx) return body;
+
+  const apngFile = path.join(DATA_DIR, 'assets', 'anim-ov', `${animFx}.apng`);
+  if (!fs.existsSync(apngFile)) {
+    console.log(`[anim-overlay] missing asset ${apngFile}`);
+    return body;
+  }
+  const uid = extractUidFromAuthHeader(reqHeaders.authorization || reqHeaders['x-firebase-auth']) || fallbackUid;
+  if (!isValidTrackedUid(uid)) {
+    console.log(`[anim-overlay] skip fx=${animFx}: missing valid uid`);
+    return body;
+  }
+
+  const t0 = Date.now();
+  fs.mkdirSync(VID_TMP_DIR, { recursive: true });
+  const tag = crypto.randomBytes(6).toString('hex');
+  const tmpPhoto = path.join(VID_TMP_DIR, `anim_${tag}.in.jpg`);
+  const tmpMp4 = path.join(VID_TMP_DIR, `anim_${tag}.out.mp4`);
+  try {
+    const thumbBuf = await downloadThumbnailBytes(d.thumbnail_url);
+    fs.writeFileSync(tmpPhoto, thumbBuf);
+    await composeAnimatedOverlayVideo(tmpPhoto, apngFile, tmpMp4, 4.8);
+    const mp4Buf = fs.readFileSync(tmpMp4);
+    const videoUrl = await uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders);
+    d.video_url = videoUrl;
+    console.log(`[anim-overlay] fx=${animFx} uid=${uid.slice(0, 8)} ${(mp4Buf.length / 1024).toFixed(0)}KB in ${Date.now() - t0}ms -> video_url attached!`);
+    return Buffer.from(JSON.stringify(j));
+  } catch (e) {
+    console.log(`[anim-overlay] fx=${animFx} failed (${Date.now() - t0}ms): ${e.message}`);
+    return body;
+  } finally {
+    try { fs.unlinkSync(tmpPhoto); } catch { /* bo qua */ }
+    try { fs.unlinkSync(tmpMp4); } catch { /* bo qua */ }
+  }
+}
+
 async function handleFirebaseStorage(req, res, ip) {
   const method = (req.method || 'GET').toUpperCase();
   const urlStr = req.url || '/';
   const isVideoBucket = /^\/v0\/b\/locket-video\b/i.test(urlStr);
 
-  const storageUid = clientUidByIp.get(ip) || '';
+  const storageUid = extractUidFromAuthHeader(req.headers.authorization || req.headers['x-firebase-auth']) || clientUidByIp.get(ip) || '';
+  if (storageUid && (method === 'POST' || method === 'PUT')) {
+    rememberStorageAuthHeaders(storageUid, req.headers);
+  }
   const storageRevoked = isUserRevoked({ uid: storageUid, ip });
   const storagePlan = resolveClientPlan({ uid: storageUid, ip });
   // Chi chan upload video vao gs://locket-video cho goi Full 60s; user bi khoa / goi Chinh Chu (standard) hoac GET/HEAD/locket-img di thang zero-copy pipe
@@ -4930,6 +5179,7 @@ async function handleMitm(req, res, host) {
     : body;
   if (host === 'api.locketcamera.com' && req.method === 'POST' && allowPatch && clientPlan !== 'standard') {
     forwardBody = await enrichMusicOverlaysInBody(req.url, forwardBody, true);
+    forwardBody = await applyAnimatedOverlayToMomentBody(req.url, forwardBody, req.headers, activeClientUid);
   }
 
   // Xoa header cache (ETag/If-None-Match) truoc khi goi upstream — giong deleteHeader.js cua Nightmarket.
@@ -6658,6 +6908,25 @@ async function selftest() {
     && ttOv.overlay_id === 'caption:music' && ttOv.data.type === 'music'
     && ttOv.data.payload.preview_url === 'https://cdn.example/music.mp3'
     && ttOv.data.payload.duration_ms === 226000 && !ttOv.data.payload.url);
+  ok('detectAnimatedEffectFromOverlays matches built-in & mirrored (_d) animated overlays',
+    detectAnimatedEffectFromOverlays([{ overlay_id: 'caption:lg_anim_bubble' }]) === 'bubble_dream'
+    && detectAnimatedEffectFromOverlays([{ overlay_id: 'caption:lg_anim_birds_d' }]) === 'birds_sky'
+    && detectAnimatedEffectFromOverlays([{ data: { text: 'Cá koi dạo hồ sen' } }]) === 'koi_lotus'
+  );
+  {
+    const testApng = path.join(DATA_DIR, 'assets', 'anim-ov', 'bubble_dream.apng');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lg-anim-st-'));
+    const testIn = path.join(tmpDir, 'in.png');
+    const testOut = path.join(tmpDir, 'out.mp4');
+    try {
+      fs.writeFileSync(testIn, PING_PNG_1X1);
+      await composeAnimatedOverlayVideo(testIn, testApng, testOut, 1.2);
+      const st = fs.statSync(testOut);
+      ok('composeAnimatedOverlayVideo composites RGBA APNG onto photo into valid H.264 MP4', st.size > 4096);
+    } finally {
+      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* bo qua */ }
+    }
+  }
   const otherUid = 'OtherUserUid1234567890abcd';
   registerGoldUser({ uid: otherUid, username: 'other_user_test' });
   const otherOut = JSON.parse(patchResponse('api.locketcamera.com', 'POST', '/fetchUserV2', Buffer.from(JSON.stringify({ result: { data: { uid: otherUid, badge: null } } })), null, otherUid).toString());

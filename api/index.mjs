@@ -124,7 +124,7 @@ function normalizeCapTc(tc, fallback = '#3D2921FF') {
   const m = String(tc || '').trim().match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);
   return m ? ('#' + m[1].toUpperCase() + (m[2] ? m[2].toUpperCase() : 'FF')) : fallback;
 }
-const CAP_BG_FX_ANIMATED = new Set(['bubble_dream', 'clouds_chill', 'koi_lotus', 'birds_sky', 'fish_swim', 'idol_peek', 'koi_luck']);
+const CAP_BG_FX_ANIMATED = new Set(['bubble_dream', 'clouds_chill', 'koi_lotus', 'birds_sky', 'fish_swim', 'idol_peek', 'koi_luck', 'snow_fall', 'sakura_fall', 'hearts_fly']);
 const CAP_BG_FX_ALLOWED = new Set(['stars', 'snow', 'pink_glow', 'galaxy', 'sakura', 'fire', 'sparkle', 'ocean', 'ice', 'neon_purple', 'sunset_gold', 'rainbow', 'rain', 'tet', ...CAP_BG_FX_ANIMATED]);
 
 function sanitizeVercelCaption(raw, fallbackId = null) {
@@ -814,6 +814,7 @@ const INTERCEPT = new Set([
 
 const MIME_BY_EXT = {
   '.png': 'image/png',
+  '.apng': 'image/apng',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
@@ -1983,6 +1984,9 @@ const CC_FX_THEMES = [
   { id: 'fish_swim', label: '🐠 Đàn cá tung tăng (Động)', bg1: '#0F1742', bg2: '#1E40AF', tc: '#FFFFFF' },
   { id: 'idol_peek', label: '🎤 Idol ló đầu (Động)', bg1: '#A78BFA', bg2: '#F472B6', tc: '#FFFFFF' },
   { id: 'koi_luck', label: '🍀 Koi về lộc tới (Động)', bg1: '#064E3B', bg2: '#0F172A', tc: '#A7F3D0' },
+  { id: 'snow_fall', label: '❄️ Tuyết rơi đêm đông (Động)', bg1: '#0C2444', bg2: '#38BDF8', tc: '#FFFFFF' },
+  { id: 'sakura_fall', label: '🌸 Mưa hoa anh đào (Động)', bg1: '#9D174D', bg2: '#F472B6', tc: '#FFFFFF' },
+  { id: 'hearts_fly', label: '💖 Mưa tim đáng yêu (Động)', bg1: '#BE123C', bg2: '#FB7185', tc: '#FFFFFF' },
   { id: 'stars', label: '✨ Trời sao (jack 97)', bg1: '#0B102A', bg2: '#262058', tc: '#FFFFFF' },
   { id: 'snow', label: '❄️ Tuyết rơi (Lạnh thế)', bg1: '#0C2444', bg2: '#1E407D', tc: '#FFFFFF' },
   { id: 'ice', label: '🧊 Băng giá (Trở lạnh)', bg1: '#0F3056', bg2: '#38BDF8', tc: '#FFFFFF' },
@@ -2029,6 +2033,9 @@ const CC_QUICK_TEMPLATES = [
   { emoji: '🐠', text: 'Đàn cá bay tung tăng', bg1: '#0F1742', bg2: '#1E40AF', tc: '#FFFFFF', fx: 'fish_swim' },
   { emoji: '🎤', text: 'Idol ló đầu chào nè', bg1: '#A78BFA', bg2: '#F472B6', tc: '#FFFFFF', fx: 'idol_peek' },
   { emoji: '🍀', text: 'koi về, lộc tới', bg1: '#064E3B', bg2: '#0F172A', tc: '#A7F3D0', fx: 'koi_luck' },
+  { emoji: '❄️', text: 'Tuyết rơi đêm đông', bg1: '#0C2444', bg2: '#38BDF8', tc: '#FFFFFF', fx: 'snow_fall' },
+  { emoji: '🌸', text: 'Mưa hoa anh đào', bg1: '#9D174D', bg2: '#F472B6', tc: '#FFFFFF', fx: 'sakura_fall' },
+  { emoji: '💖', text: 'Mưa tim đáng yêu', bg1: '#BE123C', bg2: '#FB7185', tc: '#FFFFFF', fx: 'hearts_fly' },
   { emoji: '✨', text: 'jack 97', bg1: '#0B102A', bg2: '#262058', tc: '#FFFFFF', fx: 'stars' },
   { emoji: '❄️', text: 'Lạnh thế', bg1: '#0C2444', bg2: '#1E407D', tc: '#FFFFFF', fx: 'snow' },
   { emoji: '❄️', text: 'Trời trở lạnh rồi đó nha', bg1: '#0F3056', bg2: '#38BDF8', tc: '#FFFFFF', fx: 'ice' },
@@ -2114,8 +2121,12 @@ function renderCustomCaptionStudioBlock({ standalone = false } = {}) {
       </label>
 
       <div class="cc-preview-box">
-        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:.06em">XEM TRƯỚC CAPTION TRÊN LOCKET</div>
-        <span id="ccPreviewPill" style="display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#FFF3B8,#FFE58F);color:#3D2921;font-size:14.5px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.3)">✨ Hôm nay thế nào nè?</span>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:.06em">XEM TRƯỚC TRÊN KHUNG ẢNH LOCKET (HIỆU ỨNG ĐỘNG + PILL)</div>
+        <div id="ccPreviewFrame" style="position:relative;width:230px;height:230px;margin:0 auto;border-radius:32px;overflow:hidden;background:radial-gradient(circle at 30% 25%,#1e293b 0%,#0f172a 70%);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:14px">
+          <img id="ccPreviewAnimOv" alt="" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1">
+          <span id="ccPreviewPill" style="position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#FFF3B8,#FFE58F);color:#3D2921;font-size:13.5px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">✨ Hôm nay thế nào nè?</span>
+        </div>
+        <div id="ccPreviewAnimHint" style="display:none;margin-top:8px;font-size:11.5px;font-weight:700;color:#34D399">🪄 Đang bật Hiệu Ứng Ảnh Động: khi gửi ảnh trên Locket, server tự động ghép lớp hoạt ảnh này phủ lên ảnh (bạn bè không có Gold vẫn xem được).</div>
       </div>
 
       <div class="cc-tabs">
@@ -2229,6 +2240,14 @@ function updateCcPreview(){
   pill.style.color=tc;
   pill.className=ccPreviewFx?('cc-pill-fx-'+ccPreviewFx):'';
   pill.textContent=(em?em+' ':'')+txt;
+  const ovImg=document.getElementById('ccPreviewAnimOv');
+  const ovHint=document.getElementById('ccPreviewAnimHint');
+  const isAnim=Boolean(ccPreviewFx&&CC_ANIM_FX_LIST.indexOf(ccPreviewFx)>=0);
+  if(ovImg){
+    if(isAnim){ovImg.src='/lg-assets/anim-ov/'+ccPreviewFx+'.apng';ovImg.style.display='block';}
+    else{ovImg.removeAttribute('src');ovImg.style.display='none';}
+  }
+  if(ovHint)ovHint.style.display=isAnim?'block':'none';
 }
 function switchCcTab(tab){
   const isBatch=tab==='batch';
