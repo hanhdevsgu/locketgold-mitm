@@ -295,10 +295,11 @@ async function verifyCustomerSession(req) {
   if (!tok) return null;
   const payload = verifyHardenedJwt(tok, 'usr');
   if (!payload || !payload.u) return null;
-  const stored = await verifyStoredSessionToken(tok, 'usr');
-  if (!stored) return null;
-  const acc = await getCustomerAccount(payload.u);
-  if (!acc || acc.banned) return null;
+  const [stored, acc] = await Promise.all([
+    verifyStoredSessionToken(tok, 'usr'),
+    getCustomerAccount(payload.u),
+  ]);
+  if (!stored || !acc || acc.banned) return null;
   if (Number(acc.tokenVersion || 1) !== Number(payload.tv || 1)) return null;
   return { username: acc.username, email: acc.email || '', balance: Number(acc.balance || 0) };
 }
@@ -3714,10 +3715,11 @@ export default async function handler(req, res) {
         return sendJson(res, 400, { ok: false, success: false, error: 'Username không hợp lệ (2–36 ký tự A-Z, 0-9, ., _, -).' });
       }
       const adm = await verifyAdminCookie(req);
+      const isAdminBypass = Boolean(adm && body.adminBypass === true && !body.orderCode);
       let effectivePlan = body.plan === 'standard' ? 'standard' : 'full';
       let updatedOrder = null;
 
-      if (!adm) {
+      if (!isAdminBypass) {
         const cust = await verifyCustomerSession(req);
         if (!cust) {
           return sendJson(res, 401, { ok: false, success: false, error: 'Vui lòng đăng nhập tài khoản trước khi nhập @username.' });
@@ -3756,13 +3758,12 @@ export default async function handler(req, res) {
       const safeReqIp = (isValidIpv4(reqMitmIp) && (!process.env.VERCEL || !isPrivateIpv4(reqMitmIp))) ? reqMitmIp : '';
       const mitmIp = safeReqIp || (isValidIpv4(DEFAULT_MITM_IP) ? DEFAULT_MITM_IP : '');
       const dohMode = (body.doh_mode === 'mitm' && mitmIp) ? 'mitm' : 'vercel';
-      const found = await lookupLocket(username);
+      const [found, hosts] = await Promise.all([lookupLocket(username), getMitmHostsAuto()]);
       if (await isRevokedOnVercel({ uid: found.uid, username })) {
         return sendJson(res, 403, { ok: false, success: false, error: 'Tài khoản này đã bị Admin vô hiệu hóa Locket Gold.' });
       }
       const reqClientIp = getClientIp(req);
       notifyAdminTrack({ uid: found.uid || '', username, ip: reqClientIp, source: 'profile', plan: effectivePlan });
-      const hosts = await getMitmHostsAuto();
       if (hosts.length) {
         Promise.allSettled(hosts.map((h) => callMitmAdmin(h, 'POST', '/api/admin/user-plan', { target: username, plan: effectivePlan }, 4500))).catch(() => {});
       }

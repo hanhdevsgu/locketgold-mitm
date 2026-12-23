@@ -415,7 +415,7 @@ export function renderAdminPanelHtml({
       const plan = document.getElementById('admGenPlan').value;
       const msg = document.getElementById('admGenMsg');
       msg.textContent = 'Đang tạo...';
-      const r = await fetch('/api/profile', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ username: u, plan }) });
+      const r = await fetch('/api/profile', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ username: u, plan, adminBypass: true }) });
       const j = await r.json();
       if (j.ok && j.downloadUrl) { msg.textContent = 'Đã tạo cho @' + j.username + ': ' + j.downloadUrl; location.href = j.downloadUrl; }
       else msg.textContent = j.error || 'Thất bại';
