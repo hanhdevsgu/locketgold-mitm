@@ -124,7 +124,7 @@ function normalizeCapTc(tc, fallback = '#3D2921FF') {
   const m = String(tc || '').trim().match(/^#?([0-9a-f]{6})([0-9a-f]{2})?$/i);
   return m ? ('#' + m[1].toUpperCase() + (m[2] ? m[2].toUpperCase() : 'FF')) : fallback;
 }
-const CAP_BG_FX_ALLOWED = new Set(['stars', 'snow', 'pink_glow', 'galaxy', 'sakura', 'fire', 'sparkle', 'ocean']);
+const CAP_BG_FX_ALLOWED = new Set(['stars', 'snow', 'pink_glow', 'galaxy', 'sakura', 'fire', 'sparkle', 'ocean', 'ice', 'neon_purple', 'sunset_gold', 'rainbow', 'rain', 'tet']);
 
 function sanitizeVercelCaption(raw, fallbackId = null) {
   if (!raw || typeof raw !== 'object') return null;
@@ -1975,11 +1975,17 @@ const CC_FX_THEMES = [
   { id: '', label: 'Gradient thường', bg1: '#FFF3B8', bg2: '#FFE58F', tc: '#3D2921' },
   { id: 'stars', label: '✨ Trời sao (jack 97)', bg1: '#0B102A', bg2: '#262058', tc: '#FFFFFF' },
   { id: 'snow', label: '❄️ Tuyết rơi (Lạnh thế)', bg1: '#0C2444', bg2: '#1E407D', tc: '#FFFFFF' },
+  { id: 'ice', label: '🧊 Băng giá (Trở lạnh)', bg1: '#0F3056', bg2: '#38BDF8', tc: '#FFFFFF' },
   { id: 'pink_glow', label: '💗 Hồng rực rỡ (NAL)', bg1: '#F43F5E', bg2: '#FB92A0', tc: '#FFFFFF' },
+  { id: 'neon_purple', label: '💜 Hồng Tím Bóng', bg1: '#BE185D', bg2: '#7C3AED', tc: '#FFFFFF' },
   { id: 'galaxy', label: '🌌 Ngân hà (Nhân Mã)', bg1: '#4C1D95', bg2: '#C026D3', tc: '#FFFFFF' },
+  { id: 'sunset_gold', label: '🔥 Hoàng hôn Vàng', bg1: '#EA580C', bg2: '#FACC15', tc: '#FFFFFF' },
+  { id: 'rainbow', label: '🌈 Cầu vồng Pastel', bg1: '#FFB3BA', bg2: '#BAE1FF', tc: '#1E293B' },
+  { id: 'rain', label: '🌧️ Mưa đêm', bg1: '#0F172A', bg2: '#334155', tc: '#FFFFFF' },
   { id: 'sakura', label: '🌸 Hoa anh đào', bg1: '#BE185D', bg2: '#F472B6', tc: '#FFFFFF' },
   { id: 'fire', label: '🔥 Lửa cháy', bg1: '#7C2D12', bg2: '#EA580C', tc: '#FFFFFF' },
   { id: 'sparkle', label: '💎 Kim tuyến vàng', bg1: '#92400E', bg2: '#F59E0B', tc: '#FFFFFF' },
+  { id: 'tet', label: '🧧 Tết / Năm mới', bg1: '#991B1B', bg2: '#DC2626', tc: '#FEF08A' },
   { id: 'ocean', label: '🌊 Biển đêm', bg1: '#0F766E', bg2: '#0284C7', tc: '#FFFFFF' },
 ];
 const CC_PALETTES = [
@@ -2008,9 +2014,17 @@ const CC_PALETTES = [
 const CC_QUICK_TEMPLATES = [
   { emoji: '✨', text: 'jack 97', bg1: '#0B102A', bg2: '#262058', tc: '#FFFFFF', fx: 'stars' },
   { emoji: '❄️', text: 'Lạnh thế', bg1: '#0C2444', bg2: '#1E407D', tc: '#FFFFFF', fx: 'snow' },
+  { emoji: '❄️', text: 'Trời trở lạnh rồi đó nha', bg1: '#0F3056', bg2: '#38BDF8', tc: '#FFFFFF', fx: 'ice' },
   { emoji: '✨', text: 'NAL', bg1: '#F43F5E', bg2: '#FB92A0', tc: '#FFFFFF', fx: 'pink_glow' },
+  { emoji: '💔', text: 'lại phải lọ', bg1: '#BE185D', bg2: '#7C3AED', tc: '#FFFFFF', fx: 'neon_purple' },
   { emoji: '♐', text: 'Mùa Nhân Mã', bg1: '#4C1D95', bg2: '#C026D3', tc: '#FFFFFF', fx: 'galaxy' },
+  { emoji: '✨', text: 'Back to school with besties', bg1: '#0B102A', bg2: '#262058', tc: '#FFFFFF', fx: 'stars' },
   { emoji: '🎬', text: 'ấn vào caption để gửi video', bg1: '#22C55E', bg2: '#16A34A', tc: '#FFFFFF', fx: '' },
+  { emoji: '🌈', text: 'Yêu đời quá đi', bg1: '#FFB3BA', bg2: '#BAE1FF', tc: '#1E293B', fx: 'rainbow' },
+  { emoji: '🌧️', text: 'Mưa rơi ngoài hiên', bg1: '#0F172A', bg2: '#334155', tc: '#FFFFFF', fx: 'rain' },
+  { emoji: '🧧', text: 'Vạn sự như ý', bg1: '#991B1B', bg2: '#DC2626', tc: '#FEF08A', fx: 'tet' },
+  { emoji: '📸', text: 'photobooth check.', bg1: '#92400E', bg2: '#F59E0B', tc: '#FFFFFF', fx: 'sparkle' },
+  { emoji: '🫶', text: 'thanh xuân trong một khung hình', bg1: '#F43F5E', bg2: '#FB92A0', tc: '#FFFFFF', fx: 'pink_glow' },
   { emoji: '🎄', text: 'Merry Christmas', bg1: '#DC2626', bg2: '#15803D', tc: '#FFFFFF', fx: 'snow' },
   { emoji: '❄️', text: 'Noel ấm áp nha', bg1: '#0284C7', bg2: '#38BDF8', tc: '#FFFFFF', fx: 'snow' },
   { emoji: '🎁', text: 'Noel này có cậu', bg1: '#B91C1C', bg2: '#F43F5E', tc: '#FFFFFF', fx: 'snow' },

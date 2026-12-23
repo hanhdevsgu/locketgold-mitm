@@ -1543,7 +1543,7 @@ function writeFileAtomicSync(filePath, content) {
   } catch { /* bo qua */ }
 }
 
-const CAP_BG_FX_ALLOWED = new Set(['stars', 'snow', 'pink_glow', 'galaxy', 'sakura', 'fire', 'sparkle', 'ocean']);
+const CAP_BG_FX_ALLOWED = new Set(['stars', 'snow', 'pink_glow', 'galaxy', 'sakura', 'fire', 'sparkle', 'ocean', 'ice', 'neon_purple', 'sunset_gold', 'rainbow', 'rain', 'tet']);
 
 function sanitizeCapFx(rawFx) {
   const s = String(rawFx || '').trim().toLowerCase();

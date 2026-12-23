@@ -11382,6 +11382,180 @@
         }
       ],
       "safePad": false
+    },
+    "l4c-vintage-lace-01": {
+      "sid": "l4c-vintage-lace-01",
+      "name": "Vintage Ren Hoa Bướm · 4-Cut #01",
+      "category": "Life Four Cuts 2×2",
+      "cw": 1080,
+      "ch": 1080,
+      "bgColor": "#F9F1E4",
+      "borderColor": "#D6BC9C",
+      "accentColor": "#F4A5B8",
+      "textColor": "#5C4033",
+      "badgeText": "VINTAGE MEMORIES ♡",
+      "overlayPng": "overlay/l4c-vintage-lace-01.png",
+      "overlayW": 1080,
+      "overlayH": 1080,
+      "slots": [
+        {
+          "x": 0.06875,
+          "y": 0.13125,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.515,
+          "y": 0.13125,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.06875,
+          "y": 0.515,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.515,
+          "y": 0.515,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        }
+      ],
+      "edgeColor": "#f9f1e4",
+      "safePad": true
+    },
+    "l4c-music-vinyl-01": {
+      "sid": "l4c-music-vinyl-01",
+      "name": "Photobooth Âm Nhạc Vinyl · 4-Cut #01",
+      "category": "Life Four Cuts 2×2",
+      "cw": 1080,
+      "ch": 1080,
+      "bgColor": "#0F1726",
+      "borderColor": "#94A3B8",
+      "accentColor": "#38BDF8",
+      "textColor": "#F8FAFC",
+      "badgeText": "NOW PLAYING 🎧",
+      "overlayPng": "overlay/l4c-music-vinyl-01.png",
+      "overlayW": 1080,
+      "overlayH": 1080,
+      "slots": [
+        {
+          "x": 0.06875,
+          "y": 0.13125,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.515,
+          "y": 0.13125,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.06875,
+          "y": 0.515,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.515,
+          "y": 0.515,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        }
+      ],
+      "edgeColor": "#0f1726",
+      "safePad": true
+    },
+    "l4c-duo-polaroid-01": {
+      "sid": "l4c-duo-polaroid-01",
+      "name": "Khung Ảnh Đôi · Duo Polaroid #01",
+      "category": "Life Four Cuts 2×2",
+      "cw": 1080,
+      "ch": 1080,
+      "bgColor": "#FFF8F3",
+      "borderColor": "#F472B6",
+      "accentColor": "#FBCFE8",
+      "textColor": "#831843",
+      "badgeText": "US TOGETHER ♡",
+      "overlayPng": "overlay/l4c-duo-polaroid-01.png",
+      "overlayW": 1080,
+      "overlayH": 1080,
+      "slots": [
+        {
+          "x": 0.065,
+          "y": 0.16,
+          "w": 0.415,
+          "h": 0.64,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.52,
+          "y": 0.16,
+          "w": 0.415,
+          "h": 0.64,
+          "mask": "rounded"
+        }
+      ],
+      "edgeColor": "#fff8f3",
+      "safePad": true
+    },
+    "l4c-y2k-chrome-01": {
+      "sid": "l4c-y2k-chrome-01",
+      "name": "Y2K Chrome Stars · 4-Cut #01",
+      "category": "Life Four Cuts 2×2",
+      "cw": 1080,
+      "ch": 1080,
+      "bgColor": "#181824",
+      "borderColor": "#E2E8F0",
+      "accentColor": "#F472B6",
+      "textColor": "#F8FAFC",
+      "badgeText": "Y2K ARCHIVE ✦",
+      "overlayPng": "overlay/l4c-y2k-chrome-01.png",
+      "overlayW": 1080,
+      "overlayH": 1080,
+      "slots": [
+        {
+          "x": 0.06875,
+          "y": 0.13125,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.515,
+          "y": 0.13125,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.06875,
+          "y": 0.515,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        },
+        {
+          "x": 0.515,
+          "y": 0.515,
+          "w": 0.41625,
+          "h": 0.35375,
+          "mask": "rounded"
+        }
+      ],
+      "edgeColor": "#181824",
+      "safePad": true
     }
   },
   "tiktok": {
