@@ -19,9 +19,12 @@ const QR_TTL_MS = 5 * 60 * 1000;
 
 let memoryTestDb = null;
 let gistReadCache = { ts: 0, data: null };
+let siteConfigCache = { ts: 0, data: null };
 const READ_CACHE_TTL_MS = 3000;
+const SITE_CONFIG_CACHE_TTL_MS = 15000;
 
 export function setInMemoryTestDb(initialState = null) {
+  siteConfigCache = { ts: 0, data: null };
   if (initialState === null) {
     memoryTestDb = null;
     gistReadCache = { ts: 0, data: null };
@@ -361,17 +364,26 @@ export async function revokeStoredSessionToken(token) {
 
 // ===================== SITE CONFIG =====================
 export async function getSiteConfig() {
+  const now = Date.now();
+  if (memoryTestDb === null && siteConfigCache.data && (now - siteConfigCache.ts < SITE_CONFIG_CACHE_TTL_MS)) {
+    return siteConfigCache.data;
+  }
   if (usePg()) {
     await dbInit();
     const p = getSqlPool();
     const { rows } = await p.query(`SELECT * FROM site_settings WHERE id = 1`);
-    return getEffectiveSiteConfig(rows[0] || {});
+    const cfg = getEffectiveSiteConfig(rows[0] || {});
+    siteConfigCache = { ts: now, data: cfg };
+    return cfg;
   }
   const st = await dbRead();
-  return getEffectiveSiteConfig(st);
+  const cfg = getEffectiveSiteConfig(st);
+  if (memoryTestDb === null) siteConfigCache = { ts: now, data: cfg };
+  return cfg;
 }
 
 export async function updateSiteConfig(body = {}) {
+  siteConfigCache = { ts: 0, data: null };
   const cur = await getSiteConfig();
   const next = getEffectiveSiteConfig({
     ...cur,

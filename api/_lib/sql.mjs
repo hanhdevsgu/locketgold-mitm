@@ -179,7 +179,7 @@ export async function ensureSqlSchema({
 
     await p.query(`INSERT INTO site_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING`);
     await p.query(
-      `UPDATE site_settings SET bank_account = '0782771712', updated_at = NOW() WHERE id = 1 AND bank_account = '0589822346'`
+      `UPDATE site_settings SET bank_account = '0782771712', bank_owner = 'PHAN THANH DAT', updated_at = NOW() WHERE id = 1 AND (bank_account = '0589822346' OR bank_owner = 'NGUYEN HOANG ANH')`
     );
     if (seedAdminUser && seedAdminHash) {
       await p.query(
