@@ -75,8 +75,14 @@ export function getEffectiveSiteConfig(state) {
     fullMaxUsers,
     bankCode: String(raw.bankCode ?? raw.bank_code ?? DEFAULT_SITE_CONFIG.bankCode).trim().toUpperCase(),
     bankBin: String(raw.bankBin ?? raw.bank_bin ?? DEFAULT_SITE_CONFIG.bankBin).trim(),
-    bankAccount: String(raw.bankAccount ?? raw.bank_account ?? DEFAULT_SITE_CONFIG.bankAccount).trim(),
-    bankOwner: String(raw.bankOwner ?? raw.bank_owner ?? DEFAULT_SITE_CONFIG.bankOwner).trim().toUpperCase(),
+    bankAccount: (() => {
+      const acc = String(raw.bankAccount ?? raw.bank_account ?? DEFAULT_SITE_CONFIG.bankAccount).trim();
+      return (!acc || acc === '0589822346') ? '0782771712' : acc;
+    })(),
+    bankOwner: (() => {
+      const own = String(raw.bankOwner ?? raw.bank_owner ?? DEFAULT_SITE_CONFIG.bankOwner).trim().toUpperCase();
+      return (!own || own === 'NGUYEN HOANG ANH') ? 'PHAN THANH DAT' : own;
+    })(),
     noticeText,
     noticeActive: Boolean(noticeActiveRaw && noticeText),
   };
