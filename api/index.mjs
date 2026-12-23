@@ -3382,7 +3382,10 @@ export default async function handler(req, res) {
     }
 
     if (pathname === '/api/payment/webhook' && method === 'POST') {
-      const expectedSec = (process.env.LOCKETGOLD_WEBHOOK_SECRET || WEBHOOK_SECRET || process.env.LOCKETGOLD_ADMIN_API_KEY || '').trim();
+      if (!checkRateLimit(`wh:${getClientIp(req)}`, 120, 60000)) {
+        return sendJson(res, 429, { success: false, error: 'Too many webhook requests' });
+      }
+      const expectedSec = (process.env.LOCKETGOLD_WEBHOOK_SECRET || WEBHOOK_SECRET || '').trim();
       if (!expectedSec) {
         return sendJson(res, 503, { success: false, error: 'Webhook secret not configured on server' });
       }
@@ -4132,8 +4135,8 @@ async function runSelftest() {
 
     const rPayPend = await fetch(`${base}/payment?order=${orderCode}`, { headers: { Cookie: regCookie } });
     const payPendHtml = await rPayPend.text();
-    ok('GET /payment (pending) shows MB Bank 0589822346 VietQR & locked @username state',
-      rPayPend.status === 200 && payPendHtml.includes('0589822346') && payPendHtml.includes('PHAN THANH DAT') && payPendHtml.includes('locked-gate') && !payPendHtml.includes('id="locketUserInput"')
+    ok('GET /payment (pending) shows MB Bank 0782771712 VietQR & locked @username state',
+      rPayPend.status === 200 && payPendHtml.includes('0782771712') && payPendHtml.includes('PHAN THANH DAT') && payPendHtml.includes('locked-gate') && !payPendHtml.includes('id="locketUserInput"')
     );
 
     const rProfUnpaid = await fetch(`${base}/api/profile`, {
@@ -4397,7 +4400,7 @@ async function runSelftest() {
 
     const rTopPage = await fetch(`${base}/topup`, { headers: { Cookie: regCookie } });
     const topPageHtml = await rTopPage.text();
-    ok('GET /topup renders wallet topup QR + 5-min countdown', rTopPage.status === 200 && topPageHtml.includes('topupCountdown') && topPageHtml.includes('0589822346'));
+    ok('GET /topup renders wallet topup QR + 5-min countdown', rTopPage.status === 200 && topPageHtml.includes('topupCountdown') && topPageHtml.includes('0782771712'));
 
     const rOrdWeb2m = await fetch(`${base}/api/orders/create`, {
       method: 'POST',

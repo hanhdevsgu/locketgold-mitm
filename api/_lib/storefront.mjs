@@ -1157,7 +1157,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
 }
 
 export function renderTopupPage({ user, topup, transactions = [], siteConfig }) {
-  const bankAcc = siteConfig?.bankAccount || '0589822346';
+  const bankAcc = siteConfig?.bankAccount || '0782771712';
   const bankOwner = siteConfig?.bankOwner || 'PHAN THANH DAT';
   const amounts = [20000, 40000, 50000, 100000, 200000];
   const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(siteConfig?.bankCode || 'MB')}-${encodeURIComponent(bankAcc)}-compact2.png?amount=${encodeURIComponent(topup.suggestedAmount)}&addInfo=${encodeURIComponent(topup.topupCode)}&accountName=${encodeURIComponent(bankOwner)}&n=${Number(topup.qrNonce || 1)}`;
@@ -1304,7 +1304,7 @@ ${renderSharedHead('Nạp tiền vào ví — Locket Gold')}
 export function renderPaymentPage({ user, order, siteConfig }) {
   const isPaid = order.status === 'paid';
   const planTitle = order.plan === 'full' ? 'Locket Gold 60s + Full Features' : 'Locket Gold Chính Chủ';
-  const bankAcc = siteConfig?.bankAccount || '0589822346';
+  const bankAcc = siteConfig?.bankAccount || '0782771712';
   const bankOwner = siteConfig?.bankOwner || 'PHAN THANH DAT';
   const canPayWallet = Number(user.balance || 0) >= Number(order.amount || 0);
   const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(siteConfig?.bankCode || 'MB')}-${encodeURIComponent(bankAcc)}-compact2.png?amount=${encodeURIComponent(order.amount)}&addInfo=${encodeURIComponent(order.orderCode)}&accountName=${encodeURIComponent(bankOwner)}&n=${Number(order.qrNonce || 1)}`;
