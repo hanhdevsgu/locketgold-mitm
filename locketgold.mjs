@@ -1450,6 +1450,13 @@ const STUDIO_EXTRA_CAPTIONS = [
   { id: 'caption:lg_vibe', emoji: '✨', vi: 'Hôm nay thật xinh', en: 'Good vibes ✨', bg: ['#FDE68A', '#FBCFE8'], tc: '#5A3A2EFF' },
   { id: 'caption:lg_pb', emoji: '📸', vi: 'Photobooth 4Cut ♡', en: 'Photobooth 4Cut ♡', bg: ['#FFF3C4', '#FFD6E0'], tc: '#65483DFF' },
   { id: 'caption:lg_sleep', emoji: '🌙', vi: 'Ngủ ngon nhé', en: 'Sweet dreams', bg: ['#1E1B4B', '#4338CA'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_anim_bubble', emoji: '🫧', vi: 'Bong bóng mơ màng', en: 'Dreamy bubbles', category: 'Hiệu Ứng Ảnh Động', fx: 'bubble_dream', bg: ['#312E81', '#6D28D9'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_anim_clouds', emoji: '☁️', vi: 'Mây trôi chill ghê', en: 'Chilling clouds', category: 'Hiệu Ứng Ảnh Động', fx: 'clouds_chill', bg: ['#7DD3FC', '#E0F2FE'], tc: '#1E293BFF' },
+  { id: 'caption:lg_anim_koi', emoji: '🎏', vi: 'Cá koi dạo hồ sen', en: 'Koi & lotus', category: 'Hiệu Ứng Ảnh Động', fx: 'koi_lotus', bg: ['#0F4C5C', '#115E59'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_anim_birds', emoji: '🕊️', vi: 'Đàn chim bay ngang trời', en: 'Flying birds', category: 'Hiệu Ứng Ảnh Động', fx: 'birds_sky', bg: ['#581C87', '#DB2777'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_anim_fish', emoji: '🐠', vi: 'Đàn cá bay tung tăng', en: 'Swimming fish', category: 'Hiệu Ứng Ảnh Động', fx: 'fish_swim', bg: ['#0F1742', '#1E40AF'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_anim_idol', emoji: '🎤', vi: 'Idol ló đầu chào nè', en: 'Idol greeting', category: 'Hiệu Ứng Ảnh Động', fx: 'idol_peek', bg: ['#A78BFA', '#F472B6'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_anim_luck', emoji: '🍀', vi: 'koi về, lộc tới', en: 'Lucky koi', category: 'Hiệu Ứng Ảnh Động', fx: 'koi_luck', bg: ['#064E3B', '#0F172A'], tc: '#A7F3D0FF' },
 ];
 
 function defaultGeneralOverlayItems() {
@@ -1543,7 +1550,8 @@ function writeFileAtomicSync(filePath, content) {
   } catch { /* bo qua */ }
 }
 
-const CAP_BG_FX_ALLOWED = new Set(['stars', 'snow', 'pink_glow', 'galaxy', 'sakura', 'fire', 'sparkle', 'ocean', 'ice', 'neon_purple', 'sunset_gold', 'rainbow', 'rain', 'tet']);
+const CAP_BG_FX_ANIMATED = new Set(['bubble_dream', 'clouds_chill', 'koi_lotus', 'birds_sky', 'fish_swim', 'idol_peek', 'koi_luck']);
+const CAP_BG_FX_ALLOWED = new Set(['stars', 'snow', 'pink_glow', 'galaxy', 'sakura', 'fire', 'sparkle', 'ocean', 'ice', 'neon_purple', 'sunset_gold', 'rainbow', 'rain', 'tet', ...CAP_BG_FX_ANIMATED]);
 
 function sanitizeCapFx(rawFx) {
   const s = String(rawFx || '').trim().toLowerCase();
@@ -1559,7 +1567,9 @@ function resolveCapBgImageUrl(item) {
   if (!item || typeof item !== 'object') return '';
   if (item.bgImage && /^https:\/\/[^\s"'<>]+$/i.test(item.bgImage)) return item.bgImage;
   const fx = sanitizeCapFx(item.fx);
-  return fx ? `https://api.locketcamera.com/lg-assets/cap-bg/${fx}.png` : '';
+  if (!fx) return '';
+  const ext = CAP_BG_FX_ANIMATED.has(fx) ? 'webp' : 'png';
+  return `https://api.locketcamera.com/lg-assets/cap-bg/${fx}.${ext}`;
 }
 
 function sanitizeCustomCaption(raw, fallbackId = null) {
@@ -1906,9 +1916,11 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
         catId = slugOverlayCategory(s.category);
         if (!catKnown.has(catId)) {
           catKnown.add(catId);
-          const catTitle = catId === 'lg_tu_tao' ? '💖 Caption của tôi' : String(s.category);
+          const catTitle = catId === 'lg_tu_tao'
+            ? '💖 Caption của tôi'
+            : (catId === 'lg_hieu_ung_anh_dong' ? '🪄 Hiệu Ứng Ảnh Động' : String(s.category));
           const catObj = { id: catId, title: catTitle };
-          if (catId === 'lg_tu_tao') {
+          if (catId === 'lg_tu_tao' || catId === 'lg_hieu_ung_anh_dong') {
             const decIdx = categoryList.findIndex((c) => c && /decorative|general/i.test(String(c.id || '')));
             if (decIdx >= 0) categoryList.splice(decIdx + 1, 0, catObj);
             else categoryList.unshift(catObj);
