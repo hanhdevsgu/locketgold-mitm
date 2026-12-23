@@ -1543,6 +1543,25 @@ function writeFileAtomicSync(filePath, content) {
   } catch { /* bo qua */ }
 }
 
+const CAP_BG_FX_ALLOWED = new Set(['stars', 'snow', 'pink_glow', 'galaxy', 'sakura', 'fire', 'sparkle', 'ocean']);
+
+function sanitizeCapFx(rawFx) {
+  const s = String(rawFx || '').trim().toLowerCase();
+  return CAP_BG_FX_ALLOWED.has(s) ? s : '';
+}
+
+function sanitizeCapBgImage(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  return /^https:\/\/[^\s"'<>]{6,400}$/i.test(s) ? s : '';
+}
+
+function resolveCapBgImageUrl(item) {
+  if (!item || typeof item !== 'object') return '';
+  if (item.bgImage && /^https:\/\/[^\s"'<>]+$/i.test(item.bgImage)) return item.bgImage;
+  const fx = sanitizeCapFx(item.fx);
+  return fx ? `https://api.locketcamera.com/lg-assets/cap-bg/${fx}.png` : '';
+}
+
 function sanitizeCustomCaption(raw, fallbackId = null) {
   if (!raw || typeof raw !== 'object') return null;
   const text = String(raw.text || raw.vi || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
@@ -1557,11 +1576,16 @@ function sanitizeCustomCaption(raw, fallbackId = null) {
     bg = [b1, b2];
   }
   const tc = normalizeCaptionTextColor(raw.tc || raw.textColor, '#3D2921FF');
+  const fx = sanitizeCapFx(raw.fx);
+  const bgImage = sanitizeCapBgImage(raw.bgImage);
   let id = String(raw.id || fallbackId || ('caption:lg_u_' + crypto.randomBytes(4).toString('hex'))).trim();
   if (!/^caption:[A-Za-z0-9_-]{2,64}$/.test(id)) {
     id = 'caption:lg_u_' + crypto.randomBytes(4).toString('hex');
   }
-  return { id, emoji, vi: text, en: String(raw.en || text).trim().slice(0, 80) || text, category: 'Tự tạo ✨', bg, tc };
+  const out = { id, emoji, vi: text, en: String(raw.en || text).trim().slice(0, 80) || text, category: 'Tự tạo ✨', bg, tc };
+  if (fx) out.fx = fx;
+  if (bgImage) out.bgImage = bgImage;
+  return out;
 }
 
 function loadCustomCaptions() {
@@ -1867,8 +1891,9 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
     haveIds.add(s.id);
     const isUserCustom = String(s.id || '').startsWith('caption:lg_u_') || Boolean(customCaptions.overrides[s.id]);
     const itemSort = isUserCustom ? userSortBase++ : sortBase++;
+    const bgImgUrl = resolveCapBgImageUrl(s);
     const captionBody = {
-      background: { colors: s.bg },
+      background: bgImgUrl ? { colors: s.bg, image_url: bgImgUrl } : { colors: s.bg },
       icon: { data: s.emoji, type: 'emoji' },
       max_lines: s.vi.length > 26 ? 2 : 1,
       text: s.vi,
@@ -1881,7 +1906,8 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
         catId = slugOverlayCategory(s.category);
         if (!catKnown.has(catId)) {
           catKnown.add(catId);
-          const catObj = { id: catId, title: String(s.category) };
+          const catTitle = catId === 'lg_tu_tao' ? '💖 Caption của tôi' : String(s.category);
+          const catObj = { id: catId, title: catTitle };
           if (catId === 'lg_tu_tao') {
             const decIdx = categoryList.findIndex((c) => c && /decorative|general/i.test(String(c.id || '')));
             if (decIdx >= 0) categoryList.splice(decIdx + 1, 0, catObj);
@@ -1930,7 +1956,8 @@ function applyCustomOverridesToList(list) {
     if (!ov) continue;
     const body = (it.data && typeof it.data === 'object') ? it.data : (it.caption && typeof it.caption === 'object' ? it.caption : null);
     if (!body) continue;
-    body.background = { colors: ov.bg };
+    const ovBgImg = resolveCapBgImageUrl(ov);
+    body.background = ovBgImg ? { colors: ov.bg, image_url: ovBgImg } : { colors: ov.bg };
     body.icon = { data: ov.emoji, type: 'emoji' };
     body.max_lines = ov.vi.length > 26 ? 2 : 1;
     body.text = ov.vi;
