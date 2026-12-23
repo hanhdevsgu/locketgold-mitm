@@ -353,7 +353,8 @@ export function renderAdminPanelHtml({
 
     function renderUsersTables() {
       const q = String(document.getElementById('userSearch')?.value || '').trim().toLowerCase();
-      const users = USERS_STATE.users.filter((u) => {
+      const users = (USERS_STATE.users || []).filter((u) => {
+        if (!u || (!u.username && !u.uid)) return false;
         if (!q) return true;
         return String(u.username || '').toLowerCase().includes(q) || String(u.uid || '').toLowerCase().includes(q) || String(u.ip || '').toLowerCase().includes(q);
       });

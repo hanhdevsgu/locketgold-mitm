@@ -1719,6 +1719,7 @@ async function loadStateFromGist(force = false) {
       for (const u of state.trackedUsers) {
         if (u && u.key && !trackedUsers.has(u.key)) setCappedMap(trackedUsers, u.key, u, 2000);
       }
+      cleanTrackedUsersMap();
     }
     if (Array.isArray(state.revoked)) {
       for (const rv of state.revoked) {
@@ -1822,7 +1823,7 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
       out.push(item);
       if (isUserCustom && catId === 'lg_tu_tao' && !customCaptions.onlyCustom) {
         const decId = `${s.id}_d`;
-        const decItem = { ...item, [usesPlainId ? 'id' : 'overlay_id']: decId, category: 'decorative' };
+        const decItem = { ...item, [usesPlainId ? 'id' : 'overlay_id']: decId, category: 'decorative', sort_order: userSortBase++ };
         if (usesPlainId) decItem.overlay_id = decId;
         out.push(decItem);
       }
@@ -2659,27 +2660,57 @@ function resolveClientPlan({ uid, username, ip } = {}) {
   return 'full';
 }
 
+function isValidTrackedUid(uid) {
+  const s = typeof uid === 'string' ? uid.trim() : '';
+  return Boolean(s && !s.startsWith('$RCAnonymousID:') && /^[A-Za-z0-9_-]{12,64}$/.test(s));
+}
+
+function cleanTrackedUsersMap() {
+  const byUser = new Map();
+  for (const [k, v] of [...trackedUsers.entries()]) {
+    if (!v || typeof v !== 'object') { trackedUsers.delete(k); continue; }
+    const uname = String(v.username || '').trim().replace(/^@/, '').toLowerCase();
+    const uid = isValidTrackedUid(v.uid) ? String(v.uid).trim() : '';
+    if (!uname && !uid) { trackedUsers.delete(k); continue; }
+    if (!uname) continue;
+    const prev = byUser.get(uname);
+    if (!prev) {
+      byUser.set(uname, { key: k, uid, item: v });
+      continue;
+    }
+    const keepCurrent = Boolean(uid && !prev.uid) || (Boolean(uid) === Boolean(prev.uid) && String(v.lastSeen || '') > String(prev.item.lastSeen || ''));
+    const winner = keepCurrent ? { key: k, uid, item: v } : prev;
+    const loser = keepCurrent ? prev : { key: k, uid, item: v };
+    winner.item.hits = Number(winner.item.hits || 0) + Number(loser.item.hits || 0);
+    if (String(loser.item.lastSeen || '') > String(winner.item.lastSeen || '')) winner.item.lastSeen = loser.item.lastSeen;
+    if (!winner.item.ip && loser.item.ip) winner.item.ip = loser.item.ip;
+    if (!winner.item.plan && loser.item.plan) winner.item.plan = loser.item.plan;
+    trackedUsers.delete(loser.key);
+    byUser.set(uname, winner);
+  }
+}
+
 function recordActiveUser({ uid, username, ip, source, plan } = {}) {
-  const cleanUid = (typeof uid === 'string' && /^[A-Za-z0-9_-]{12,64}$/.test(uid.trim())) ? uid.trim() : '';
+  const cleanUid = isValidTrackedUid(uid) ? uid.trim() : '';
   const cleanU = (typeof username === 'string' && username.trim()) ? username.trim().replace(/^@/, '').toLowerCase() : '';
   const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
   const isLocal = !cleanIp || cleanIp === '127.0.0.1' || cleanIp === '::1';
-  if (!cleanUid && !cleanU && isLocal) return;
+  if (!cleanUid && !cleanU) return;
 
   let existing = null;
   if (cleanUid && trackedUsers.has(`uid:${cleanUid}`)) existing = trackedUsers.get(`uid:${cleanUid}`);
   else if (cleanU) {
     for (const v of trackedUsers.values()) {
-      if (v.username === cleanU) { existing = v; break; }
+      if (v.username === cleanU && (!cleanUid || !v.uid || v.uid === cleanUid)) { existing = v; break; }
     }
   }
-  if (!existing && !isLocal) {
+  if (!existing && !isLocal && !cleanU) {
     for (const v of trackedUsers.values()) {
-      if (v.ip === cleanIp && (!cleanUid || !v.uid || v.uid === cleanUid)) { existing = v; break; }
+      if (v.ip === cleanIp && !v.uid && !v.username) { existing = v; break; }
     }
   }
 
-  const key = existing ? existing.key : (cleanUid ? `uid:${cleanUid}` : (cleanU ? `user:${cleanU}` : `ip:${cleanIp}`));
+  const key = existing ? existing.key : (cleanUid ? `uid:${cleanUid}` : `user:${cleanU}`);
   const isNewOrUpdatedIdentity = !existing || (cleanUid && !existing.uid) || (cleanU && !existing.username);
   const prevSeenMs = existing && existing.lastSeen ? Date.parse(existing.lastSeen) : 0;
   const next = existing ? { ...existing } : { key, uid: '', username: '', ip: '', lastSeen: '', hits: 0, source: '' };
@@ -2694,6 +2725,15 @@ function recordActiveUser({ uid, username, ip, source, plan } = {}) {
   if (cleanUid && existing && existing.key !== `uid:${cleanUid}`) {
     trackedUsers.delete(existing.key);
     next.key = `uid:${cleanUid}`;
+  }
+  if (cleanU) {
+    for (const [dk, dv] of [...trackedUsers.entries()]) {
+      if (dk !== next.key && dv && dv.username === cleanU && !dv.uid) {
+        next.hits += Number(dv.hits || 0);
+        if (!next.plan && dv.plan) next.plan = dv.plan;
+        trackedUsers.delete(dk);
+      }
+    }
   }
   setCappedMap(trackedUsers, next.key, next, 2000);
   if (plan === 'standard' || plan === 'full') setUserPlan({ uid: cleanUid, username: cleanU, ip: cleanIp, plan });
@@ -4571,7 +4611,10 @@ async function handleMitm(req, res, host) {
   if (host === 'api.revenuecat.com') {
     const rm = String(req.url || '').match(/^\/v1\/subscribers\/([^/?#]+)/);
     if (rm && rm[1]) {
-      try { rcUid = decodeURIComponent(rm[1]); } catch { rcUid = ''; }
+      try {
+        const rawRc = decodeURIComponent(rm[1]);
+        rcUid = rawRc.startsWith('$RCAnonymousID:') ? '' : rawRc;
+      } catch { rcUid = ''; }
     }
   }
   const activeClientUid = jwtUid || rcUid || clientUidByIp.get(ip) || '';
@@ -4580,7 +4623,7 @@ async function handleMitm(req, res, host) {
   if (isAuthorized(ip) && !userRevoked) {
     if (jwtUid) registerGoldUser({ uid: jwtUid, ip });
     if (rcUid) registerGoldUser({ uid: rcUid, ip });
-    if (activeClientUid || (ip && ip !== '127.0.0.1' && ip !== '::1')) {
+    if (activeClientUid) {
       recordActiveUser({ uid: activeClientUid, ip, source: host === 'api.revenuecat.com' ? 'revenuecat' : 'mitm' });
     }
   }
@@ -5443,6 +5486,7 @@ function startWeb(webPort) {
           return res.end(JSON.stringify({ ok: false, error: 'Unauthorized' }));
         }
         if (req.method === 'GET' && u.pathname === '/api/admin/users') {
+          cleanTrackedUsersMap();
           const nowTs = Date.now();
           const users = [...trackedUsers.values()]
             .sort((a, b) => String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')))
@@ -6457,6 +6501,18 @@ async function selftest() {
   );
   restoreTarget({ username: 'locked_user_999' });
   for (const [k, u] of [...trackedUsers.entries()]) { if (u?.username === 'locked_user_999') trackedUsers.delete(k); }
+  // Clean anonymous IP-only / RCAnonymousID rows & merge duplicate username rows
+  const sizeBeforeAnon = trackedUsers.size;
+  recordActiveUser({ ip: '199.165.159.33', source: 'mitm' });
+  recordActiveUser({ uid: '$RCAnonymousID:abcdef1234567890', ip: '199.165.159.35', source: 'revenuecat' });
+  recordActiveUser({ username: 'dup_user_test_1', ip: '198.51.100.11', source: 'doh' });
+  recordActiveUser({ uid: 'DupUserUid1234567890abcd', username: 'dup_user_test_1', ip: '198.51.100.11', source: 'locket' });
+  cleanTrackedUsersMap();
+  const dupMatches = [...trackedUsers.values()].filter((u) => u && u.username === 'dup_user_test_1');
+  ok('recordActiveUser ignores IP-only/RCAnonymousID junk & merges duplicate username rows',
+    trackedUsers.size === sizeBeforeAnon + 1 && dupMatches.length === 1 && dupMatches[0].uid === 'DupUserUid1234567890abcd' && dupMatches[0].hits === 2
+  );
+  trackedUsers.delete('uid:DupUserUid1234567890abcd');
   ok('firebasestorage intercepted for 60s video/audio normalizer', INTERCEPT.has(FIREBASE_STORAGE_HOST));
   ok('TLS SecureContext cached per hostname', secureCtxFor('api.locketcamera.com') === secureCtxFor('api.locketcamera.com'));
   ok('MITM CA/DoH diagnostic ping.png valid PNG', PING_PNG_1X1.length > 50 && PING_PNG_1X1[0] === 0x89 && PING_PNG_1X1.subarray(1, 4).toString('ascii') === 'PNG');
