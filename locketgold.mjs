@@ -4452,35 +4452,55 @@ const recentStorageAuthByUid = new Map(); // uid -> { headers, at }
 function rememberStorageAuthHeaders(uid, reqHeaders = {}) {
   const cleanUid = isValidTrackedUid(uid) ? String(uid).trim() : '';
   if (!cleanUid || !reqHeaders) return;
-  const saved = {};
+  const prev = recentStorageAuthByUid.get(cleanUid);
+  const merged = (prev && Date.now() - prev.at < 15 * 60 * 1000) ? { ...prev.headers } : {};
+  let changed = false;
   for (const hk of ['authorization', 'x-firebase-appcheck', 'x-firebase-gmpid', 'x-firebase-storage-version', 'user-agent']) {
-    if (reqHeaders[hk]) saved[hk] = reqHeaders[hk];
+    if (reqHeaders[hk]) {
+      merged[hk] = reqHeaders[hk];
+      changed = true;
+    }
   }
-  if (Object.keys(saved).length) {
-    setCappedMap(recentStorageAuthByUid, cleanUid, { headers: saved, at: Date.now() }, 1000);
+  if (changed && Object.keys(merged).length) {
+    setCappedMap(recentStorageAuthByUid, cleanUid, { headers: merged, at: Date.now() }, 1000);
   }
 }
 
-function detectAnimatedEffectFromOverlays(overlays) {
-  if (!Array.isArray(overlays) || !overlays.length) return '';
-  const seeds = effectiveStudioCaptionSeeds();
+function detectAnimatedEffectFromOverlays(overlays, captionText = '') {
+  const hasOv = Array.isArray(overlays) && overlays.length > 0;
+  const cleanCap = String(captionText || '').trim().toLowerCase();
+  if (!hasOv && !cleanCap) return '';
+  const seeds = [...effectiveStudioCaptionSeeds(), ...STUDIO_EXTRA_CAPTIONS];
   const byId = new Map();
   const byText = new Map();
   for (const s of seeds) {
     if (!s || !s.fx || !CAP_BG_FX_ANIMATED.has(s.fx)) continue;
     if (s.id) byId.set(String(s.id), s.fx);
-    if (s.vi) byText.set(String(s.vi).trim().toLowerCase(), s.fx);
+    const viLow = String(s.vi || '').trim().toLowerCase();
+    if (viLow) {
+      byText.set(viLow, s.fx);
+      if (s.emoji) byText.set(`${String(s.emoji).trim().toLowerCase()} ${viLow}`, s.fx);
+    }
+    const enLow = String(s.en || '').trim().toLowerCase();
+    if (enLow && !byText.has(enLow)) byText.set(enLow, s.fx);
   }
-  for (const ov of overlays) {
-    if (!ov || typeof ov !== 'object') continue;
-    const rawId = String(ov.overlay_id || ov.id || '').trim().replace(/_d$/, '');
-    if (rawId && byId.has(rawId)) return byId.get(rawId);
-    const bgUrl = String(ov?.data?.background?.image_url || ov?.caption?.background?.image_url || '');
-    const m = bgUrl.match(/\/cap-bg\/([a-z0-9_]+)\.webp/i);
-    if (m && CAP_BG_FX_ANIMATED.has(m[1].toLowerCase())) return m[1].toLowerCase();
-    const txt = String(ov?.data?.text || ov?.caption?.text || ov?.alt_text || '').trim().toLowerCase();
-    if (txt && byText.has(txt)) return byText.get(txt);
+  if (hasOv) {
+    for (const ov of overlays) {
+      if (!ov || typeof ov !== 'object') continue;
+      const rawId = String(ov.overlay_id || ov.id || '').trim().replace(/_d$/, '');
+      if (rawId && byId.has(rawId)) return byId.get(rawId);
+      const bgUrl = String(ov?.data?.background?.image_url || ov?.caption?.background?.image_url || '');
+      const m = bgUrl.match(/\/cap-bg\/([a-z0-9_]+)\.webp/i);
+      if (m && CAP_BG_FX_ANIMATED.has(m[1].toLowerCase())) return m[1].toLowerCase();
+      const candidates = [ov?.data?.text, ov?.caption?.text, ov?.alt_text, ov?.text, ov?.data?.payload?.text];
+      for (const c of candidates) {
+        const txt = String(c || '').trim().toLowerCase();
+        if (!txt) continue;
+        if (byText.has(txt)) return byText.get(txt);
+      }
+    }
   }
+  if (cleanCap && byText.has(cleanCap)) return byText.get(cleanCap);
   return '';
 }
 
@@ -4537,13 +4557,21 @@ function randomLocketDocId(len = 20) {
   return out;
 }
 
+function swapFirebaseAuthScheme(authHeader) {
+  const s = String(authHeader || '').trim();
+  if (/^Bearer\s+/i.test(s)) return s.replace(/^Bearer\s+/i, 'Firebase ');
+  if (/^Firebase\s+/i.test(s)) return s.replace(/^Firebase\s+/i, 'Bearer ');
+  return '';
+}
+
 async function uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders = {}) {
   const cached = recentStorageAuthByUid.get(uid);
   const baseAuth = (cached && Date.now() - cached.at < 15 * 60 * 1000) ? cached.headers : {};
-  const auth = reqHeaders.authorization || baseAuth.authorization || '';
+  const baseMatchUid = baseAuth.authorization && extractUidFromAuthHeader(baseAuth.authorization) === uid;
+  const auth = (baseMatchUid ? baseAuth.authorization : '') || reqHeaders.authorization || baseAuth.authorization || '';
   if (!auth) throw new Error('missing authorization header for locket-video upload');
-  const appcheck = reqHeaders['x-firebase-appcheck'] || baseAuth['x-firebase-appcheck'] || '';
-  const gmpid = reqHeaders['x-firebase-gmpid'] || baseAuth['x-firebase-gmpid'] || '';
+  const appcheck = baseAuth['x-firebase-appcheck'] || reqHeaders['x-firebase-appcheck'] || '';
+  const gmpid = baseAuth['x-firebase-gmpid'] || reqHeaders['x-firebase-gmpid'] || '';
   const stVer = baseAuth['x-firebase-storage-version'] || 'ios/10.24.0';
   const ua = baseAuth['user-agent'] || reqHeaders['user-agent'] || 'Locket/6301 CFNetwork/3860.700.1 Darwin/25.6.0';
 
@@ -4567,11 +4595,11 @@ async function uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders = {}) {
   if (appcheck) commonHeaders['x-firebase-appcheck'] = appcheck;
   if (gmpid) commonHeaders['x-firebase-gmpid'] = gmpid;
 
-  const startRes = await sendBufferedHttps({
+  const doResumableStart = (hdrs) => sendBufferedHttps({
     method: 'POST',
     urlPath: `/v0/b/locket-video/o?name=${encObj}&uploadType=resumable`,
     headers: {
-      ...commonHeaders,
+      ...hdrs,
       'x-goog-upload-protocol': 'resumable',
       'x-goog-upload-command': 'start',
       'x-goog-upload-header-content-type': 'video/mp4',
@@ -4582,6 +4610,12 @@ async function uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders = {}) {
     bodyBuf: startMeta,
     useAgent: false,
   });
+
+  let startRes = await doResumableStart(commonHeaders);
+  if ((startRes.status === 401 || startRes.status === 403) && swapFirebaseAuthScheme(commonHeaders.authorization)) {
+    commonHeaders.authorization = swapFirebaseAuthScheme(commonHeaders.authorization);
+    startRes = await doResumableStart(commonHeaders);
+  }
 
   let metaJson = null;
   const uploadUrl = startRes.headers['x-goog-upload-url'] || startRes.headers.location;
@@ -4651,7 +4685,11 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
   if (!d || typeof d !== 'object') return body;
   if (d.video_url || !d.thumbnail_url) return body;
 
-  const animFx = detectAnimatedEffectFromOverlays(d.overlays);
+  const animFx = detectAnimatedEffectFromOverlays(d.overlays, d.caption);
+  if (Array.isArray(d.overlays) && d.overlays.length) {
+    const ovBrief = d.overlays.slice(0, 3).map((o) => `${o?.overlay_id || o?.id || '-'}:${String(o?.data?.text || o?.alt_text || '').slice(0, 28)}`).join('|');
+    console.log(`[postMoment-ov] overlays=${ovBrief} animFx=${animFx || 'none'}`);
+  }
   if (!animFx) return body;
 
   const apngFile = path.join(DATA_DIR, 'assets', 'anim-ov', `${animFx}.apng`);
@@ -6790,7 +6828,10 @@ async function selftest() {
       feature_gates: JSON.stringify({ longer_video: 'subscriber', photobooth: 'disabled' }),
     },
   };
-  const rcPatched = patchRemoteConfig(rcUp);
+  const savedDiskCc = customCaptions;
+  customCaptions = { items: [], overrides: {}, hiddenIds: [], onlyCustom: false, updatedAt: '' };
+  patchedResCache.clear();
+  const rcPatched = patchRemoteConfig(JSON.parse(JSON.stringify(rcUp)));
   const cfcParsed = JSON.parse(rcPatched.entries.camera_filter_config);
   const camParsed = JSON.parse(rcPatched.entries.camera);
   const ovItems = JSON.parse(rcPatched.entries.overlay_items || '[]');
@@ -6856,7 +6897,6 @@ async function selftest() {
     ovFlatOut.result.data.overlays.length >= 225 && ovFlatOut.result.data.overlays.some((x) => x.id === 'caption:lg_cap-18-12' && x.overlay_id === 'caption:lg_cap-18-12'));
 
   // Test editable custom captions upsert + studio preset override + onlyCustom mode + delete
-  const prevCc = customCaptions;
   try {
     customCaptions = {
       items: [sanitizeCustomCaption({ id: 'caption:lg_u_test1', text: 'Chu tuy chinh test', emoji: '🫶', bg: ['#112233', '#445566'], tc: '#FFFFFFFF' })],
@@ -6881,7 +6921,8 @@ async function selftest() {
     ok('onlyCustom mode hides 216 presets in RemoteConfig overlay_items too',
       Boolean(rcOnlyDec && rcOnlyDec.items.length === 1 && rcOnlyDec.items[0].overlay_id === 'caption:lg_u_test1'));
   } finally {
-    customCaptions = prevCc;
+    customCaptions = savedDiskCc;
+    patchedResCache.clear();
   }
   ok('getMomentOverlayData error response untouched',
     patchResponse('api.locketcamera.com', 'POST', '/getMomentOverlayData', Buffer.from(JSON.stringify({ result: { status: 401, errors: ['Unauthorized'] } }))) === null);
@@ -6908,11 +6949,25 @@ async function selftest() {
     && ttOv.overlay_id === 'caption:music' && ttOv.data.type === 'music'
     && ttOv.data.payload.preview_url === 'https://cdn.example/music.mp3'
     && ttOv.data.payload.duration_ms === 226000 && !ttOv.data.payload.url);
-  ok('detectAnimatedEffectFromOverlays matches built-in & mirrored (_d) animated overlays',
+  ok('detectAnimatedEffectFromOverlays matches built-in, emoji-prefixed & mirrored (_d) animated overlays',
     detectAnimatedEffectFromOverlays([{ overlay_id: 'caption:lg_anim_bubble' }]) === 'bubble_dream'
     && detectAnimatedEffectFromOverlays([{ overlay_id: 'caption:lg_anim_birds_d' }]) === 'birds_sky'
     && detectAnimatedEffectFromOverlays([{ data: { text: 'Cá koi dạo hồ sen' } }]) === 'koi_lotus'
+    && detectAnimatedEffectFromOverlays([{ alt_text: '🫧 Bong bóng mơ màng' }]) === 'bubble_dream'
+    && detectAnimatedEffectFromOverlays([], '🕊️ Đàn chim bay ngang trời') === 'birds_sky'
   );
+  {
+    const testAuthUid = 'StorageAuthUid1234567890ab';
+    rememberStorageAuthHeaders(testAuthUid, { authorization: 'Firebase tok123', 'x-firebase-appcheck': 'ac123' });
+    rememberStorageAuthHeaders(testAuthUid, { 'user-agent': 'Locket/6301' });
+    const savedHdrs = recentStorageAuthByUid.get(testAuthUid)?.headers || {};
+    ok('rememberStorageAuthHeaders preserves authorization across chunk PUTs & swapFirebaseAuthScheme toggles Bearer/Firebase',
+      savedHdrs.authorization === 'Firebase tok123' && savedHdrs['x-firebase-appcheck'] === 'ac123' && savedHdrs['user-agent'] === 'Locket/6301'
+      && swapFirebaseAuthScheme('Bearer abc.def.ghi') === 'Firebase abc.def.ghi'
+      && swapFirebaseAuthScheme('Firebase abc.def.ghi') === 'Bearer abc.def.ghi'
+    );
+    recentStorageAuthByUid.delete(testAuthUid);
+  }
   {
     const testApng = path.join(DATA_DIR, 'assets', 'anim-ov', 'bubble_dream.apng');
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lg-anim-st-'));
