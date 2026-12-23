@@ -1049,7 +1049,7 @@ try {
 } catch { RC_BOOST = {}; }
 
 // Chi tang cac key MAX duration cua video/camera/trim — TUYET DOI KHONG ghi de min_duration, hold_duration, buffer_duration, animation_duration (lam hong ghi am / quay video).
-const DUR_RE = /(gold.?max.?duration|max.?video.?duration|video.?max.?duration|trim.?max.?duration|camera.?roll.?max.?duration|upload.?max.?duration|longer.?video.?duration|extended.?video.?duration|^max.?duration$|longer_videos$)/i;
+const DUR_RE = /(gold.?max.?duration|max.?video.?duration|video.?max.?duration|trim.?max.?duration|camera.?roll.?max.?duration|upload.?max.?duration|longer.?video.?duration|extended.?video.?duration|record(?:ing)?.?max.?duration|max.?record(?:ing)?.?duration|camera.?max.?duration|gold.?video.?duration|video.?duration.?limit|max.?duration.?sec|^max.?duration$|longer_videos$)/i;
 const DUR_SKIP_RE = /(min|hold|press|tap|buffer|delay|cooldown|fade|cache|ttl|age|interval|timeout|widget|indicator|animation|expiration|retry|retries|debounce|poll|breadcrumb|fps|frame.?rate|size|bytes|_mb|bitrate|sample_rate|channels|width|height|dimension|resolution|codec|preset|crop|compress|transcode|hevc|fast.?start|network.?use|optimize|muted|mute|flash|volume|quality|color|stabiliz)/i;
 const isDurKey = (k) => DUR_RE.test(k) && !DUR_SKIP_RE.test(k);
 const isDurValue = (v) => {
@@ -2267,6 +2267,9 @@ function patchRemoteConfig(json, plan = 'full') {
     Object.assign(outCam, {
       gold_max_duration: RC_MAX_DURATION,
       max_duration: RC_MAX_DURATION,
+      video_max_duration: RC_MAX_DURATION,
+      recording_max_duration: RC_MAX_DURATION,
+      max_recording_duration: RC_MAX_DURATION,
       quality_mbps: 8.0,
       fps: 60,
       max_fps: 60,
@@ -2374,7 +2377,7 @@ function patchRemoteConfig(json, plan = 'full') {
   try { Object.assign(gates, JSON.parse(e.feature_gates || '{}')); } catch { /* bo qua */ }
   for (const k of Object.keys(gates)) gates[k] = 'enabled';
   for (const k of [...Object.keys(gates)]) {
-    if (/_(15|30|40|45)s$/.test(k)) gates[k.replace(/_(15|30|40|45)s$/, '_60s')] = 'enabled';
+    if (/_(10|15|30|40|45)s$/.test(k)) gates[k.replace(/_(10|15|30|40|45)s$/, '_60s')] = 'enabled';
   }
   for (const k of RC_EXTRA_GATES) gates[k] = 'enabled';
   gates.camera_viewfinder_controls = 'enabled';
