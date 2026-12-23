@@ -5,7 +5,7 @@ import { ensureSqlSchema, getSqlPool, hasSqlDatabase, withTransaction } from './
 const DEFAULT_SITE_CONFIG = Object.freeze({
   stdPrice: 20000,
   fullPrice: 40000,
-  stdMaxUsers: 2,
+  stdMaxUsers: 1,
   fullMaxUsers: 1,
   bankCode: 'MB',
   bankBin: '970422',
@@ -1260,6 +1260,18 @@ export async function bindUsernameToOrder({ orderCode, accountUser, targetUserna
       if (!o) return { ok: false, error: 'Không tìm thấy đơn hàng.', code: 404 };
       if (o.account_user !== cleanAcc) return { ok: false, error: 'Đơn hàng không thuộc tài khoản hiện tại.', code: 403 };
       if (o.status !== 'paid') return { ok: false, error: 'Đơn hàng chưa hoàn tất thanh toán. Vui lòng thanh toán trước.', code: 402 };
+      const accOrders = await client.query(`SELECT bound_usernames FROM orders WHERE account_user = $1`, [cleanAcc]);
+      for (const ao of accOrders.rows) {
+        const bList = Array.isArray(ao.bound_usernames) ? ao.bound_usernames : [];
+        const lockedOther = bList.find((u) => String(u || '').trim().toLowerCase() && String(u).trim().toLowerCase() !== cleanTarget);
+        if (lockedOther) {
+          return {
+            ok: false,
+            error: `Tài khoản web này đã gắn vĩnh viễn với @${lockedOther}. Mỗi tài khoản chỉ được tải hồ sơ cho đúng 1 username duy nhất.`,
+            code: 409,
+          };
+        }
+      }
       const list = Array.isArray(o.bound_usernames) ? [...o.bound_usernames] : [];
       if (!list.includes(cleanTarget)) {
         const limit = Math.max(1, Number(o.max_usernames || 1));
@@ -1293,6 +1305,19 @@ export async function bindUsernameToOrder({ orderCode, accountUser, targetUserna
     if (!ord) return { ok: false, error: 'Không tìm thấy đơn hàng.', code: 404 };
     if (ord.accountUser !== cleanAcc) return { ok: false, error: 'Đơn hàng không thuộc tài khoản hiện tại.', code: 403 };
     if (ord.status !== 'paid') return { ok: false, error: 'Đơn hàng chưa hoàn tất thanh toán.', code: 402 };
+    for (const ao of Object.values(memoryTestDb.orders)) {
+      if (ao && ao.accountUser === cleanAcc) {
+        const bList = Array.isArray(ao.boundUsernames) ? ao.boundUsernames : [];
+        const lockedOther = bList.find((u) => String(u || '').trim().toLowerCase() && String(u).trim().toLowerCase() !== cleanTarget);
+        if (lockedOther) {
+          return {
+            ok: false,
+            error: `Tài khoản web này đã gắn vĩnh viễn với @${lockedOther}. Mỗi tài khoản chỉ được tải hồ sơ cho đúng 1 username duy nhất.`,
+            code: 409,
+          };
+        }
+      }
+    }
     const list = Array.isArray(ord.boundUsernames) ? ord.boundUsernames : [];
     if (!list.includes(cleanTarget)) {
       const limit = Math.max(1, Number(ord.maxUsernames || 1));

@@ -101,7 +101,7 @@ export async function ensureSqlSchema({
         id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
         std_price BIGINT NOT NULL DEFAULT 20000,
         full_price BIGINT NOT NULL DEFAULT 40000,
-        std_max_users INTEGER NOT NULL DEFAULT 2,
+        std_max_users INTEGER NOT NULL DEFAULT 1,
         full_max_users INTEGER NOT NULL DEFAULT 1,
         bank_code TEXT NOT NULL DEFAULT 'MB',
         bank_bin TEXT NOT NULL DEFAULT '970422',
@@ -180,6 +180,9 @@ export async function ensureSqlSchema({
     await p.query(`INSERT INTO site_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING`);
     await p.query(
       `UPDATE site_settings SET bank_account = '0782771712', bank_owner = 'PHAN THANH DAT', updated_at = NOW() WHERE id = 1 AND (bank_account = '0589822346' OR bank_owner = 'NGUYEN HOANG ANH')`
+    );
+    await p.query(
+      `UPDATE site_settings SET std_max_users = 1, full_max_users = 1, updated_at = NOW() WHERE id = 1 AND (std_max_users > 1 OR full_max_users > 1)`
     );
     if (seedAdminUser && seedAdminHash) {
       await p.query(

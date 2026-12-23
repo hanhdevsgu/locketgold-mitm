@@ -4079,8 +4079,8 @@ async function runSelftest() {
       rHome.status === 200 &&
       homeHtml.includes('20.000') &&
       homeHtml.includes('40.000') &&
-      homeHtml.includes('Locket Gold Chính Chủ') &&
-      homeHtml.includes('Locket Gold 60s + Full Features') &&
+      homeHtml.includes('Locket Gold Classic') &&
+      homeHtml.includes('Locket Gold Ultimate') &&
       homeHtml.includes('Không cần phần mềm thứ 3') &&
       homeHtml.includes('Không cần iCloud') &&
       homeHtml.includes('Hệ thống thanh toán tự động') &&
@@ -4427,6 +4427,12 @@ async function runSelftest() {
     });
     const w2mJson = await rWhWeb2m.json();
     ok('POST /api/payment/webhook accepts Web2M transactions[] payload', rWhWeb2m.status === 200 && w2mJson.success && w2mJson.matched.includes(w2mCode));
+    const rCrossDiffUser = await fetch(`${base}/api/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: regCookie },
+      body: JSON.stringify({ orderCode: w2mCode, username: 'third_diff_user' }),
+    });
+    ok('1 web account locked to 1 Locket username across all orders (409)', rCrossDiffUser.status === 409);
 
     // Hashed session revocation & Admin password update in DB
     const rAdmPass = await fetch(`${base}/api/admin/password`, {

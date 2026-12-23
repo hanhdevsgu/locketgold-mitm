@@ -142,8 +142,8 @@ export function renderAdminPanelHtml({
         <form class="adm-row" onsubmit="adminGenProfile(event)">
           <input class="adm-inp" id="admGenUser" placeholder="@username Locket" style="min-width:220px;" required />
           <select class="adm-inp" id="admGenPlan">
-            <option value="full">Gói 60s Full (40K)</option>
-            <option value="standard">Gói Chính Chủ (20K)</option>
+            <option value="full">Locket Gold Ultimate (40K)</option>
+            <option value="standard">Locket Gold Classic (20K)</option>
           </select>
           <button type="submit" class="adm-btn adm-btn-gold">Tải hồ sơ ngay</button>
         </form>
@@ -362,7 +362,7 @@ export function renderAdminPanelHtml({
           + '<td><strong>' + (u.username ? '@' + esc(u.username) : '-') + '</strong></td>'
           + '<td style="font-family:var(--mono);font-size:11.5px;">' + esc((u.uid || '-').slice(0, 14)) + '</td>'
           + '<td style="font-family:var(--mono);font-size:12px;">' + esc(u.ip || '-') + '</td>'
-          + '<td><select class="adm-inp" style="padding:5px 8px;font-size:12px;" onchange="setUserPlan(\\'' + keyArg + '\\', this.value)"><option value="full"' + (plan === 'full' ? ' selected' : '') + '>60s Full</option><option value="standard"' + (plan === 'standard' ? ' selected' : '') + '>Chính Chủ</option></select></td>'
+          + '<td><select class="adm-inp" style="padding:5px 8px;font-size:12px;" onchange="setUserPlan(\\'' + keyArg + '\\', this.value)"><option value="full"' + (plan === 'full' ? ' selected' : '') + '>Ultimate</option><option value="standard"' + (plan === 'standard' ? ' selected' : '') + '>Classic</option></select></td>'
           + '<td>' + Number(u.hits || 0) + '</td>'
           + '<td><span class="pill ' + (online ? 'pill-on' : 'pill-off') + '">' + (online ? 'Online' : 'Offline') + '</span></td>'
           + '<td><span class="pill ' + (rev ? 'pill-bad' : 'pill-on') + '">' + (rev ? 'Đã khóa' : 'Đang dùng') + '</span></td>'
@@ -406,7 +406,7 @@ export function renderAdminPanelHtml({
     }
     async function setUserPlan(target, plan) {
       await fetch('/api/admin/user-plan', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ target, plan }) });
-      document.getElementById('userActionMsg').textContent = 'Đã chuyển ' + target + ' sang gói ' + (plan === 'standard' ? 'Chính Chủ' : '60s Full');
+      document.getElementById('userActionMsg').textContent = 'Đã chuyển ' + target + ' sang gói ' + (plan === 'standard' ? 'Classic' : 'Ultimate');
       await loadUsersData();
     }
     async function adminGenProfile(ev) {
@@ -531,7 +531,7 @@ export function renderAdminPanelHtml({
       });
       document.getElementById('ordersTbody').innerHTML = list.length ? list.map((o) => {
         const paid = o.status === 'paid';
-        const planLbl = o.plan === 'full' ? '60s Full' : 'Chính Chủ';
+        const planLbl = o.plan === 'full' ? 'Ultimate' : 'Classic';
         const bound = (o.boundUsernames || []).map((u) => '@' + esc(u)).join(', ') || '-';
         return '<tr>'
           + '<td style="font-family:var(--mono);font-weight:700;color:var(--gold);">' + esc(o.orderCode) + '</td>'

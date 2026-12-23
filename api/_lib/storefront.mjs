@@ -880,9 +880,9 @@ function renderAuthModalAndBaseJs() {
 
 export function renderStorefrontHome({ user = null, siteConfig }) {
   const stdPrice = Number(siteConfig?.stdPrice || 20000);
-  const stdMax = Number(siteConfig?.stdMaxUsers || 2);
+  const stdMax = 1;
   const fullPrice = Number(siteConfig?.fullPrice || 40000);
-  const fullMax = Number(siteConfig?.fullMaxUsers || 1);
+  const fullMax = 1;
   const noticeText = String(siteConfig?.noticeText || '').trim();
 
   return `<!DOCTYPE html>
@@ -920,8 +920,8 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
 
       <div class="lg-showcase lg-reveal">
         <div class="lg-seg-wrap" role="tablist" aria-label="Xem trước tính năng hai gói">
-          <button type="button" class="lg-seg-btn" id="prevStdBtn" onclick="switchLocketShowcase('std')">Chính Chủ (${escapeHtml(formatVnd(stdPrice))})</button>
-          <button type="button" class="lg-seg-btn active" id="prevFullBtn" onclick="switchLocketShowcase('full')">60s Full (${escapeHtml(formatVnd(fullPrice))})</button>
+          <button type="button" class="lg-seg-btn" id="prevStdBtn" onclick="switchLocketShowcase('std')">Classic (${escapeHtml(formatVnd(stdPrice))})</button>
+          <button type="button" class="lg-seg-btn active" id="prevFullBtn" onclick="switchLocketShowcase('full')">Ultimate (${escapeHtml(formatVnd(fullPrice))})</button>
         </div>
 
         <div class="lg-stage">
@@ -940,7 +940,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
                 </div>
                 <span class="lg-gold-pill-badge">
                   ${svgIcon('heart', 10)}
-                  <span id="pvBadge">GOLD · 60S FULL</span>
+                  <span id="pvBadge">GOLD · ULTIMATE</span>
                 </span>
               </div>
 
@@ -1007,17 +1007,17 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
       <div class="lg-pricing">
         <article class="lg-card lg-plan lg-plan-std">
           <div class="lg-plan-top">
-            <span class="lg-plan-badge lg-badge-std">Gói 01 · Chính Chủ</span>
-            <span style="font-size:12px;color:var(--muted);font-weight:700;">Tối đa ${stdMax} Username</span>
+            <span class="lg-plan-badge lg-badge-std">Gói 01 · Classic</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:700;">Duy nhất 1 Username</span>
           </div>
-          <h3>Locket Gold Chính Chủ</h3>
+          <h3>Locket Gold Classic</h3>
           <p class="lg-plan-desc">Giữ trải nghiệm quay 3 giây chuẩn mặc định &amp; đăng ảnh từ thư viện, mở khóa toàn bộ quyền riêng tư và giao diện Locket Gold.</p>
           <div class="lg-price-row">
             <span class="lg-price">${escapeHtml(formatVnd(stdPrice))}</span>
             <span class="lg-price-sub">Thời hạn tới khi web còn hoạt động</span>
           </div>
           <ul class="lg-feat-list">
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ tối đa <strong>${stdMax} Username / ${stdMax} Thiết bị</strong></span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ duy nhất <strong>1 Username / 1 Tài khoản</strong></span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không cần phần mềm thứ 3 · Không cần iCloud</strong></span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Quay video <strong>3 giây</strong> chuẩn app &amp; đăng ảnh từ thư viện</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Đổi biểu tượng ứng dụng &amp; giao diện Locket Gold độc quyền</span></li>
@@ -1026,22 +1026,22 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Ẩn quảng cáo lịch sử &amp; viết caption dài hơn</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Kích hoạt lại miễn phí trong thời gian website còn hoạt động</span></li>
           </ul>
-          <button type="button" class="lg-btn lg-btn-emerald" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('standard', ${stdPrice})">Mua Locket Gold Chính Chủ · ${escapeHtml(formatVnd(stdPrice))}</button>
+          <button type="button" class="lg-btn lg-btn-emerald" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('standard', ${stdPrice})">Mua Locket Gold Classic · ${escapeHtml(formatVnd(stdPrice))}</button>
         </article>
 
         <article class="lg-card lg-card-featured lg-plan lg-plan-featured">
           <div class="lg-plan-top">
-            <span class="lg-plan-badge lg-badge-full">${svgIcon('crown', 13)} Gói 02 · Nâng Cao</span>
-            <span style="font-size:12px;color:var(--gold);font-weight:700;">Tối đa ${fullMax} Username</span>
+            <span class="lg-plan-badge lg-badge-full">${svgIcon('crown', 13)} Gói 02 · Ultimate</span>
+            <span style="font-size:12px;color:var(--gold);font-weight:700;">Duy nhất 1 Username</span>
           </div>
-          <h3>Locket Gold 60s + Full Features</h3>
-          <p class="lg-plan-desc">Có toàn bộ tính năng của gói 20.000 đ và mở thêm quay video 60 giây có tiếng, đăng video từ thư viện, Photobooth &amp; bộ caption sắc màu.</p>
+          <h3>Locket Gold Ultimate</h3>
+          <p class="lg-plan-desc">Có toàn bộ tính năng của gói Classic và mở thêm quay video 60 giây có tiếng, đăng video từ thư viện, Photobooth &amp; bộ caption sắc màu.</p>
           <div class="lg-price-row">
             <span class="lg-price">${escapeHtml(formatVnd(fullPrice))}</span>
             <span class="lg-price-sub">Thời hạn tới khi web còn hoạt động</span>
           </div>
           <ul class="lg-feat-list">
-            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ tối đa <strong>${fullMax} Username / ${fullMax} Thiết bị</strong></span></li>
+            <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Hỗ trợ duy nhất <strong>1 Username / 1 Tài khoản</strong></span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span><strong>Không cần phần mềm thứ 3 · Không cần iCloud</strong></span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Đổi biểu tượng ứng dụng &amp; giao diện Locket Gold độc quyền</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Xem danh sách bạn bè đã xem Locket của bạn</span></li>
@@ -1053,7 +1053,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Mở khóa bộ <strong>caption sắc màu</strong> &amp; khung chữ trang trí</span></li>
             <li><span class="lg-chk">${svgIcon('check', 13)}</span><span>Kích hoạt lại miễn phí trong thời gian website còn hoạt động</span></li>
           </ul>
-          <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('full', ${fullPrice})">Mua Locket Gold 60s Full · ${escapeHtml(formatVnd(fullPrice))}</button>
+          <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:14px;font-size:15px;" onclick="handleSelectPlan('full', ${fullPrice})">Mua Locket Gold Ultimate · ${escapeHtml(formatVnd(fullPrice))}</button>
         </article>
       </div>
     </section>
@@ -1071,13 +1071,13 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
             <thead>
               <tr>
                 <th>Tính năng trong Locket</th>
-                <th>Chính Chủ (${escapeHtml(formatVnd(stdPrice))})</th>
-                <th>60s Full (${escapeHtml(formatVnd(fullPrice))})</th>
+                <th>Classic (${escapeHtml(formatVnd(stdPrice))})</th>
+                <th>Ultimate (${escapeHtml(formatVnd(fullPrice))})</th>
               </tr>
             </thead>
             <tbody>
               <tr><td>Không cần phần mềm thứ 3 · Không cần iCloud</td><td style="color:var(--emerald);font-weight:700;">Có</td><td style="color:var(--gold);font-weight:700;">Có</td></tr>
-              <tr><td>Số lượng sử dụng</td><td>Tối đa ${stdMax} Username</td><td>Tối đa ${fullMax} Username</td></tr>
+              <tr><td>Số lượng sử dụng</td><td>Duy nhất 1 Username</td><td>Duy nhất 1 Username</td></tr>
               <tr><td>Đổi Icon app &amp; giao diện Locket Gold</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
               <tr><td>Xem danh sách ai đã xem Locket</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
               <tr><td>Kết bạn không giới hạn &amp; Bạn thân</td><td style="color:var(--emerald);">Có</td><td style="color:var(--gold);">Có</td></tr>
@@ -1134,7 +1134,7 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
       var isFull = mode === 'full';
       document.getElementById('prevStdBtn').classList.toggle('active', !isFull);
       document.getElementById('prevFullBtn').classList.toggle('active', isFull);
-      document.getElementById('pvBadge').textContent = isFull ? 'GOLD · 60S FULL' : 'GOLD · CHÍNH CHỦ';
+      document.getElementById('pvBadge').textContent = isFull ? 'GOLD · ULTIMATE' : 'GOLD · CLASSIC';
       document.getElementById('pvTimer').textContent = isFull ? '00:60 · CÓ TIẾNG' : '00:03 · CHUẨN APP';
       document.getElementById('pvMusic').style.display = isFull ? 'inline-flex' : 'none';
       var pb = document.getElementById('pvPhotobooth');
@@ -1303,7 +1303,7 @@ ${renderSharedHead('Nạp tiền vào ví — Locket Gold')}
 
 export function renderPaymentPage({ user, order, siteConfig }) {
   const isPaid = order.status === 'paid';
-  const planTitle = order.plan === 'full' ? 'Locket Gold 60s + Full Features' : 'Locket Gold Chính Chủ';
+  const planTitle = order.plan === 'full' ? 'Locket Gold Ultimate' : 'Locket Gold Classic';
   const bankAcc = siteConfig?.bankAccount || '0782771712';
   const bankOwner = siteConfig?.bankOwner || 'PHAN THANH DAT';
   const canPayWallet = Number(user.balance || 0) >= Number(order.amount || 0);
@@ -1568,7 +1568,7 @@ ${renderSharedHead('Đơn hàng của tôi — Locket Gold')}
 
     ${list.length ? `<div style="display:grid;gap:14px;">${list.map((o) => {
       const paid = o.status === 'paid';
-      const title = o.plan === 'full' ? 'Locket Gold 60s + Full Features' : 'Locket Gold Chính Chủ';
+      const title = o.plan === 'full' ? 'Locket Gold Ultimate' : 'Locket Gold Classic';
       const bound = Array.isArray(o.boundUsernames) ? o.boundUsernames : [];
       return `<article class="lg-card" style="padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
         <div>
