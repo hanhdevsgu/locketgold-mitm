@@ -1820,6 +1820,12 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
       };
       if (usesPlainId) item.overlay_id = s.id;
       out.push(item);
+      if (isUserCustom && catId === 'lg_tu_tao' && !customCaptions.onlyCustom) {
+        const decId = `${s.id}_d`;
+        const decItem = { ...item, [usesPlainId ? 'id' : 'overlay_id']: decId, category: 'decorative' };
+        if (usesPlainId) decItem.overlay_id = decId;
+        out.push(decItem);
+      }
     } else {
       const item = {
         [usesPlainId ? 'id' : 'overlay_id']: s.id,

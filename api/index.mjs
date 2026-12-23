@@ -3977,9 +3977,11 @@ export default async function handler(req, res) {
       return sendJson(res, 200, { unlocked: true, username: uname, error: '' });
     }
 
+    if (pathname === '/caption' || pathname === '/caption/') {
+      return sendRedirect(res, '/');
+    }
     const isInternalToolRoute =
       pathname === '/photobooth' ||
-      pathname === '/caption' ||
       pathname === '/stickers' ||
       pathname === '/widget' ||
       pathname === '/customize' ||
