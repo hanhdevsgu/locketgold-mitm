@@ -2686,8 +2686,10 @@ function isMismatchedDoHIdentity(ip, reqUid = '', reqUsername = '') {
   const dohId = cleanIp ? dohIdentityByIp.get(cleanIp) : null;
   if (!dohId || Date.now() - dohId.at > 20 * 60 * 1000) return false;
   const cleanReqUid = isValidTrackedUid(reqUid) ? String(reqUid).trim() : '';
-  if (dohId.uid && cleanReqUid && cleanReqUid !== dohId.uid) return true;
   const cleanReqU = String(reqUsername || '').trim().replace(/^@/, '').toLowerCase();
+  if (cleanReqUid && trackedUsers.has(`uid:${cleanReqUid}`) && !isUserRevoked({ uid: cleanReqUid })) return false;
+  if (cleanReqU && [...trackedUsers.values()].some((u) => u && u.username === cleanReqU) && !isUserRevoked({ username: cleanReqU })) return false;
+  if (dohId.uid && cleanReqUid && cleanReqUid !== dohId.uid) return true;
   if (dohId.username && cleanReqU && cleanReqU !== dohId.username) return true;
   return false;
 }
@@ -4504,7 +4506,7 @@ function detectAnimatedEffectFromOverlays(overlays, captionText = '') {
   return '';
 }
 
-function composeAnimatedOverlayVideo(photoFile, apngFile, outMp4File, durationSec = 4.8) {
+function composeAnimatedOverlayVideo(photoFile, apngFile, outMp4File, durationSec = 3.2) {
   return enqueueFfmpeg(() => new Promise((resolve, reject) => {
     const filter = `[0:v]scale=720:720:force_original_aspect_ratio=increase,crop=720:720,fps=25[bg];[1:v]scale=720:720[ov];[bg][ov]overlay=0:0:shortest=1:format=auto,format=yuv420p[v]`;
     const args = [
@@ -4513,7 +4515,7 @@ function composeAnimatedOverlayVideo(photoFile, apngFile, outMp4File, durationSe
       '-ignore_loop', '0', '-i', apngFile,
       '-filter_complex', filter,
       '-map', '[v]', '-t', String(durationSec),
-      '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-crf', '19',
+      '-c:v', 'libx264', '-preset', 'superfast', '-profile:v', 'high', '-crf', '19',
       '-maxrate', '1800k', '-bufsize', '2400k',
       '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
       outMp4File,
@@ -4578,11 +4580,9 @@ async function uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders = {}) {
   const vidId = randomLocketDocId(20);
   const objName = `users/${uid}/moments/videos/${vidId}.mp4`;
   const encObj = encodeURIComponent(objName);
-  const dlUuid = crypto.randomUUID();
   const startMeta = Buffer.from(JSON.stringify({
     name: objName,
     contentType: 'video/mp4',
-    metadata: { firebaseStorageDownloadTokens: dlUuid },
   }), 'utf8');
 
   const commonHeaders = {
@@ -4659,6 +4659,21 @@ async function uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders = {}) {
 
   let token = String(metaJson?.downloadTokens || '').split(',')[0].trim();
   if (!token) {
+    const tokRes = await sendBufferedHttps({
+      method: 'POST',
+      urlPath: `/v0/b/locket-video/o/${encObj}?create_token=true`,
+      headers: { ...commonHeaders, 'content-length': '0' },
+      bodyBuf: null,
+      useAgent: true,
+    });
+    if (tokRes.status >= 200 && tokRes.status < 300) {
+      try {
+        const tj = JSON.parse(tokRes.body.toString('utf8'));
+        token = String(tj?.downloadTokens || '').split(',')[0].trim();
+      } catch { /* bo qua */ }
+    }
+  }
+  if (!token) {
     const getRes = await sendBufferedHttps({
       method: 'GET',
       urlPath: `/v0/b/locket-video/o/${encObj}`,
@@ -4673,8 +4688,8 @@ async function uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders = {}) {
       } catch { /* bo qua */ }
     }
   }
-  if (!token) token = dlUuid;
-  return `https://firebasestorage.googleapis.com:443/v0/b/locket-video/o/${encObj}?alt=media&token=${encodeURIComponent(token)}`;
+  const tokenParam = token ? `&token=${encodeURIComponent(token)}` : '';
+  return `https://firebasestorage.googleapis.com:443/v0/b/locket-video/o/${encObj}?alt=media${tokenParam}`;
 }
 
 async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, fallbackUid = '') {
@@ -4711,7 +4726,7 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
   try {
     const thumbBuf = await downloadThumbnailBytes(d.thumbnail_url);
     fs.writeFileSync(tmpPhoto, thumbBuf);
-    await composeAnimatedOverlayVideo(tmpPhoto, apngFile, tmpMp4, 4.8);
+    await composeAnimatedOverlayVideo(tmpPhoto, apngFile, tmpMp4, 3.2);
     const mp4Buf = fs.readFileSync(tmpMp4);
     const videoUrl = await uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders);
     d.video_url = videoUrl;
