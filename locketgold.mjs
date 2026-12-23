@@ -2646,6 +2646,31 @@ function isAuthorized(ip) {
 const REVOKED_FILE = path.join(DATA_DIR, 'revoked-users.json');
 const trackedUsers = new Map(); // key -> { key, uid, username, ip, lastSeen, hits, source }
 const revokedUsers = new Map(); // key ('uid:<id>' | 'user:<name>' | 'ip:<ip>') -> { id, uid, username, ip, reason, revokedAt }
+const dohIdentityByIp = new Map(); // ip -> { uid, username, at }
+
+function setDohIdentity(ip, uid, username) {
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  const cleanUid = isValidTrackedUid(uid) ? String(uid).trim() : '';
+  const cleanU = String(username || '').trim().replace(/^@/, '').toLowerCase();
+  if (!cleanIp || (!cleanUid && !cleanU)) return;
+  const prev = dohIdentityByIp.get(cleanIp);
+  setCappedMap(dohIdentityByIp, cleanIp, {
+    uid: cleanUid || (prev && prev.username === cleanU ? prev.uid : '') || '',
+    username: cleanU || (prev && prev.uid === cleanUid ? prev.username : '') || '',
+    at: Date.now(),
+  }, 2000);
+}
+
+function isMismatchedDoHIdentity(ip, reqUid = '', reqUsername = '') {
+  const cleanIp = String(ip || '').replace(/^::ffff:/, '').trim();
+  const dohId = cleanIp ? dohIdentityByIp.get(cleanIp) : null;
+  if (!dohId || Date.now() - dohId.at > 20 * 60 * 1000) return false;
+  const cleanReqUid = isValidTrackedUid(reqUid) ? String(reqUid).trim() : '';
+  if (dohId.uid && cleanReqUid && cleanReqUid !== dohId.uid) return true;
+  const cleanReqU = String(reqUsername || '').trim().replace(/^@/, '').toLowerCase();
+  if (dohId.username && cleanReqU && cleanReqU !== dohId.username) return true;
+  return false;
+}
 
 function getAdminApiKey() {
   const envKey = String(process.env.LOCKETGOLD_ADMIN_API_KEY || '').trim();
@@ -2962,6 +2987,7 @@ async function handleDoh(req, res, ip) {
       return res.end(JSON.stringify({ error: 'invalid token' }));
     }
     if (prof.uid && ip) setCappedMap(clientUidByIp, ip, prof.uid, 2000);
+    setDohIdentity(ip, prof.uid, prof.username);
     if (CAPTION_SYNC_SOURCE && !revokedUsers.size) await syncRevokedFromPrimary();
     if (isUserRevoked({ uid: prof.uid, username: prof.username, ip }) && q.qname === FIREBASE_STORAGE_HOST) {
       console.log(`[doh] ${new Date().toLocaleTimeString()} REVOKED storage bypass -> @${prof.username || prof.uid || ip} (${q.qname})`);
@@ -2977,6 +3003,7 @@ async function handleDoh(req, res, ip) {
         goldUsernames.add('__lookup:' + prof.username.toLowerCase());
         lookupLocket(prof.username).then((f) => {
           if (f && f.uid) {
+            setDohIdentity(ip, f.uid, prof.username);
             registerGoldUser({ uid: f.uid, username: prof.username, ip });
             recordActiveUser({ uid: f.uid, username: prof.username, ip, source: 'doh', plan: prof.plan });
           }
@@ -4727,14 +4754,19 @@ async function handleMitm(req, res, host) {
   const activeClientUid = jwtUid || rcUid || clientUidByIp.get(ip) || '';
   if (CAPTION_SYNC_SOURCE && !revokedUsers.size) await syncRevokedFromPrimary();
   const userRevoked = isUserRevoked({ uid: activeClientUid, ip });
-  if (isAuthorized(ip) && !userRevoked) {
+  const dohMismatch = isMismatchedDoHIdentity(ip, jwtUid || rcUid || '');
+  if (dohMismatch) {
+    const dohId = dohIdentityByIp.get(ip);
+    console.log(`[anti-cheat] blocked mismatched uid=${jwtUid || rcUid} using profile of @${dohId?.username || dohId?.uid || '?'} (${ip})`);
+  }
+  if (isAuthorized(ip) && !userRevoked && !dohMismatch) {
     if (jwtUid) registerGoldUser({ uid: jwtUid, ip });
     if (rcUid) registerGoldUser({ uid: rcUid, ip });
     if (activeClientUid) {
       recordActiveUser({ uid: activeClientUid, ip, source: host === 'api.revenuecat.com' ? 'revenuecat' : 'mitm' });
     }
   }
-  const allowPatch = isAuthorized(ip) && !userRevoked;
+  let allowPatch = isAuthorized(ip) && !userRevoked && !dohMismatch;
   const clientPlan = resolveClientPlan({ uid: activeClientUid, ip });
 
   if (host === REALTIME_RC_HOST) return handleRealtimeRc(req, res, body, { uid: activeClientUid, ip });
@@ -4990,8 +5022,13 @@ async function handleMitm(req, res, host) {
       const gotUid = String(uObj?.uid || uObj?.user_uid || '').trim();
       const gotUname = String(uObj?.username || '').trim();
       if (gotUname && (!gotUid || gotUid === callerUid)) {
-        registerGoldUser({ uid: callerUid, username: gotUname, ip });
-        recordActiveUser({ uid: callerUid, username: gotUname, ip, source: 'locket' });
+        if (isMismatchedDoHIdentity(ip, gotUid || callerUid, gotUname)) {
+          allowPatch = false;
+          console.log(`[anti-cheat] blocked mismatched @${gotUname} on ${ip}`);
+        } else {
+          registerGoldUser({ uid: callerUid, username: gotUname, ip });
+          recordActiveUser({ uid: callerUid, username: gotUname, ip, source: 'locket' });
+        }
       }
     } catch { /* bo qua */ }
   }
@@ -5640,6 +5677,9 @@ function startWeb(webPort) {
           const cleanTrackIp = String(body.ip || '').replace(/^::ffff:/, '').trim();
           const cleanTrackUid = String(body.uid || '').trim();
           if (cleanTrackUid && cleanTrackIp) setCappedMap(clientUidByIp, cleanTrackIp, cleanTrackUid, 2000);
+          if ((body.source === 'doh' || body.source === 'profile') && cleanTrackIp) {
+            setDohIdentity(cleanTrackIp, cleanTrackUid, body.username);
+          }
           if (!body.revoked && !isUserRevoked({ uid: cleanTrackUid, username: body.username, ip: cleanTrackIp })) {
             registerGoldUser({ uid: cleanTrackUid, username: body.username, ip: cleanTrackIp });
             recordActiveUser({ uid: cleanTrackUid, username: body.username, ip: cleanTrackIp, source: body.source || 'profile', plan: body.plan });
@@ -6633,6 +6673,13 @@ async function selftest() {
     trackedUsers.size === sizeBeforeAnon + 1 && dupMatches.length === 1 && dupMatches[0].uid === 'DupUserUid1234567890abcd' && dupMatches[0].hits === 2
   );
   trackedUsers.delete('uid:DupUserUid1234567890abcd');
+  setDohIdentity('198.51.100.55', 'PaidOwnerUid1234567890ab', 'paid_owner');
+  ok('isMismatchedDoHIdentity allows matching uid/username & blocks swapped uid/username',
+    !isMismatchedDoHIdentity('198.51.100.55', 'PaidOwnerUid1234567890ab', 'paid_owner')
+    && isMismatchedDoHIdentity('198.51.100.55', 'OtherCheaterUid123456789', '')
+    && isMismatchedDoHIdentity('198.51.100.55', '', 'other_cheater')
+  );
+  dohIdentityByIp.delete('198.51.100.55');
   ok('firebasestorage intercepted for 60s video/audio normalizer', INTERCEPT.has(FIREBASE_STORAGE_HOST));
   ok('TLS SecureContext cached per hostname', secureCtxFor('api.locketcamera.com') === secureCtxFor('api.locketcamera.com'));
   ok('MITM CA/DoH diagnostic ping.png valid PNG', PING_PNG_1X1.length > 50 && PING_PNG_1X1[0] === 0x89 && PING_PNG_1X1.subarray(1, 4).toString('ascii') === 'PNG');
