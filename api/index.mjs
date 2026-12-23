@@ -3435,6 +3435,14 @@ export default async function handler(req, res) {
         if (body?.transferType && String(body.transferType).toLowerCase() !== 'in') {
           return sendJson(res, 200, { success: true, ignored: 'outgoing transfer' });
         }
+        if (body?.accountNumber) {
+          const siteCfg = await getSiteConfig();
+          const expectedAcc = String(siteCfg?.bankAccount || '').trim();
+          const gotAcc = String(body.accountNumber || '').trim();
+          if (expectedAcc && gotAcc && gotAcc !== expectedAcc) {
+            return sendJson(res, 200, { success: true, ignored: 'account mismatch' });
+          }
+        }
         const rawAmt = Number(body?.transferAmount ?? body?.amount ?? 0);
         const rawTxId = String(body?.referenceCode || body?.bankTxId || body?.id || '');
         const codes = extractOrderCodesFromText(`${body?.orderCode || ''} ${body?.code || ''} ${body?.content || ''} ${body?.description || ''} ${body?.message || ''}`);
