@@ -5187,9 +5187,7 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
     const ovBrief = d.overlays.slice(0, 3).map((o) => `${o?.overlay_id || o?.id || '-'}:${String(o?.data?.text || o?.alt_text || '').slice(0, 28)}`).join('|');
     console.log(`[postMoment-ov] overlays=${ovBrief} fx=${hit ? `${hit.fx}(${hit.isAnimated ? 'anim' : 'pill'})` : 'none'} hasVid=${Boolean(d.video_url)}`);
   }
-  if (!hit) return body;
-  // Neu la bai quay video co san: chi ghep khi chon hieu ung dong (static pill khong can render lai ca video)
-  if (d.video_url && !hit.isAnimated) return body;
+  if (!hit || !hit.isAnimated) return body;
 
   const uid = extractUidFromAuthHeader(reqHeaders.authorization || reqHeaders['x-firebase-auth']) || fallbackUid;
   if (!isValidTrackedUid(uid)) {
@@ -5198,56 +5196,33 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
   }
 
   const hasExistingVideo = Boolean(d.video_url);
-  const pillFile = path.join(DATA_DIR, 'assets', 'pill-bg', `${hit.fx}.png`);
   const t0 = Date.now();
   fs.mkdirSync(VID_TMP_DIR, { recursive: true });
   const tag = crypto.randomBytes(6).toString('hex');
   const tmpInput = path.join(VID_TMP_DIR, `anim_${tag}.in.${hasExistingVideo ? 'mp4' : 'jpg'}`);
   const tmpMp4 = path.join(VID_TMP_DIR, `anim_${tag}.out.mp4`);
-  const tmpWebp = path.join(VID_TMP_DIR, `anim_${tag}.out.webp`);
 
   try {
     const inBuf = await downloadThumbnailBytes(hasExistingVideo ? d.video_url : d.thumbnail_url, hasExistingVideo ? 5 * 1024 * 1024 : 6 * 1024 * 1024);
     fs.writeFileSync(tmpInput, inBuf);
 
-    if (hit.isAnimated) {
-      const apngFile = path.join(DATA_DIR, 'assets', 'anim-ov', `${hit.fx}.apng`);
-      if (!fs.existsSync(apngFile)) {
-        console.log(`[anim-overlay] missing asset ${apngFile}`);
-        return body;
-      }
-      const comp = await composeAnimatedOverlayVideo(tmpInput, apngFile, tmpMp4, 4.5, {
-        fx: hit.fx,
-        pillFile,
-        pillText: hit.pillText,
-        textColor: hit.textColor,
-        isVideoInput: hasExistingVideo,
-      });
-      const mp4Buf = fs.readFileSync(tmpMp4);
-      const videoUrl = await uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders);
-      // GIU NGUYEN d.md5 va d.thumbnail_url goc cua iPhone de app Locket khop dung moment dang gui (khong sinh 2 tam / khong treo 'Dang gui...')!
-      d.video_url = videoUrl;
-      if (comp.bakedPill) {
-        d.overlays = [];
-        delete d.caption;
-      }
-      const outBuf = Buffer.from(JSON.stringify(j));
-      pendingPostMediaByBody.set(outBuf, { fx: hit.fx, videoUrl, thumbUrl: '', bakedPill: comp.bakedPill });
-      console.log(`[anim-overlay] fx=${hit.fx} src=${hasExistingVideo ? 'video' : 'photo'} uid=${uid.slice(0, 8)} ${(mp4Buf.length / 1024).toFixed(0)}KB pill=${comp.bakedPill} in ${Date.now() - t0}ms -> VERIFIED 200/206 & video_url attached!`);
-      return outBuf;
+    const apngFile = path.join(DATA_DIR, 'assets', 'anim-ov', `${hit.fx}.apng`);
+    if (!fs.existsSync(apngFile)) {
+      console.log(`[anim-overlay] missing asset ${apngFile}`);
+      return body;
     }
-
-    // Static illustrated pill background theme (galaxy, snow, stars, sakura, tet, ...)
-    await composeIllustratedPillPhoto(tmpInput, pillFile, hit.pillText, hit.textColor, hit.fx, tmpWebp);
-    const webpBuf = fs.readFileSync(tmpWebp);
-    const newThumbUrl = await uploadIllustratedThumbToLocketStorage(uid, webpBuf, reqHeaders);
-    // GIU NGUYEN d.md5 goc cua iPhone de app Locket khop dung pending upload
-    d.thumbnail_url = newThumbUrl;
-    d.overlays = [];
-    delete d.caption;
+    // KHONG ghep them 1 khung pill thu 2 vao video: giu nguyen duy nhat 1 khung caption goc sac net cua app Locket (triet tieu 100% loi 2 khung de nhau!)
+    const comp = await composeAnimatedOverlayVideo(tmpInput, apngFile, tmpMp4, 4.5, {
+      fx: hit.fx,
+      isVideoInput: hasExistingVideo,
+    });
+    const mp4Buf = fs.readFileSync(tmpMp4);
+    const videoUrl = await uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders);
+    // GIU NGUYEN d.md5, d.thumbnail_url, d.overlays goc cua iPhone -> 1 khung caption duy nhat & khong sinh 2 tam / khong treo 'Dang gui...'!
+    d.video_url = videoUrl;
     const outBuf = Buffer.from(JSON.stringify(j));
-    pendingPostMediaByBody.set(outBuf, { fx: hit.fx, videoUrl: '', thumbUrl: newThumbUrl, bakedPill: true });
-    console.log(`[pill-overlay] fx=${hit.fx} uid=${uid.slice(0, 8)} ${(webpBuf.length / 1024).toFixed(0)}KB in ${Date.now() - t0}ms -> VERIFIED 200/206 & illustrated thumbnail_url attached!`);
+    pendingPostMediaByBody.set(outBuf, { fx: hit.fx, videoUrl, thumbUrl: '', bakedPill: false });
+    console.log(`[anim-overlay] fx=${hit.fx} src=${hasExistingVideo ? 'video' : 'photo'} uid=${uid.slice(0, 8)} ${(mp4Buf.length / 1024).toFixed(0)}KB pill=native in ${Date.now() - t0}ms -> VERIFIED 200/206 & video_url attached!`);
     return outBuf;
   } catch (e) {
     console.log(`[anim-overlay] fx=${hit.fx} failed (${Date.now() - t0}ms): ${e.message}`);
@@ -5255,7 +5230,6 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
   } finally {
     try { fs.unlinkSync(tmpInput); } catch { /* bo qua */ }
     try { fs.unlinkSync(tmpMp4); } catch { /* bo qua */ }
-    try { fs.unlinkSync(tmpWebp); } catch { /* bo qua */ }
   }
 }
 
