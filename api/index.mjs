@@ -3667,10 +3667,12 @@ export default async function handler(req, res) {
       const hasGist = Boolean(VERCEL_GIST_ID && VERCEL_GIST_TOKEN);
       const rawBody = (method === 'POST' || method === 'PUT') ? await readRawBody(req) : undefined;
       const callCapHost = async (baseOrigin, reqMethod, qs, bodyStr, timeoutMs = 6000) => {
+        const hdrs = { 'Content-Type': 'application/json' };
+        if (ADMIN_API_KEY) hdrs['X-LG-Admin-Key'] = ADMIN_API_KEY;
         const up = await fetch(`${baseOrigin}/api/custom-captions${qs}`, {
           method: reqMethod,
           signal: AbortSignal.timeout(timeoutMs),
-          headers: { 'Content-Type': 'application/json' },
+          headers: hdrs,
           body: bodyStr || undefined,
         });
         const txt = await up.text();

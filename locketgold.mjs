@@ -1442,14 +1442,7 @@ try {
 } catch { /* chua co file */ }
 
 const STUDIO_EXTRA_CAPTIONS = [
-  { id: 'caption:lg_chill', emoji: '🎧', vi: 'Đang chill nhẹ', en: 'Chilling', bg: ['#A8EDEA', '#FED6E3'], tc: '#3A2E2BFF' },
-  { id: 'caption:lg_coffee', emoji: '☕', vi: 'Cà phê thôi!', en: 'Coffee time!', bg: ['#F6D365', '#FDA085'], tc: '#3A2418FF' },
-  { id: 'caption:lg_love', emoji: '💗', vi: 'Nhớ cậu quá ♡', en: 'Miss you ♡', bg: ['#FFB6C1', '#FFE5EC'], tc: '#6E2339FF' },
-  { id: 'caption:lg_foodie', emoji: '🍜', vi: 'Ăn ngon nha!', en: 'Yummy!', bg: ['#FFE58F', '#FFAD87'], tc: '#5C3317FF' },
-  { id: 'caption:lg_study', emoji: '📚', vi: 'Chăm chỉ chạy deadline', en: 'Study mode', bg: ['#C2E9FB', '#E0C3FC'], tc: '#2C2A4AFF' },
-  { id: 'caption:lg_vibe', emoji: '✨', vi: 'Hôm nay thật xinh', en: 'Good vibes ✨', bg: ['#FDE68A', '#FBCFE8'], tc: '#5A3A2EFF' },
-  { id: 'caption:lg_pb', emoji: '📸', vi: 'Photobooth 4Cut ♡', en: 'Photobooth 4Cut ♡', bg: ['#FFF3C4', '#FFD6E0'], tc: '#65483DFF' },
-  { id: 'caption:lg_sleep', emoji: '🌙', vi: 'Ngủ ngon nhé', en: 'Sweet dreams', bg: ['#1E1B4B', '#4338CA'], tc: '#FFFFFFFF' },
+  // 1) Hiệu Ứng Ảnh Động (10 hiệu ứng toàn màn hình + khung động chớp sao)
   { id: 'caption:lg_anim_bubble', emoji: '🫧', vi: 'Bong bóng mơ màng', en: 'Dreamy bubbles', category: 'Hiệu Ứng Ảnh Động', fx: 'bubble_dream', bg: ['#312E81', '#6D28D9'], tc: '#FFFFFFFF' },
   { id: 'caption:lg_anim_clouds', emoji: '☁️', vi: 'Mây trôi chill ghê', en: 'Chilling clouds', category: 'Hiệu Ứng Ảnh Động', fx: 'clouds_chill', bg: ['#7DD3FC', '#E0F2FE'], tc: '#1E293BFF' },
   { id: 'caption:lg_anim_koi', emoji: '🎏', vi: 'Cá koi dạo hồ sen', en: 'Koi & lotus', category: 'Hiệu Ứng Ảnh Động', fx: 'koi_lotus', bg: ['#0F4C5C', '#115E59'], tc: '#FFFFFFFF' },
@@ -1460,6 +1453,43 @@ const STUDIO_EXTRA_CAPTIONS = [
   { id: 'caption:lg_anim_snow', emoji: '❄️', vi: 'Tuyết rơi đêm đông', en: 'Snowfall night', category: 'Nền Động Chill', fx: 'snow_fall', bg: ['#0C2444', '#38BDF8'], tc: '#FFFFFFFF' },
   { id: 'caption:lg_anim_sakura', emoji: '🌸', vi: 'Mưa hoa anh đào', en: 'Sakura shower', category: 'Nền Động Chill', fx: 'sakura_fall', bg: ['#9D174D', '#F472B6'], tc: '#FFFFFFFF' },
   { id: 'caption:lg_anim_hearts', emoji: '💖', vi: 'Mưa tim đáng yêu', en: 'Floating hearts', category: 'Nền Động Chill', fx: 'hearts_fly', bg: ['#BE123C', '#FB7185'], tc: '#FFFFFFFF' },
+  // 2) Toàn bộ 18 mẫu TikTok Nền Hiệu Ứng từ website (/admin)
+  { id: 'caption:lg_tt_jack97', emoji: '✨', vi: 'jack 97', en: 'jack 97', category: 'TikTok Nền Hiệu Ứng', fx: 'stars', bg: ['#0B102A', '#262058'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_lanhthe', emoji: '❄️', vi: 'Lạnh thế', en: 'So cold', category: 'TikTok Nền Hiệu Ứng', fx: 'snow', bg: ['#0C2444', '#1E407D'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_trolanh', emoji: '❄️', vi: 'Trời trở lạnh rồi đó nha', en: 'Getting chilly', category: 'TikTok Nền Hiệu Ứng', fx: 'ice', bg: ['#0F3056', '#38BDF8'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_nal', emoji: '✨', vi: 'NAL', en: 'NAL', category: 'TikTok Nền Hiệu Ứng', fx: 'pink_glow', bg: ['#F43F5E', '#FB92A0'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_laiphailo', emoji: '💔', vi: 'lại phải lọ', en: 'Late night mood', category: 'TikTok Nền Hiệu Ứng', fx: 'neon_purple', bg: ['#BE185D', '#7C3AED'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_nhanma', emoji: '♐', vi: 'Mùa Nhân Mã', en: 'Sagittarius season', category: 'TikTok Nền Hiệu Ứng', fx: 'galaxy', bg: ['#4C1D95', '#C026D3'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_besties', emoji: '✨', vi: 'Back to school with besties', en: 'Back to school with besties', category: 'TikTok Nền Hiệu Ứng', fx: 'stars', bg: ['#0B102A', '#262058'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_upvid', emoji: '🎬', vi: 'ấn vào caption để gửi video', en: 'Tap caption to send video', category: 'TikTok Nền Hiệu Ứng', bg: ['#22C55E', '#16A34A'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_yeudoi', emoji: '🌈', vi: 'Yêu đời quá đi', en: 'Loving life', category: 'TikTok Nền Hiệu Ứng', fx: 'rainbow', bg: ['#FFB3BA', '#BAE1FF'], tc: '#1E293BFF' },
+  { id: 'caption:lg_tt_muaroi', emoji: '🌧️', vi: 'Mưa rơi ngoài hiên', en: 'Rain outside', category: 'TikTok Nền Hiệu Ứng', fx: 'rain', bg: ['#0F172A', '#334155'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_vansunhuy', emoji: '🧧', vi: 'Vạn sự như ý', en: 'Best wishes', category: 'TikTok Nền Hiệu Ứng', fx: 'tet', bg: ['#991B1B', '#DC2626'], tc: '#FEF08AFF' },
+  { id: 'caption:lg_tt_pbcheck', emoji: '📸', vi: 'photobooth check.', en: 'photobooth check.', category: 'TikTok Nền Hiệu Ứng', fx: 'sparkle', bg: ['#92400E', '#F59E0B'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_thanhxuan', emoji: '🫶', vi: 'thanh xuân trong một khung hình', en: 'Youth in a frame', category: 'TikTok Nền Hiệu Ứng', fx: 'pink_glow', bg: ['#F43F5E', '#FB92A0'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_xmas', emoji: '🎄', vi: 'Merry Christmas', en: 'Merry Christmas', category: 'TikTok Nền Hiệu Ứng', fx: 'snow', bg: ['#DC2626', '#15803D'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_noelamap', emoji: '❄️', vi: 'Noel ấm áp nha', en: 'Warm Christmas', category: 'TikTok Nền Hiệu Ứng', fx: 'snow', bg: ['#0284C7', '#38BDF8'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_noelcocau', emoji: '🎁', vi: 'Noel này có cậu', en: 'Christmas with you', category: 'TikTok Nền Hiệu Ứng', fx: 'snow', bg: ['#B91C1C', '#F43F5E'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_newyear', emoji: '🎆', vi: 'Chúc Mừng Năm Mới', en: 'Happy New Year', category: 'TikTok Nền Hiệu Ứng', fx: 'sparkle', bg: ['#DC2626', '#F59E0B'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_tt_hbd', emoji: '🎂', vi: 'Happy Birthday!', en: 'Happy Birthday!', category: 'TikTok Nền Hiệu Ứng', fx: 'galaxy', bg: ['#EC4899', '#8B5CF6'], tc: '#FFFFFFFF' },
+  // 3) Toàn bộ 16+ mẫu Hot Trend từ website (/admin)
+  { id: 'caption:lg_ht_quaythoi', emoji: '🪩', vi: 'Quẩy thôi!', en: 'Party time!', category: 'Mẫu Hot Trend', bg: ['#A8EDEA', '#D9FF70'], tc: '#1E293BFF' },
+  { id: 'caption:lg_ht_ootd', emoji: '🕶️', vi: 'OOTD', en: 'OOTD', category: 'Mẫu Hot Trend', bg: ['#FFFFFF', '#E5E7EB'], tc: '#111827FF' },
+  { id: 'caption:lg_ht_nhoquatroi', emoji: '🥰', vi: 'Nhớ quá trờiii', en: 'Miss you so much', category: 'Mẫu Hot Trend', bg: ['#EF4444', '#DC2626'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_chill', emoji: '🎧', vi: 'Đang chill nhẹ', en: 'Chilling', category: 'Mẫu Hot Trend', bg: ['#A8EDEA', '#FED6E3'], tc: '#3A2E2BFF' },
+  { id: 'caption:lg_coffee', emoji: '☕', vi: 'Cà phê thôi!', en: 'Coffee time!', category: 'Mẫu Hot Trend', bg: ['#F6D365', '#FDA085'], tc: '#3A2418FF' },
+  { id: 'caption:lg_love', emoji: '💗', vi: 'Nhớ cậu quá ♡', en: 'Miss you ♡', category: 'Mẫu Hot Trend', bg: ['#FFB6C1', '#FFE5EC'], tc: '#6E2339FF' },
+  { id: 'caption:lg_foodie', emoji: '🍜', vi: 'Ăn ngon nha!', en: 'Yummy!', category: 'Mẫu Hot Trend', bg: ['#FFE58F', '#FFAD87'], tc: '#5C3317FF' },
+  { id: 'caption:lg_ht_trasua', emoji: '🧋', vi: 'Trà sữa không nè?', en: 'Boba tea?', category: 'Mẫu Hot Trend', bg: ['#F5E6D3', '#D4A373'], tc: '#3E2723FF' },
+  { id: 'caption:lg_study', emoji: '📚', vi: 'Chăm chỉ chạy deadline', en: 'Study mode', category: 'Mẫu Hot Trend', bg: ['#C2E9FB', '#E0C3FC'], tc: '#2C2A4AFF' },
+  { id: 'caption:lg_vibe', emoji: '✨', vi: 'Hôm nay thật xinh', en: 'Good vibes ✨', category: 'Mẫu Hot Trend', bg: ['#FDE68A', '#FBCFE8'], tc: '#5A3A2EFF' },
+  { id: 'caption:lg_pb', emoji: '📸', vi: 'Photobooth 4Cut ♡', en: 'Photobooth 4Cut ♡', category: 'Mẫu Hot Trend', bg: ['#FFF3C4', '#FFD6E0'], tc: '#65483DFF' },
+  { id: 'caption:lg_sleep', emoji: '🌙', vi: 'Ngủ ngon nhé', en: 'Sweet dreams', category: 'Mẫu Hot Trend', bg: ['#312E81', '#1E1B4B'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_ht_hoimet', emoji: '🥹', vi: 'Hôm nay hơi mệt', en: 'A bit tired today', category: 'Mẫu Hot Trend', bg: ['#E0F2FE', '#93C5FD'], tc: '#1E3A8AFF' },
+  { id: 'caption:lg_ht_leorank', emoji: '🎮', vi: 'Đang leo rank', en: 'Grinding rank', category: 'Mẫu Hot Trend', bg: ['#C084FC', '#7E22CE'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_ht_divivu', emoji: '🛵', vi: 'Đang đi vi vu', en: 'Out cruising', category: 'Mẫu Hot Trend', bg: ['#CCFBF1', '#5EEAD4'], tc: '#134E4AFF' },
+  { id: 'caption:lg_ht_muabuon', emoji: '🌧️', vi: 'Trời mưa buồn quá', en: 'Rainy mood', category: 'Mẫu Hot Trend', bg: ['#27272A', '#09090B'], tc: '#FFFFFFFF' },
+  { id: 'caption:lg_ht_cuoilen', emoji: '🫶', vi: 'Cười lên nào!', en: 'Smile!', category: 'Mẫu Hot Trend', bg: ['#FFE0EB', '#FFB6C1'], tc: '#6E2339FF' },
 ];
 
 function defaultGeneralOverlayItems() {
@@ -1614,7 +1644,7 @@ function applyCustomCaptionsState(raw) {
   for (const it of (Array.isArray(raw.items) ? raw.items : [])) {
     const clean = sanitizeCustomCaption(it);
     if (clean) nextItems.push(clean);
-    if (nextItems.length >= 60) break;
+    if (nextItems.length >= 120) break;
   }
   const nextOverrides = {};
   for (const [k, v] of Object.entries(raw.overrides || {})) {
@@ -1628,7 +1658,14 @@ function applyCustomCaptionsState(raw) {
     if (/^caption:[A-Za-z0-9_-]{2,64}$/.test(s) && !nextHidden.includes(s)) nextHidden.push(s);
   }
   const updatedAt = String(raw.updatedAt || customCaptions.updatedAt || '').trim();
+  const prevSig = JSON.stringify(customCaptions);
   customCaptions = { items: nextItems, overrides: nextOverrides, hiddenIds: nextHidden, onlyCustom: Boolean(raw.onlyCustom), updatedAt };
+  if (JSON.stringify(customCaptions) !== prevSig) {
+    RC_TARGET_VERSION = String(Date.now());
+    if (typeof patchedResCache !== 'undefined' && patchedResCache && typeof patchedResCache.clear === 'function') {
+      patchedResCache.clear();
+    }
+  }
   return true;
 }
 loadCustomCaptions();
@@ -1881,6 +1918,7 @@ async function loadStateFromGist(force = false) {
 
 function saveCustomCaptions(syncGist = true, explicitUpdatedAt = '') {
   RC_TARGET_VERSION = String(Date.now());
+  patchedResCache.clear();
   customCaptions.updatedAt = String(explicitUpdatedAt || new Date().toISOString());
   if (syncGist) scheduleGistSave();
   if (customCaptionsSaveTimer) return;
@@ -1953,9 +1991,13 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
             ? '💖 Caption của tôi'
             : (catId === 'lg_hieu_ung_anh_dong'
               ? '🪄 Hiệu Ứng Ảnh Động'
-              : (catId === 'lg_nen_dong_chill' ? '🌊 Nền Động Chill' : String(s.category)));
+              : (catId === 'lg_nen_dong_chill'
+                ? '🌊 Nền Động Chill'
+                : (catId === 'lg_tiktok_nen_hieu_ung'
+                  ? '✨ TikTok Nền Hiệu Ứng'
+                  : (catId === 'lg_mau_hot_trend' ? '🎨 Mẫu Hot Trend' : String(s.category)))));
           const catObj = { id: catId, title: catTitle };
-          if (catId === 'lg_tu_tao' || catId === 'lg_hieu_ung_anh_dong' || catId === 'lg_nen_dong_chill') {
+          if (catId === 'lg_tu_tao' || catId === 'lg_hieu_ung_anh_dong' || catId === 'lg_nen_dong_chill' || catId === 'lg_tiktok_nen_hieu_ung' || catId === 'lg_mau_hot_trend') {
             const decIdx = categoryList.findIndex((c) => c && /decorative|general/i.test(String(c.id || '')));
             if (decIdx >= 0) categoryList.splice(decIdx + 1, 0, catObj);
             else categoryList.unshift(catObj);
@@ -6610,7 +6652,7 @@ function startWeb(webPort) {
             for (const it of (Array.isArray(body.items) ? body.items : [])) {
               const clean = sanitizeCustomCaption(it);
               if (clean) nextItems.push(clean);
-              if (nextItems.length >= 60) break;
+              if (nextItems.length >= 120) break;
             }
             const nextOv = {};
             for (const [k, v] of Object.entries(body.overrides || {})) {
@@ -6667,7 +6709,7 @@ function startWeb(webPort) {
               if (idx >= 0) customCaptions.items[idx] = c;
               else customCaptions.items.unshift(c);
             }
-            if (customCaptions.items.length > 60) customCaptions.items = customCaptions.items.slice(0, 60);
+            if (customCaptions.items.length > 120) customCaptions.items = customCaptions.items.slice(0, 120);
             if (typeof body.onlyCustom === 'boolean') customCaptions.onlyCustom = body.onlyCustom;
           } else if (action === 'override') {
             const rawId = String(body.id || body.item?.id || '').trim();
@@ -6695,7 +6737,7 @@ function startWeb(webPort) {
               const idx = customCaptions.items.findIndex((x) => x.id === clean.id);
               if (idx >= 0) customCaptions.items[idx] = clean;
               else customCaptions.items.unshift(clean);
-              if (customCaptions.items.length > 60) customCaptions.items = customCaptions.items.slice(0, 60);
+              if (customCaptions.items.length > 120) customCaptions.items = customCaptions.items.slice(0, 120);
             }
             if (typeof body.onlyCustom === 'boolean') customCaptions.onlyCustom = body.onlyCustom;
           }
@@ -7806,7 +7848,7 @@ async function main() {
   }
   if (GIST_ID && GIST_TOKEN) {
     await loadStateFromGist(true);
-    setInterval(() => loadStateFromGist(true).catch(() => {}), 60000).unref();
+    setInterval(() => loadStateFromGist(true).catch(() => {}), 15000).unref();
   } else if (CAPTION_SYNC_SOURCE) {
     syncCustomCaptionsFromPrimary(true).catch(() => {});
     syncRevokedFromPrimary(true).catch(() => {});
