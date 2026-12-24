@@ -5102,22 +5102,48 @@ async function uploadIllustratedThumbToLocketStorage(uid, webpBuf, reqHeaders = 
   });
 }
 
-// Schema-compliant iOS static_content overlay (NO invalid material_blur:'none' enum, non-empty ' ' text, #00000000 alpha=0)
-// Guarantees Swift JSONDecoder decodes cleanly and overwrites the sender's local cached opaque caption pill!
-const TRANSPARENT_EMPTY_OVERLAY = Object.freeze({
-  alt_text: ' ',
-  category: 'decorative',
-  data: {
-    background: { colors: ['#00000000', '#00000000'] },
-    max_lines: 1,
-    text: ' ',
-    text_color: '#00000000',
-    type: 'static_content',
-  },
-  overlay_id: 'caption:lg_clear',
-  overlay_type: 'caption',
-  sort_order: 0,
-});
+// Clones the sender iPhone's exact Swift-encoded MomentOverlay structure (100% schema match!)
+// while turning its text/icon into 0px zero-width space ('\u200B') and colors to #00000000 (alpha=0)
+// so CoreData on the sender's phone overwrites its cached static pill with an invisible 0px overlay!
+function buildInvisibleCloneOverlay(origOv) {
+  const base = (origOv && typeof origOv === 'object')
+    ? JSON.parse(JSON.stringify(origOv))
+    : {
+        alt_text: '\u200B',
+        overlay_id: 'caption:standard',
+        overlay_type: 'caption',
+        data: {
+          background: { colors: ['#00000000', '#00000000'] },
+          max_lines: 1,
+          text: '\u200B',
+          text_color: '#00000000',
+          type: 'static_content',
+        },
+      };
+  if ('alt_text' in base) base.alt_text = '\u200B';
+  if ('text' in base) base.text = '\u200B';
+  for (const container of [base.data, base.caption, base.data?.payload, base.payload]) {
+    if (!container || typeof container !== 'object') continue;
+    if ('text' in container) container.text = '\u200B';
+    if ('text_color' in container) container.text_color = '#00000000';
+    if (container.background && typeof container.background === 'object') {
+      if (Array.isArray(container.background.colors) && container.background.colors.length) {
+        container.background.colors = container.background.colors.map(() => '#00000000');
+      } else {
+        container.background.colors = ['#00000000', '#00000000'];
+      }
+      delete container.background.image_url;
+      delete container.background.material_blur;
+    }
+    if (container.icon && typeof container.icon === 'object') {
+      if ('data' in container.icon) container.icon.data = '\u200B';
+    }
+    if (container.localized_text && typeof container.localized_text === 'object') {
+      for (const lk of Object.keys(container.localized_text)) container.localized_text[lk] = '\u200B';
+    }
+  }
+  return base;
+}
 
 function patchMomentObjectWithAnimatedMedia(m, media, isPostResponse = false) {
   if (!m || typeof m !== 'object' || !media) return false;
@@ -5131,19 +5157,18 @@ function patchMomentObjectWithAnimatedMedia(m, media, isPostResponse = false) {
     changed = true;
   }
   if (media.bakedPill) {
+    const clearOv = buildInvisibleCloneOverlay(media.clearOv || null);
     if (isPostResponse) {
-      m.overlays = [JSON.parse(JSON.stringify(TRANSPARENT_EMPTY_OVERLAY))];
+      m.overlays = [clearOv];
       m.caption = '';
       changed = true;
     } else {
-      if (!Array.isArray(m.overlays) || m.overlays.length !== 0) {
-        m.overlays = [];
-        changed = true;
-      }
-      if ('caption' in m) {
-        delete m.caption;
-        changed = true;
-      }
+      // On getLatestMomentV2 / getMoments: if upstream had empty overlays, inject [clearOv] only when needed?
+      // Wait: friends ALREADY see 1 pill cleanly with overlays:[], while sender's CoreData only overwrites non-empty overlays!
+      // Because clearOv is 0px '\u200B' with #00000000 alpha=0, it is 100% invisible on ALL phones AND forces sender's CoreData to wipe its static pill!
+      m.overlays = [clearOv];
+      if ('caption' in m) delete m.caption;
+      changed = true;
     }
   }
   return changed;
@@ -5202,9 +5227,15 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
   if (!d.thumbnail_url && !d.video_url) return body;
 
   const hit = detectThemedOverlayFromMoment(d.overlays, d.caption);
+  const origFirstOverlay = (Array.isArray(d.overlays) && d.overlays[0] && typeof d.overlays[0] === 'object')
+    ? JSON.parse(JSON.stringify(d.overlays[0]))
+    : null;
   if (Array.isArray(d.overlays) && d.overlays.length) {
     const ovBrief = d.overlays.slice(0, 3).map((o) => `${o?.overlay_id || o?.id || '-'}:${String(o?.data?.text || o?.alt_text || '').slice(0, 28)}`).join('|');
     console.log(`[postMoment-ov] overlays=${ovBrief} fx=${hit ? `${hit.fx}(${hit.isAnimated ? 'anim' : 'pill'})` : 'none'} hasVid=${Boolean(d.video_url)}`);
+    if (hit && origFirstOverlay) {
+      console.log(`[postMoment-ov-raw] ${JSON.stringify(origFirstOverlay).slice(0, 360)}`);
+    }
   }
   if (!hit) return body;
   // Neu la bai quay video co san: chi ghep khi chon hieu ung dong (static pill khong can render lai ca video)
@@ -5260,8 +5291,9 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
         d.overlays = [];
         delete d.caption;
       }
+      const clearOv = buildInvisibleCloneOverlay(origFirstOverlay);
       const outBuf = Buffer.from(JSON.stringify(j));
-      pendingPostMediaByBody.set(outBuf, { fx: hit.fx, videoUrl, thumbUrl: newThumbUrl || '', bakedPill: comp.bakedPill });
+      pendingPostMediaByBody.set(outBuf, { fx: hit.fx, videoUrl, thumbUrl: newThumbUrl || '', bakedPill: comp.bakedPill, clearOv });
       console.log(`[anim-overlay] fx=${hit.fx} src=${hasExistingVideo ? 'video' : 'photo'} uid=${uid.slice(0, 8)} ${(mp4Buf.length / 1024).toFixed(0)}KB pill=${comp.bakedPill} thumb=${Boolean(newThumbUrl)} in ${Date.now() - t0}ms -> VERIFIED 200/206 & video_url attached!`);
       return outBuf;
     }
@@ -5274,8 +5306,9 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
     d.thumbnail_url = newThumbUrl;
     d.overlays = [];
     delete d.caption;
+    const clearOv = buildInvisibleCloneOverlay(origFirstOverlay);
     const outBuf = Buffer.from(JSON.stringify(j));
-    pendingPostMediaByBody.set(outBuf, { fx: hit.fx, videoUrl: '', thumbUrl: newThumbUrl, bakedPill: true });
+    pendingPostMediaByBody.set(outBuf, { fx: hit.fx, videoUrl: '', thumbUrl: newThumbUrl, bakedPill: true, clearOv });
     console.log(`[pill-overlay] fx=${hit.fx} uid=${uid.slice(0, 8)} ${(webpBuf.length / 1024).toFixed(0)}KB in ${Date.now() - t0}ms -> VERIFIED 200/206 & illustrated thumbnail_url attached!`);
     return outBuf;
   } catch (e) {
@@ -7585,7 +7618,7 @@ async function selftest() {
         && hitStatic && hitStatic.fx === 'galaxy' && hitStatic.isAnimated === false && hitStatic.pillText === 'jack 97'
         && toFirebaseSchemeFirst('Bearer eyJ.abc.def') === 'Firebase eyJ.abc.def'
         && reinfPost.result.data.video_url.includes('token=t1') && reinfPost.result.data.thumbnail_url === 'https://old' && reinfPost.result.data.overlays.length === 1 && reinfPost.result.data.overlays[0].data.text_color === '#00000000'
-        && reinfFeed.result.data[0].video_url.includes('token=t1') && reinfFeed.result.data[0].thumbnail_url === 'https://old' && reinfFeed.result.data[0].overlays.length === 0
+        && reinfFeed.result.data[0].video_url.includes('token=t1') && reinfFeed.result.data[0].thumbnail_url === 'https://old' && reinfFeed.result.data[0].overlays.length === 1 && reinfFeed.result.data[0].overlays[0].data.text_color === '#00000000'
       );
     } finally {
       try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* bo qua */ }
