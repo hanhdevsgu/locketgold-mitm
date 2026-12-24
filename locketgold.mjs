@@ -5050,7 +5050,19 @@ async function uploadIllustratedThumbToLocketStorage(uid, webpBuf, reqHeaders = 
   });
 }
 
-function patchMomentObjectWithAnimatedMedia(m, media) {
+const TRANSPARENT_EMPTY_OVERLAY = Object.freeze({
+  overlay_id: 'caption:standard',
+  overlay_type: 'caption',
+  alt_text: '',
+  data: {
+    text: '',
+    text_color: '#00000000',
+    type: 'standard',
+    background: { colors: ['#00000000', '#00000000'], material_blur: 'none' },
+  },
+});
+
+function patchMomentObjectWithAnimatedMedia(m, media, isPostResponse = false) {
   if (!m || typeof m !== 'object' || !media) return false;
   let changed = false;
   if (media.videoUrl && m.video_url !== media.videoUrl) {
@@ -5061,10 +5073,17 @@ function patchMomentObjectWithAnimatedMedia(m, media) {
     m.thumbnail_url = media.thumbUrl;
     changed = true;
   }
-  if (media.bakedPill && Array.isArray(m.overlays) && m.overlays.length > 0) {
-    m.overlays = [];
-    delete m.caption;
-    changed = true;
+  if (media.bakedPill) {
+    if (isPostResponse) {
+      // Tra 1 overlay trong suot 100% de app Locket tren may nguoi gui GHI DE & XOA khung caption goc local (khong bi 2 khung de len nhau!)
+      m.overlays = [JSON.parse(JSON.stringify(TRANSPARENT_EMPTY_OVERLAY))];
+      m.caption = '';
+      changed = true;
+    } else if (Array.isArray(m.overlays) && m.overlays.length > 0) {
+      m.overlays = [];
+      delete m.caption;
+      changed = true;
+    }
   }
   return changed;
 }
@@ -5087,7 +5106,7 @@ function reinforceAnimatedMomentsInResponse(urlPath, bodyBuf, attachedReqMedia =
       const upstreamHadVideo = Boolean(d.video_url);
       if (attachedReqMedia) {
         if (cid) setCappedMap(recentAnimatedMoments, cid, { ...attachedReqMedia, at: now }, 300);
-        if (patchMomentObjectWithAnimatedMedia(d, attachedReqMedia)) changed = true;
+        if (patchMomentObjectWithAnimatedMedia(d, attachedReqMedia, true)) changed = true;
         console.log(`[anim-post-res] fx=${attachedReqMedia.fx} canonical=${cid || '-'} upstreamStoredVideo=${upstreamHadVideo} bakedPill=${attachedReqMedia.bakedPill}`);
       }
     } else if (recentAnimatedMoments.size) {
@@ -7494,8 +7513,8 @@ async function selftest() {
         && strippedHdrs['content-type'] === 'image/webp' && !('alt-svc' in strippedHdrs) && !('alternate-protocol' in strippedHdrs) && !('connection' in strippedHdrs) && !('transfer-encoding' in strippedHdrs)
         && hitStatic && hitStatic.fx === 'galaxy' && hitStatic.isAnimated === false && hitStatic.pillText === 'jack 97'
         && toFirebaseSchemeFirst('Bearer eyJ.abc.def') === 'Firebase eyJ.abc.def'
-        && reinfPost.result.data.video_url.includes('token=t1') && reinfPost.result.data.thumbnail_url === 'https://old' && reinfPost.result.data.overlays.length === 0
-        && reinfFeed.result.data[0].video_url.includes('token=t1') && reinfFeed.result.data[0].thumbnail_url === 'https://old'
+        && reinfPost.result.data.video_url.includes('token=t1') && reinfPost.result.data.thumbnail_url === 'https://old' && reinfPost.result.data.overlays.length === 1 && reinfPost.result.data.overlays[0].data.text_color === '#00000000'
+        && reinfFeed.result.data[0].video_url.includes('token=t1') && reinfFeed.result.data[0].thumbnail_url === 'https://old' && reinfFeed.result.data[0].overlays.length === 0
       );
     } finally {
       try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* bo qua */ }
