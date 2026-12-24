@@ -1996,14 +1996,7 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
                 : (catId === 'lg_tiktok_nen_hieu_ung'
                   ? '✨ TikTok Nền Hiệu Ứng'
                   : (catId === 'lg_mau_hot_trend' ? '🎨 Mẫu Hot Trend' : String(s.category)))));
-          const catObj = { id: catId, title: catTitle };
-          if (catId === 'lg_tu_tao' || catId === 'lg_hieu_ung_anh_dong' || catId === 'lg_nen_dong_chill' || catId === 'lg_tiktok_nen_hieu_ung' || catId === 'lg_mau_hot_trend') {
-            const decIdx = categoryList.findIndex((c) => c && /decorative|general/i.test(String(c.id || '')));
-            if (decIdx >= 0) categoryList.splice(decIdx + 1, 0, catObj);
-            else categoryList.unshift(catObj);
-          } else {
-            categoryList.push(catObj);
-          }
+          categoryList.push({ id: catId, title: catTitle });
         }
       }
       const item = {
@@ -2031,6 +2024,23 @@ function buildStudioOverlayItems(haveIds = new Set(), startSortOrder = 0, templa
       };
       if (usesPlainId) item.overlay_id = s.id;
       out.push(item);
+    }
+  }
+  // Khoa cung thu tu uu tien nhom caption ngay sau 'general'/'decorative' de Hieu Ung Anh Dong LUON nam tren cung!
+  if (usesDataPayload && Array.isArray(categoryList) && categoryList.length) {
+    const pinnedOrder = ['lg_hieu_ung_anh_dong', 'lg_nen_dong_chill', 'lg_tu_tao', 'lg_tiktok_nen_hieu_ung', 'lg_mau_hot_trend'];
+    const pinnedObjs = [];
+    for (const pid of pinnedOrder) {
+      const idx = categoryList.findIndex((c) => c && c.id === pid);
+      if (idx >= 0) {
+        pinnedObjs.push(categoryList[idx]);
+        categoryList.splice(idx, 1);
+      }
+    }
+    if (pinnedObjs.length) {
+      const anchorIdx = categoryList.findIndex((c) => c && /general|decorative/i.test(String(c.id || '')));
+      if (anchorIdx >= 0) categoryList.splice(anchorIdx + 1, 0, ...pinnedObjs);
+      else categoryList.unshift(...pinnedObjs);
     }
   }
   return out;
