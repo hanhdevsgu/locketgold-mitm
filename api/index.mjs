@@ -3609,12 +3609,13 @@ export default async function handler(req, res) {
     }
     if ((method === 'GET' || method === 'HEAD') && (pathname === '/' || pathname === '/index.html' || pathname === '/gold')) {
       const [user, siteConfig] = await Promise.all([verifyCustomerSession(req), getSiteConfig()]);
-      const html = renderStorefrontHome({ user, siteConfig });
+      const orders = user ? await listOrdersForCustomer(user.username) : [];
+      const html = renderStorefrontHome({ user, orders, siteConfig });
       return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html);
     }
     if ((method === 'GET' || method === 'HEAD') && pathname === '/topup') {
       const user = await verifyCustomerSession(req);
-      if (!user) return sendRedirect(res, '/?auth=login');
+      if (!user) return sendRedirect(res, `/?auth=login&next=${encodeURIComponent(u.pathname + u.search)}`);
       const reqAmt = Math.max(10000, Math.round(Number(u.searchParams.get('amount') || 30000)));
       const [topup, transactions, siteConfig] = await Promise.all([
         createTopupSession({ accountUser: user.username, suggestedAmount: reqAmt }),
@@ -3627,7 +3628,7 @@ export default async function handler(req, res) {
     if ((method === 'GET' || method === 'HEAD') && pathname === '/payment') {
       const user = await verifyCustomerSession(req);
       const adm = user ? null : await verifyAdminCookie(req);
-      if (!user && !adm) return sendRedirect(res, '/?auth=login');
+      if (!user && !adm) return sendRedirect(res, `/?auth=login&next=${encodeURIComponent(u.pathname + u.search)}`);
       const orderCode = String(u.searchParams.get('order') || '').trim().toUpperCase();
       const [order, siteConfig] = await Promise.all([getOrderByCode(orderCode), getSiteConfig()]);
       if (!order) return sendRedirect(res, '/orders');
@@ -3638,7 +3639,7 @@ export default async function handler(req, res) {
     }
     if ((method === 'GET' || method === 'HEAD') && pathname === '/orders') {
       const user = await verifyCustomerSession(req);
-      if (!user) return sendRedirect(res, '/?auth=login');
+      if (!user) return sendRedirect(res, `/?auth=login&next=${encodeURIComponent(u.pathname + u.search)}`);
       const [orders, siteConfig] = await Promise.all([listOrdersForCustomer(user.username), getSiteConfig()]);
       const html = renderOrdersPage({ user, orders, siteConfig });
       return method === 'HEAD' ? sendHtml(res, 200, '') : sendHtml(res, 200, html);

@@ -821,6 +821,13 @@ function renderAuthModalAndBaseJs() {
           await createOrderAndRedirect(lgPendingPlanAfterAuth, false, makeIdempKey('ord'));
           return;
         }
+        try {
+          var nextPath = new URLSearchParams(location.search).get('next') || '';
+          if (nextPath && nextPath.charAt(0) === '/' && nextPath.charAt(1) !== '/') {
+            location.href = nextPath;
+            return;
+          }
+        } catch (e) {}
         location.reload();
       } catch (e) {
         msg.textContent = 'Lỗi kết nối: ' + (e && e.message ? e.message : 'unknown');
@@ -863,6 +870,11 @@ function renderAuthModalAndBaseJs() {
         openAuthModal('register', plan);
         return;
       }
+      var paidOrd = window.__LG_PAID_ORDER__;
+      if (paidOrd && paidOrd.orderCode) {
+        location.href = '/payment?order=' + encodeURIComponent(paidOrd.orderCode);
+        return;
+      }
       var bal = Number(window.__LG_USER__.balance || 0);
       if (bal >= Number(price || 0)) {
         lgChosenPlan = plan;
@@ -874,6 +886,38 @@ function renderAuthModalAndBaseJs() {
       createOrderAndRedirect(plan, false, makeIdempKey('ord'));
     }
 
+    async function quickDownloadPaidProfile(orderCode, usernameVal, msgElId, copyMode) {
+      var msgEl = msgElId ? document.getElementById(msgElId) : null;
+      var u = String(usernameVal || '').trim().replace(/^@+/, '').toLowerCase();
+      if (!u) {
+        location.href = '/payment?order=' + encodeURIComponent(orderCode);
+        return;
+      }
+      if (msgEl) { msgEl.className = 'lg-msg'; msgEl.textContent = 'Đang lấy link cấu hình cho @' + u + '...'; }
+      try {
+        var r = await fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderCode: orderCode, username: u }),
+        });
+        var j = await r.json();
+        if (!r.ok || !j.ok || !j.downloadUrl) {
+          if (msgEl) msgEl.textContent = j.error || 'Không lấy được cấu hình.';
+          else alert(j.error || 'Không lấy được cấu hình.');
+          return;
+        }
+        if (copyMode) {
+          await navigator.clipboard?.writeText(j.downloadUrl);
+          if (msgEl) { msgEl.className = 'lg-msg ok'; msgEl.textContent = 'Đã copy link cấu hình cho @' + u + '! Hãy dán vào Safari để tải & cài đặt.'; }
+          return;
+        }
+        if (msgEl) { msgEl.className = 'lg-msg ok'; msgEl.textContent = 'Đang tải cấu hình cho @' + u + '...'; }
+        location.href = j.downloadUrl;
+      } catch (e) {
+        if (msgEl) msgEl.textContent = 'Lỗi kết nối: ' + (e && e.message ? e.message : 'unknown');
+      }
+    }
+
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         closeAuthModal();
@@ -883,12 +927,22 @@ function renderAuthModalAndBaseJs() {
   </script>`;
 }
 
-export function renderStorefrontHome({ user = null, siteConfig }) {
+export function renderStorefrontHome({ user = null, orders = [], siteConfig }) {
   const stdPrice = Number(siteConfig?.stdPrice || 20000);
   const stdMax = 1;
   const fullPrice = Number(siteConfig?.fullPrice || 40000);
   const fullMax = 1;
   const noticeText = String(siteConfig?.noticeText || '').trim();
+  const orderList = Array.isArray(orders) ? orders : [];
+  const paidOrders = orderList.filter((o) => o && o.status === 'paid');
+  const activePaidOrder = paidOrders[0] || null;
+  const pendingOrder = !activePaidOrder ? orderList.find((o) => o && o.status === 'pending') : null;
+  const activeBoundUser = activePaidOrder && Array.isArray(activePaidOrder.boundUsernames) && activePaidOrder.boundUsernames[0]
+    ? activePaidOrder.boundUsernames[0]
+    : '';
+  const activePlanLabel = activePaidOrder
+    ? (activePaidOrder.plan === 'full' ? 'Locket Gold Ultimate' : 'Locket Gold Classic')
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="vi">
@@ -910,11 +964,47 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
         <p>Cam kết không phần mềm thứ 3, không cần đăng nhập iCloud. Mở khóa đổi icon &amp; giao diện độc quyền, xem người đã xem Locket, kết bạn không giới hạn và quay video 60 giây có tiếng.</p>
 
         <div class="lg-hero-cta">
-          <a href="#pricing" class="lg-btn lg-btn-gold" style="padding:14px 24px;font-size:15px;">Chọn gói ngay ${svgIcon('arrow', 16)}</a>
-          ${user
-            ? `<a href="/topup" class="lg-btn lg-btn-emerald" style="padding:14px 22px;font-size:14.5px;">${svgIcon('wallet', 16)} Nạp tiền vào ví</a>`
-            : `<button type="button" onclick="openAuthModal('login')" class="lg-btn lg-btn-ghost" style="padding:14px 22px;font-size:14.5px;">Đăng nhập tài khoản</button>`}
+          ${activePaidOrder ? `
+            ${activeBoundUser
+              ? `<button type="button" onclick="quickDownloadPaidProfile(${JSON.stringify(activePaidOrder.orderCode)}, ${JSON.stringify(activeBoundUser)}, 'homePaidMsg', false)" class="lg-btn lg-btn-gold" style="padding:14px 24px;font-size:15px;">Tải cấu hình @${escapeHtml(activeBoundUser)} ngay ${svgIcon('arrow', 16)}</button>`
+              : `<a href="/payment?order=${encodeURIComponent(activePaidOrder.orderCode)}" class="lg-btn lg-btn-gold" style="padding:14px 24px;font-size:15px;">Nhập @username &amp; Tải cấu hình ${svgIcon('arrow', 16)}</a>`}
+            <a href="/orders" class="lg-btn lg-btn-emerald" style="padding:14px 22px;font-size:14.5px;">Đơn hàng của tôi</a>
+          ` : `
+            <a href="#pricing" class="lg-btn lg-btn-gold" style="padding:14px 24px;font-size:15px;">Chọn gói ngay ${svgIcon('arrow', 16)}</a>
+            ${user
+              ? `<a href="/topup" class="lg-btn lg-btn-emerald" style="padding:14px 22px;font-size:14.5px;">${svgIcon('wallet', 16)} Nạp tiền vào ví</a>`
+              : `<button type="button" onclick="openAuthModal('login')" class="lg-btn lg-btn-ghost" style="padding:14px 22px;font-size:14.5px;">Đăng nhập tài khoản</button>`}
+          `}
         </div>
+
+        ${activePaidOrder ? `
+          <div class="lg-card" style="margin-top:18px;padding:18px 20px;border-color:rgba(45,212,191,0.38);background:var(--emerald-soft);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="color:var(--emerald);font-size:15px;">Đã mở khóa ${escapeHtml(activePlanLabel)} · Mã ${escapeHtml(activePaidOrder.orderCode)}</strong>
+              ${activeBoundUser ? `<span class="lg-plan-badge lg-badge-std">@${escapeHtml(activeBoundUser)}</span>` : '<span class="lg-plan-badge lg-badge-full">Chưa nhập @username</span>'}
+            </div>
+            <div style="font-size:13.5px;color:var(--text);margin-bottom:12px;">
+              ${activeBoundUser
+                ? `Cấu hình đã gắn với <strong>@${escapeHtml(activeBoundUser)}</strong>. Nếu mở từ Zalo/Messenger hoặc chưa thấy hồ sơ, hãy bấm <strong>Copy link dán Safari</strong> rồi mở bằng Safari để cài đặt.`
+                : `Đơn hàng đã thanh toán thành công. Hãy bấm vào nút bên dưới để nhập username Locket và tải cấu hình về iPhone.`}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${activeBoundUser ? `
+                <button type="button" class="lg-btn lg-btn-gold" style="padding:10px 16px;font-size:13.5px;" onclick="quickDownloadPaidProfile(${JSON.stringify(activePaidOrder.orderCode)}, ${JSON.stringify(activeBoundUser)}, 'homePaidMsg', false)">Tải cấu hình (.mobileconfig)</button>
+                <button type="button" class="lg-btn lg-btn-ghost" style="padding:10px 14px;font-size:13px;" onclick="quickDownloadPaidProfile(${JSON.stringify(activePaidOrder.orderCode)}, ${JSON.stringify(activeBoundUser)}, 'homePaidMsg', true)">Copy link dán Safari</button>
+              ` : ''}
+              <a href="/payment?order=${encodeURIComponent(activePaidOrder.orderCode)}" class="lg-btn lg-btn-emerald" style="padding:10px 14px;font-size:13px;">${activeBoundUser ? 'Xem chi tiết đơn' : 'Nhập @username ngay'}</a>
+            </div>
+            <div class="lg-msg" id="homePaidMsg" style="margin:8px 0 0;"></div>
+          </div>
+        ` : (pendingOrder ? `
+          <div class="lg-card" style="margin-top:18px;padding:16px 20px;border-color:var(--line-strong);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div style="font-size:13.5px;">Đơn <strong style="color:var(--gold);font-family:var(--font-mono);">${escapeHtml(pendingOrder.orderCode)}</strong> đang chờ thanh toán.</div>
+              <a href="/payment?order=${encodeURIComponent(pendingOrder.orderCode)}" class="lg-btn lg-btn-gold" style="padding:9px 14px;font-size:13px;">Mở lại mã QR</a>
+            </div>
+          </div>
+        ` : '')}
 
         <div class="lg-trust-row">
           <span class="lg-trust-item">${svgIcon('check', 15)} Không cần phần mềm thứ 3</span>
@@ -1132,7 +1222,10 @@ ${renderSharedHead('Locket Gold — Mở khóa trọn vẹn tính năng cao cấ
     </footer>
   </main>
 
-  <script>window.__LG_USER__ = ${user ? JSON.stringify({ username: user.username, balance: Number(user.balance || 0) }) : 'null'};</script>
+  <script>
+    window.__LG_USER__ = ${user ? JSON.stringify({ username: user.username, balance: Number(user.balance || 0) }) : 'null'};
+    window.__LG_PAID_ORDER__ = ${activePaidOrder ? JSON.stringify({ orderCode: activePaidOrder.orderCode, boundUser: activeBoundUser }) : 'null'};
+  </script>
   ${renderAuthModalAndBaseJs()}
   <script>
     function switchLocketShowcase(mode) {
@@ -1383,27 +1476,32 @@ ${renderSharedHead(`Đơn hàng ${order.orderCode} — Locket Gold`)}
         <div style="font-size:13.5px;color:var(--muted);">Gói <strong>${escapeHtml(planTitle)}</strong> · Tối đa <strong>${order.maxUsernames}</strong> username</div>
 
         ${isPaid ? `
-          <form onsubmit="submitDownloadProfile(event)" novalidate style="margin-top:18px;">
-            <div class="lg-field">
-              <label for="locketUserInput">Username Locket của bạn (không cần nhập @)</label>
-              <input class="lg-input" id="locketUserInput" autocomplete="off" autocapitalize="none" spellcheck="false" />
-              <div class="lg-field-err" id="locketUserErr"></div>
+          ${boundList.length >= order.maxUsernames ? `
+            <div style="margin-top:18px;padding:20px;border-radius:18px;background:var(--emerald-soft);border:1px solid rgba(45,212,191,0.34);">
+              <div style="font-size:13px;color:var(--emerald);font-weight:700;margin-bottom:6px;">Đã gắn cố định với tài khoản Locket:</div>
+              <div style="font-size:20px;font-weight:800;margin-bottom:14px;">@${escapeHtml(boundList[0])}</div>
+              <div style="display:grid;gap:10px;">
+                <button type="button" class="lg-btn lg-btn-gold" style="width:100%;padding:13px;" id="dlBtn" onclick="triggerProfileDownload(${JSON.stringify(boundList[0])})">Tải lại cấu hình cho @${escapeHtml(boundList[0])}</button>
+                <button type="button" class="lg-btn lg-btn-ghost" style="width:100%;padding:11px;" onclick="quickDownloadPaidProfile(${JSON.stringify(order.orderCode)}, ${JSON.stringify(boundList[0])}, 'dlMsg', true)">Copy link tải (mở bằng Safari)</button>
+              </div>
+              <div class="lg-msg" id="dlMsg" style="margin-top:10px;"></div>
             </div>
-            <button type="submit" class="lg-btn lg-btn-gold" style="width:100%;padding:13px;" id="dlBtn">Kích hoạt &amp; Tải về ngay</button>
-            <div class="lg-msg" id="dlMsg" style="margin-top:10px;"></div>
-          </form>
-
-          ${boundList.length ? `
-            <div style="margin-top:18px;">
-              <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Username đã liên kết (${boundList.length}/${order.maxUsernames}):</div>
-              <div>${boundList.map((u) => `<span class="slot-pill">@${escapeHtml(u)} <button type="button" class="copy-btn" onclick="triggerProfileDownload('${escapeHtml(u)}')">Tải lại</button></span>`).join('')}</div>
-            </div>
-          ` : ''}
+          ` : `
+            <form onsubmit="submitDownloadProfile(event)" novalidate style="margin-top:18px;">
+              <div class="lg-field">
+                <label for="locketUserInput">Username Locket của bạn (không cần nhập @)</label>
+                <input class="lg-input" id="locketUserInput" autocomplete="off" autocapitalize="none" spellcheck="false" />
+                <div class="lg-field-err" id="locketUserErr"></div>
+              </div>
+              <button type="submit" class="lg-btn lg-btn-gold" style="width:100%;padding:13px;" id="dlBtn">Kích hoạt &amp; Tải về ngay</button>
+              <div class="lg-msg" id="dlMsg" style="margin-top:10px;"></div>
+            </form>
+          `}
 
           <div style="margin-top:20px;padding:15px;border-radius:16px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px;color:var(--muted);">
             <strong style="color:var(--text);">Hướng dẫn nhanh trên iPhone:</strong>
-            <div>1. Nhập đúng username Locket ở trên và ấn tải về.</div>
-            <div>2. Mở <em>Cài đặt → Đã tải về hồ sơ → Cài đặt</em> để hoàn tất kích hoạt.</div>
+            <div>1. Nhấn tải cấu hình bằng <strong>trình duyệt Safari</strong> (nếu đang mở trong Zalo/Messenger hãy bấm Copy link rồi dán vào Safari).</div>
+            <div>2. Chọn <em>Cho phép</em> → Mở <em>Cài đặt → Đã tải về hồ sơ → Cài đặt</em> để hoàn tất kích hoạt.</div>
             <div style="margin-top:6px;"><a href="/profile/ca.mobileconfig" style="color:var(--gold);text-decoration:underline;">Tải gói hỗ trợ bổ sung</a></div>
           </div>
         ` : `
@@ -1578,10 +1676,12 @@ ${renderSharedHead('Đơn hàng của tôi — Locket Gold')}
       </div>
     </div>
 
-    ${list.length ? `<div style="display:grid;gap:14px;">${list.map((o) => {
+    ${list.length ? `<div style="display:grid;gap:14px;">${list.map((o, idx) => {
       const paid = o.status === 'paid';
       const title = o.plan === 'full' ? 'Locket Gold Ultimate' : 'Locket Gold Classic';
       const bound = Array.isArray(o.boundUsernames) ? o.boundUsernames : [];
+      const firstU = bound[0] || '';
+      const msgId = `ordMsg_${idx}`;
       return `<article class="lg-card" style="padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
         <div>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
@@ -1590,8 +1690,15 @@ ${renderSharedHead('Đơn hàng của tôi — Locket Gold')}
           </div>
           <div style="font-weight:700;font-size:15px;">${escapeHtml(title)} · ${escapeHtml(formatVnd(o.amount))}</div>
           <div style="font-size:13px;color:var(--muted);margin-top:4px;">Đã liên kết: ${bound.length}/${o.maxUsernames} username ${bound.length ? '(' + bound.map((u) => '@' + escapeHtml(u)).join(', ') + ')' : ''}</div>
+          <div class="lg-msg" id="${msgId}" style="margin:6px 0 0;"></div>
         </div>
-        <a href="/payment?order=${encodeURIComponent(o.orderCode)}" class="lg-btn ${paid ? 'lg-btn-emerald' : 'lg-btn-gold'}">${paid ? 'Nhập @username / Tải lại' : 'Quét QR thanh toán'}</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          ${paid && firstU ? `
+            <button type="button" class="lg-btn lg-btn-gold" onclick="quickDownloadPaidProfile(${JSON.stringify(o.orderCode)}, ${JSON.stringify(firstU)}, ${JSON.stringify(msgId)}, false)">Tải cấu hình @${escapeHtml(firstU)}</button>
+            <button type="button" class="lg-btn lg-btn-ghost" onclick="quickDownloadPaidProfile(${JSON.stringify(o.orderCode)}, ${JSON.stringify(firstU)}, ${JSON.stringify(msgId)}, true)">Copy link Safari</button>
+          ` : ''}
+          <a href="/payment?order=${encodeURIComponent(o.orderCode)}" class="lg-btn ${paid ? 'lg-btn-emerald' : 'lg-btn-gold'}">${paid ? (firstU ? 'Chi tiết đơn' : 'Nhập @username & Tải ngay') : 'Quét QR thanh toán'}</a>
+        </div>
       </article>`;
     }).join('')}</div>` : `<div class="lg-card" style="padding:40px;text-align:center;">
       <p style="color:var(--muted);margin:0 0 18px;">Bạn chưa có đơn hàng nào.</p>
