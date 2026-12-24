@@ -1706,91 +1706,107 @@ async function fetchRemoteGistState() {
   return { ok: true, status: 200, state };
 }
 
+let gistSaveInFlight = null;
+let gistLastLoggedSummary = '';
+
+async function flushGistSaveOnce() {
+  if (!GIST_ID || !GIST_TOKEN) return false;
+  if (!gistLoadedOnce) return false; // Never overwrite Gist before initial load succeeds
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      // Re-read Gist right before PATCH so Vercel-owned keys (accounts, orders, siteConfig) and newer captions are preserved
+      const pre = await fetchRemoteGistState();
+      if (!pre.ok) {
+        gistLastErr = `pre-read HTTP ${pre.status}`;
+        console.log(`[gist] pre-read failed status=${pre.status}`);
+        return false;
+      }
+      const remoteState = pre.state || {};
+      const remoteExtra = extractExtraGistKeys(remoteState);
+      if (Object.keys(remoteExtra).length) gistPreservedTopKeys = remoteExtra;
+
+      let mergedCaptions = {
+        items: customCaptions.items,
+        overrides: customCaptions.overrides,
+        hiddenIds: Array.isArray(customCaptions.hiddenIds) ? customCaptions.hiddenIds : [],
+        onlyCustom: Boolean(customCaptions.onlyCustom),
+        updatedAt: customCaptions.updatedAt || new Date().toISOString(),
+      };
+      const rCc = remoteState.customCaptions;
+      if (rCc && shouldAcceptRemoteCaptions(rCc) && String(rCc.updatedAt || '') > String(mergedCaptions.updatedAt || '')) {
+        mergedCaptions = {
+          items: Array.isArray(rCc.items) ? rCc.items : mergedCaptions.items,
+          overrides: rCc.overrides && typeof rCc.overrides === 'object' ? rCc.overrides : mergedCaptions.overrides,
+          hiddenIds: Array.isArray(rCc.hiddenIds) ? rCc.hiddenIds : mergedCaptions.hiddenIds,
+          onlyCustom: Boolean(rCc.onlyCustom),
+          updatedAt: String(rCc.updatedAt),
+        };
+        applyCustomCaptionsState(mergedCaptions);
+        writeFileAtomic(CUSTOM_CAPTIONS_FILE, JSON.stringify(customCaptions)).catch(() => {});
+      }
+
+      const mergedPlans = {};
+      if (remoteState.userPlans && typeof remoteState.userPlans === 'object') {
+        for (const [k, v] of Object.entries(remoteState.userPlans)) {
+          if (k && (v === 'standard' || v === 'full')) {
+            mergedPlans[k] = v;
+            if (!userPlans.has(k)) setCappedMap(userPlans, k, v, 2000);
+          }
+        }
+      }
+      for (const [k, v] of userPlans.entries()) {
+        if (k && (v === 'standard' || v === 'full')) mergedPlans[k] = v;
+      }
+
+      const stateObj = {
+        ...gistPreservedTopKeys,
+        ...remoteExtra,
+        updatedAt: new Date().toISOString(),
+        customCaptions: mergedCaptions,
+        trackedUsers: [...trackedUsers.values()].slice(-500),
+        revoked: [...revokedUsers.values()],
+        userPlans: Object.fromEntries(Object.entries(mergedPlans).slice(-1000)),
+      };
+      const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${GIST_TOKEN}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'locketgold-state',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ files: { 'locketgold-state.json': { content: JSON.stringify(stateObj, null, 2) } } }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (r.status === 409 && attempt === 0) {
+        await new Promise((res) => setTimeout(res, 350));
+        continue;
+      }
+      if (!r.ok) {
+        gistLastErr = `save HTTP ${r.status}`;
+        console.log(`[gist] save failed status=${r.status}`);
+        return false;
+      }
+      gistLastErr = '';
+      gistLastSaveAt = new Date().toISOString();
+      return true;
+    } catch (e) {
+      gistLastErr = e.message;
+      console.log(`[gist] save err=${e.message}`);
+      return false;
+    }
+  }
+  return false;
+}
+
 async function flushGistSaveNow() {
   if (gistSaveTimer) {
     clearTimeout(gistSaveTimer);
     gistSaveTimer = null;
   }
-  if (!GIST_ID || !GIST_TOKEN) return false;
-  if (!gistLoadedOnce) return false; // Never overwrite Gist before initial load succeeds
-  try {
-    // Re-read Gist right before PATCH so Vercel-owned keys (accounts, orders, siteConfig) and newer captions are preserved
-    const pre = await fetchRemoteGistState();
-    if (!pre.ok) {
-      gistLastErr = `pre-read HTTP ${pre.status}`;
-      console.log(`[gist] pre-read failed status=${pre.status}`);
-      return false;
-    }
-    const remoteState = pre.state || {};
-    const remoteExtra = extractExtraGistKeys(remoteState);
-    if (Object.keys(remoteExtra).length) gistPreservedTopKeys = remoteExtra;
-
-    let mergedCaptions = {
-      items: customCaptions.items,
-      overrides: customCaptions.overrides,
-      hiddenIds: Array.isArray(customCaptions.hiddenIds) ? customCaptions.hiddenIds : [],
-      onlyCustom: Boolean(customCaptions.onlyCustom),
-      updatedAt: customCaptions.updatedAt || new Date().toISOString(),
-    };
-    const rCc = remoteState.customCaptions;
-    if (rCc && shouldAcceptRemoteCaptions(rCc) && String(rCc.updatedAt || '') > String(mergedCaptions.updatedAt || '')) {
-      mergedCaptions = {
-        items: Array.isArray(rCc.items) ? rCc.items : mergedCaptions.items,
-        overrides: rCc.overrides && typeof rCc.overrides === 'object' ? rCc.overrides : mergedCaptions.overrides,
-        hiddenIds: Array.isArray(rCc.hiddenIds) ? rCc.hiddenIds : mergedCaptions.hiddenIds,
-        onlyCustom: Boolean(rCc.onlyCustom),
-        updatedAt: String(rCc.updatedAt),
-      };
-      applyCustomCaptionsState(mergedCaptions);
-      writeFileAtomic(CUSTOM_CAPTIONS_FILE, JSON.stringify(customCaptions)).catch(() => {});
-    }
-
-    const mergedPlans = {};
-    if (remoteState.userPlans && typeof remoteState.userPlans === 'object') {
-      for (const [k, v] of Object.entries(remoteState.userPlans)) {
-        if (k && (v === 'standard' || v === 'full')) {
-          mergedPlans[k] = v;
-          if (!userPlans.has(k)) setCappedMap(userPlans, k, v, 2000);
-        }
-      }
-    }
-    for (const [k, v] of userPlans.entries()) {
-      if (k && (v === 'standard' || v === 'full')) mergedPlans[k] = v;
-    }
-
-    const stateObj = {
-      ...gistPreservedTopKeys,
-      ...remoteExtra,
-      updatedAt: new Date().toISOString(),
-      customCaptions: mergedCaptions,
-      trackedUsers: [...trackedUsers.values()].slice(-500),
-      revoked: [...revokedUsers.values()],
-      userPlans: Object.fromEntries(Object.entries(mergedPlans).slice(-1000)),
-    };
-    const r = await fetch(`https://api.github.com/gists/${encodeURIComponent(GIST_ID)}`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${GIST_TOKEN}`,
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'locketgold-state',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ files: { 'locketgold-state.json': { content: JSON.stringify(stateObj, null, 2) } } }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!r.ok) {
-      gistLastErr = `save HTTP ${r.status}`;
-      console.log(`[gist] save failed status=${r.status}`);
-      return false;
-    }
-    gistLastErr = '';
-    gistLastSaveAt = new Date().toISOString();
-    return true;
-  } catch (e) {
-    gistLastErr = e.message;
-    console.log(`[gist] save err=${e.message}`);
-    return false;
-  }
+  if (gistSaveInFlight) return gistSaveInFlight;
+  gistSaveInFlight = flushGistSaveOnce().finally(() => { gistSaveInFlight = null; });
+  return gistSaveInFlight;
 }
 
 function scheduleGistSave() {
@@ -1850,7 +1866,11 @@ async function loadStateFromGist(force = false) {
     }
     gistLoadedOnce = true;
     gistLastErr = '';
-    console.log(`[gist] loaded ${customCaptions.items.length} captions, ${trackedUsers.size} users, ${revokedUsers.size} revoked`);
+    const summary = `${customCaptions.items.length}:${trackedUsers.size}:${revokedUsers.size}`;
+    if (summary !== gistLastLoggedSummary) {
+      gistLastLoggedSummary = summary;
+      console.log(`[gist] loaded ${customCaptions.items.length} captions, ${trackedUsers.size} users, ${revokedUsers.size} revoked`);
+    }
     return true;
   } catch (e) {
     gistLastErr = e.message;
@@ -4316,31 +4336,93 @@ function sendBufferedHttps({ method, urlPath, headers, bodyBuf, useAgent = false
   });
 }
 
+function stripStorageResHeaders(headers, stripLengthAndEncoding = true) {
+  const outH = { ...(headers || {}) };
+  for (const k of Object.keys(outH)) {
+    const lk = k.toLowerCase();
+    if (lk === 'connection' || lk === 'keep-alive' || lk === 'transfer-encoding' || lk === 'alt-svc' || lk === 'alternate-protocol') {
+      delete outH[k];
+    } else if (stripLengthAndEncoding && (lk === 'content-length' || lk === 'content-encoding')) {
+      delete outH[k];
+    }
+  }
+  return outH;
+}
+
+function readStreamBounded(stream, maxBytes) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    stream.on('data', (c) => {
+      total += c.length;
+      if (total > maxBytes) {
+        reject(new Error('PAYLOAD_TOO_LARGE'));
+        return;
+      }
+      chunks.push(c);
+    });
+    stream.on('end', () => resolve(Buffer.concat(chunks)));
+    stream.on('error', reject);
+  });
+}
+
+function isRetryableStorageStatus(status) {
+  return status === 408 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+}
+
+async function sendBufferedHttpsWithRetry({ method, urlPath, headers, bodyBuf, preferAgent = false, maxAttempts = 3 }) {
+  let lastRes = null;
+  let lastErr = null;
+  for (let i = 0; i < maxAttempts; i++) {
+    const useAgent = i === 0 ? Boolean(preferAgent) : false;
+    try {
+      const up = await sendBufferedHttps({ method, urlPath, headers, bodyBuf, useAgent });
+      lastRes = up;
+      if (!isRetryableStorageStatus(up.status) || i === maxAttempts - 1) return up;
+    } catch (e) {
+      lastErr = e;
+      if (i === maxAttempts - 1 || (!isTransientNetErr(e, true) && i > 0)) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 140 * (i + 1)));
+  }
+  if (lastRes) return lastRes;
+  throw lastErr || new Error('storage upstream failed');
+}
+
 async function pipeFirebaseStorage(req, res) {
   const t0 = Date.now();
   const method = (req.method || 'GET').toUpperCase();
   const urlStr = req.url || '/';
-  const cl = Number(req.headers['content-length']);
+  const rawCl = req.headers['content-length'];
+  const cl = rawCl !== undefined ? Number(rawCl) : NaN;
   const isUpload = method === 'POST' || method === 'PUT';
 
-  // Upload nho <= 2MB (anh locket-img / filter_inputs / resumable start): doc vao RAM roi gui + auto-retry 1 lan neu ECONNRESET.
-  if (isUpload && Number.isFinite(cl) && cl >= 0 && cl <= 2_097_152) {
+  // Moi POST/PUT <= 8MB (ca khi client iOS gui Transfer-Encoding: chunked khong co Content-Length!):
+  // doc day du vao RAM + gan Content-Length tuong minh + useAgent=false + retry 502/503/504/ECONNRESET -> triet tieu 0B HTTP 400 / 503 / anh den!
+  if (isUpload && (!Number.isFinite(cl) || (cl >= 0 && cl <= 8_388_608))) {
     let reqBuf;
-    try { reqBuf = await readStream(req); } catch {
-      if (!res.headersSent) { res.writeHead(400, { 'Content-Type': 'text/plain' }); res.end('bad upload stream'); }
+    try {
+      reqBuf = await readStreamBounded(req, 8_388_608);
+    } catch (e) {
+      if (!res.headersSent) {
+        const code = e && e.message === 'PAYLOAD_TOO_LARGE' ? 413 : 400;
+        res.writeHead(code, { 'Content-Type': 'text/plain' });
+        res.end('bad upload stream');
+      }
       return;
     }
     const fwdHeaders = cleanForwardHeaders(req.headers, FIREBASE_STORAGE_HOST, ['content-length']);
     fwdHeaders['content-length'] = String(reqBuf.length);
     let up;
     try {
-      up = await sendBufferedHttps({ method, urlPath: urlStr, headers: fwdHeaders, bodyBuf: reqBuf, useAgent: true })
-        .catch((err) => {
-          if (isTransientNetErr(err, err && err.__reused)) {
-            return sendBufferedHttps({ method, urlPath: urlStr, headers: fwdHeaders, bodyBuf: reqBuf, useAgent: false });
-          }
-          throw err;
-        });
+      up = await sendBufferedHttpsWithRetry({
+        method,
+        urlPath: urlStr,
+        headers: fwdHeaders,
+        bodyBuf: reqBuf,
+        preferAgent: false,
+        maxAttempts: 3,
+      });
     } catch (e) {
       console.log(`[storage-pipe] ${method} ${urlStr.slice(0, 90)} ${reqBuf.length}B ERR ${e.message} (${Date.now() - t0}ms)`);
       if (!res.headersSent) { res.writeHead(502, { 'Content-Type': 'text/plain' }); res.end('storage upstream: ' + e.message); }
@@ -4350,40 +4432,56 @@ async function pipeFirebaseStorage(req, res) {
     if (up.status >= 400 || dt > 4000) {
       console.log(`[storage-pipe] ${method} ${urlStr.slice(0, 90)} ${reqBuf.length}B -> HTTP ${up.status} (${dt}ms)`);
     }
-    const outH = { ...up.headers };
-    for (const k of ['connection', 'keep-alive', 'transfer-encoding', 'content-length']) delete outH[k];
+    const outH = stripStorageResHeaders(up.headers, false);
+    delete outH['content-length'];
     outH['content-length'] = String(up.body.length);
     if (!res.headersSent) { res.writeHead(up.status, outH); res.end(up.body); }
     return;
   }
 
+  // GET / HEAD (khong co request body) -> tu dong retry agent:false neu pooled socket bi Google dong (socket hang up / 503) truoc khi gui header!
+  const canRetryStream = method === 'GET' || method === 'HEAD';
   const fwdHeaders = cleanForwardHeaders(req.headers, FIREBASE_STORAGE_HOST);
-  const upReq = https.request({
-    hostname: FIREBASE_STORAGE_HOST, port: 443, method, path: urlStr,
-    headers: fwdHeaders, servername: FIREBASE_STORAGE_HOST, lookup: upstreamLookup,
-    agent: isUpload ? false : upstreamAgent, timeout: 120000,
-  }, (upRes) => {
-    const outH = { ...upRes.headers };
-    delete outH.connection;
-    delete outH['keep-alive'];
-    delete outH['transfer-encoding'];
-    const dt = Date.now() - t0;
-    if ((upRes.statusCode || 0) >= 400 || dt > 6000) {
-      console.log(`[storage-pipe] stream ${method} ${urlStr.slice(0, 90)} -> HTTP ${upRes.statusCode} (${dt}ms)`);
+
+  const runStreamAttempt = (useAgent, isRetry = false) => {
+    const upReq = https.request({
+      hostname: FIREBASE_STORAGE_HOST, port: 443, method, path: urlStr,
+      headers: fwdHeaders, servername: FIREBASE_STORAGE_HOST, lookup: upstreamLookup,
+      agent: useAgent ? upstreamAgent : false, timeout: 120000,
+    }, (upRes) => {
+      const code = upRes.statusCode || 502;
+      if (canRetryStream && !isRetry && !res.headersSent && isRetryableStorageStatus(code)) {
+        upRes.resume();
+        return runStreamAttempt(false, true);
+      }
+      const outH = stripStorageResHeaders(upRes.headers, false);
+      const dt = Date.now() - t0;
+      if (code >= 400 && code !== 403 && code !== 404 || dt > 6000) {
+        console.log(`[storage-pipe] stream ${method} ${urlStr.slice(0, 90)} -> HTTP ${code} (${dt}ms)`);
+      }
+      if (!res.headersSent) res.writeHead(code, outH);
+      upRes.pipe(res);
+    });
+    upReq.on('socket', (s) => { if (typeof s.setNoDelay === 'function') s.setNoDelay(true); });
+    upReq.on('timeout', () => upReq.destroy(new Error('storage upstream timeout')));
+    upReq.on('error', (e) => {
+      if (canRetryStream && !isRetry && !res.headersSent) {
+        return runStreamAttempt(false, true);
+      }
+      console.log(`[storage-pipe] stream ${method} ${urlStr.slice(0, 90)} ERR ${e.message}`);
+      if (!res.headersSent) { res.writeHead(502, { 'Content-Type': 'text/plain' }); res.end('storage upstream: ' + e.message); }
+      else { try { res.destroy(); } catch { /* bo qua */ } }
+    });
+    res.on('close', () => { if (!upReq.destroyed && !res.writableFinished) { try { upReq.destroy(); } catch { /* bo qua */ } } });
+    if (canRetryStream) {
+      upReq.end();
+    } else {
+      req.on('error', () => { try { upReq.destroy(); } catch { /* bo qua */ } });
+      req.pipe(upReq);
     }
-    if (!res.headersSent) res.writeHead(upRes.statusCode || 502, outH);
-    upRes.pipe(res);
-  });
-  upReq.on('socket', (s) => { if (typeof s.setNoDelay === 'function') s.setNoDelay(true); });
-  upReq.on('timeout', () => upReq.destroy(new Error('storage upstream timeout')));
-  upReq.on('error', (e) => {
-    console.log(`[storage-pipe] stream ${method} ${urlStr.slice(0, 90)} ERR ${e.message}`);
-    if (!res.headersSent) { res.writeHead(502, { 'Content-Type': 'text/plain' }); res.end('storage upstream: ' + e.message); }
-    else { try { res.destroy(); } catch { /* bo qua */ } }
-  });
-  req.on('error', () => { try { upReq.destroy(); } catch { /* bo qua */ } });
-  res.on('close', () => { if (!upReq.destroyed && !res.writableFinished) { try { upReq.destroy(); } catch { /* bo qua */ } } });
-  req.pipe(upReq);
+  };
+
+  runStreamAttempt(!isUpload, false);
 }
 
 function writeReqChunkToFile(req, filePath, offset) {
@@ -4442,7 +4540,10 @@ function uploadFileToFirebaseStorage({ method, urlPath, headers, filePath }) {
     rs.pipe(upReq);
   });
 
-  return attempt(false).catch((err) => {
+  return attempt(false).then((up) => {
+    if (isRetryableStorageStatus(up.status)) return attempt(false);
+    return up;
+  }).catch((err) => {
     if (isTransientNetErr(err, true)) return attempt(false);
     throw err;
   });
@@ -4579,22 +4680,31 @@ function detectAnimatedEffectFromOverlays(overlays, captionText = '') {
   return (hit && hit.isAnimated) ? hit.fx : '';
 }
 
-function composeAnimatedOverlayVideo(photoFile, apngFile, outMp4File, durationSec = 4.536, opts = {}) {
+function composeAnimatedOverlayVideo(photoFile, apngFile, outMp4File, durationSec = 4.5, opts = {}) {
   return enqueueFfmpeg(() => new Promise((resolve, reject) => {
     const pillFile = opts && opts.pillFile && fs.existsSync(opts.pillFile) ? opts.pillFile : '';
     const pillText = cleanPillDrawText(opts?.pillText || '');
     const canBakePill = Boolean(pillFile && pillText && PB_FONT_PATH);
     const outThumb = opts && opts.outThumbWebpFile ? String(opts.outThumbWebpFile) : '';
+    const isVideoInput = Boolean(opts && opts.isVideoInput);
+    const loops = (!isVideoInput && durationSec > 2.2) ? Math.max(2, Math.round(durationSec / 1.5)) : 1;
+    const cycleMp4 = loops > 1 ? `${outMp4File}.1c.mp4` : outMp4File;
     let tmpTxtFile = '';
+
+    const cleanupTmp = () => {
+      if (tmpTxtFile) { try { fs.unlinkSync(tmpTxtFile); } catch { /* bo qua */ } }
+      if (cycleMp4 !== outMp4File) { try { fs.unlinkSync(cycleMp4); } catch { /* bo qua */ } }
+    };
 
     try {
       const stages = ['[0:v]scale=720:720:force_original_aspect_ratio=increase,crop=720:720,fps=24[bg0]'];
       let curBg = 'bg0';
-      const args = [
-        '-y', '-loglevel', 'error',
-        '-loop', '1', '-t', String(durationSec), '-i', photoFile,
-        '-ignore_loop', '0', '-i', apngFile,
-      ];
+      const args = ['-y', '-loglevel', 'error'];
+      if (isVideoInput) {
+        args.push('-t', '14', '-i', photoFile, '-ignore_loop', '0', '-i', apngFile);
+      } else {
+        args.push('-loop', '1', '-t', '1.55', '-i', photoFile, '-i', apngFile);
+      }
 
       if (canBakePill) {
         tmpTxtFile = `${outMp4File}.txt`;
@@ -4602,10 +4712,11 @@ function composeAnimatedOverlayVideo(photoFile, apngFile, outMp4File, durationSe
         args.push('-i', pillFile);
         const fontSz = pillText.length > 23 ? Math.max(17, Math.round((25 * 23) / pillText.length)) : 25;
         const fcHex = pillFfmpegColorHex(opts?.textColor, opts?.fx);
-        const shColor = fcHex === '0x1E293B' ? '0xFFFFFF@0.45' : '0x000000@0.40';
-        stages.push(`[${curBg}][2:v]overlay=(W-w)/2:586:format=auto[bgp0]`);
+        const shColor = fcHex === '0x1E293B' ? '0xFFFFFF@0.52' : '0x000000@0.48';
+        // Smooth floating vertical levitation synced 1:1 with the glass shimmer & twinkling stars in anim-ov/*.apng
+        stages.push(`[${curBg}][2:v]overlay=x=(W-w)/2:y='584+5*sin(2*PI*t/1.5)':format=auto[bgp0]`);
         stages.push(
-          `[bgp0]drawtext=fontfile='${escFfmpegFilterPath(PB_FONT_PATH)}':textfile='${escFfmpegFilterPath(tmpTxtFile)}':reload=0:fontsize=${fontSz}:fontcolor=${fcHex}:shadowcolor=${shColor}:shadowx=0:shadowy=2:x=(w-text_w)/2:y=637-text_h/2[bgp1]`
+          `[bgp0]drawtext=fontfile='${escFfmpegFilterPath(PB_FONT_PATH)}':textfile='${escFfmpegFilterPath(tmpTxtFile)}':reload=0:fontsize=${fontSz}:fontcolor=${fcHex}:shadowcolor=${shColor}:shadowx=0:shadowy=2:x=(w-text_w)/2:y='635-text_h/2+5*sin(2*PI*t/1.5)'[bgp1]`
         );
         curBg = 'bgp1';
       }
@@ -4614,30 +4725,47 @@ function composeAnimatedOverlayVideo(photoFile, apngFile, outMp4File, durationSe
       if (outThumb) {
         stages.push(`[${curBg}][ov]overlay=0:0:shortest=1:format=auto,split=2[vmp4][vth]`);
         stages.push('[vmp4]format=yuv420p[vout]');
-        stages.push('[vth]trim=start_frame=6:end_frame=7,setpts=PTS-STARTPTS[thout]');
+        stages.push('[vth]trim=start_frame=4:end_frame=5,setpts=PTS-STARTPTS[thout]');
       } else {
         stages.push(`[${curBg}][ov]overlay=0:0:shortest=1:format=auto,format=yuv420p[vout]`);
       }
 
+      args.push('-filter_complex', stages.join(';'), '-map', '[vout]');
+      if (isVideoInput) {
+        args.push('-map', '0:a?', '-c:a', 'copy', '-t', '14');
+      } else {
+        args.push('-frames:v', '36');
+      }
       args.push(
-        '-filter_complex', stages.join(';'),
-        '-map', '[vout]', '-t', String(durationSec),
-        '-c:v', 'libx264', '-preset', 'superfast', '-profile:v', 'high', '-crf', '20',
-        '-maxrate', '1800k', '-bufsize', '2400k',
-        '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-        outMp4File,
+        '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-crf', '21',
+        '-g', '36', '-bf', '0', '-maxrate', '1800k', '-bufsize', '2400k',
+        '-pix_fmt', 'yuv420p',
       );
+      if (cycleMp4 === outMp4File) args.push('-movflags', '+faststart');
+      args.push(cycleMp4);
       if (outThumb) {
-        args.push('-map', '[thout]', '-frames:v', '1', '-c:v', 'libwebp', '-quality', '88', outThumb);
+        args.push('-map', '[thout]', '-frames:v', '1', '-c:v', 'libwebp', '-quality', '86', outThumb);
       }
 
       execFile(PB_FFMPEG, args, { timeout: 25000, windowsHide: true }, (err, _stdout, stderr) => {
-        if (tmpTxtFile) { try { fs.unlinkSync(tmpTxtFile); } catch { /* bo qua */ } }
-        if (err) return reject(new Error('ffmpeg-anim: ' + err.message + ' ' + String(stderr || '').slice(0, 200)));
-        resolve({ mp4File: outMp4File, thumbFile: outThumb && fs.existsSync(outThumb) ? outThumb : '', bakedPill: canBakePill });
+        if (err) {
+          cleanupTmp();
+          return reject(new Error('ffmpeg-anim: ' + err.message + ' ' + String(stderr || '').slice(0, 200)));
+        }
+        if (cycleMp4 === outMp4File) {
+          cleanupTmp();
+          return resolve({ mp4File: outMp4File, thumbFile: outThumb && fs.existsSync(outThumb) ? outThumb : '', bakedPill: canBakePill });
+        }
+        // Zero-copy mux N seamless 36-frame cycles (~50ms on EC2!)
+        const muxArgs = ['-y', '-loglevel', 'error', '-stream_loop', String(loops - 1), '-i', cycleMp4, '-c', 'copy', '-movflags', '+faststart', outMp4File];
+        execFile(PB_FFMPEG, muxArgs, { timeout: 10000, windowsHide: true }, (err2, _so2, se2) => {
+          cleanupTmp();
+          if (err2) return reject(new Error('ffmpeg-mux: ' + err2.message + ' ' + String(se2 || '').slice(0, 160)));
+          resolve({ mp4File: outMp4File, thumbFile: outThumb && fs.existsSync(outThumb) ? outThumb : '', bakedPill: canBakePill });
+        });
       });
     } catch (e) {
-      if (tmpTxtFile) { try { fs.unlinkSync(tmpTxtFile); } catch { /* bo qua */ } }
+      cleanupTmp();
       reject(e);
     }
   }));
@@ -4682,10 +4810,10 @@ function composeIllustratedPillPhoto(photoFile, pillFile, pillText, textColor, f
   }));
 }
 
-async function downloadThumbnailBytes(thumbUrl) {
+async function downloadThumbnailBytes(thumbUrl, maxBytes = 6 * 1024 * 1024) {
   const u = new URL(String(thumbUrl));
   if (u.hostname === FIREBASE_STORAGE_HOST) {
-    const r = await sendBufferedHttps({
+    const r = await sendBufferedHttpsWithRetry({
       method: 'GET',
       urlPath: u.pathname + u.search,
       headers: {
@@ -4694,16 +4822,20 @@ async function downloadThumbnailBytes(thumbUrl) {
         'accept-encoding': 'identity',
       },
       bodyBuf: null,
-      useAgent: true,
+      preferAgent: true,
+      maxAttempts: 2,
     });
     if (r.status < 200 || r.status >= 300 || !r.body?.length) {
       throw new Error(`thumb-get HTTP ${r.status}`);
     }
+    if (r.body.length > maxBytes) throw new Error(`media too large (${r.body.length}B)`);
     return r.body;
   }
   const fr = await fetch(String(thumbUrl), { signal: AbortSignal.timeout(8000) });
   if (!fr.ok) throw new Error(`thumb-fetch HTTP ${fr.status}`);
-  return Buffer.from(await fr.arrayBuffer());
+  const buf = Buffer.from(await fr.arrayBuffer());
+  if (buf.length > maxBytes) throw new Error(`media too large (${buf.length}B)`);
+  return buf;
 }
 
 function randomLocketDocId(len = 20) {
@@ -4759,7 +4891,7 @@ async function uploadToLocketFirebaseStorage({ bucket, objName, contentType, dat
   };
   if (appcheck) authHeaders['x-firebase-appcheck'] = appcheck;
 
-  const doResumableStart = (hdrs) => sendBufferedHttps({
+  const doResumableStart = (hdrs) => sendBufferedHttpsWithRetry({
     method: 'POST',
     urlPath: `/v0/b/${bucket}/o/${encObj}?uploadType=resumable&name=${encObj}`,
     headers: {
@@ -4772,7 +4904,8 @@ async function uploadToLocketFirebaseStorage({ bucket, objName, contentType, dat
       'content-length': String(startMeta.length),
     },
     bodyBuf: startMeta,
-    useAgent: false,
+    preferAgent: true,
+    maxAttempts: 2,
   });
 
   let startRes = await doResumableStart(authHeaders);
@@ -4796,20 +4929,22 @@ async function uploadToLocketFirebaseStorage({ bucket, objName, contentType, dat
       'content-length': String(dataBuf.length),
       'accept-encoding': 'identity',
     };
-    let finRes = await sendBufferedHttps({
+    let finRes = await sendBufferedHttpsWithRetry({
       method: 'PUT',
       urlPath: parsedUp.pathname + parsedUp.search,
       headers: finHeaders,
       bodyBuf: dataBuf,
-      useAgent: false,
+      preferAgent: false,
+      maxAttempts: 2,
     });
     if (finRes.status >= 400) {
-      finRes = await sendBufferedHttps({
+      finRes = await sendBufferedHttpsWithRetry({
         method: 'POST',
         urlPath: parsedUp.pathname + parsedUp.search,
         headers: { ...authHeaders, ...finHeaders },
         bodyBuf: dataBuf,
-        useAgent: false,
+        preferAgent: false,
+        maxAttempts: 2,
       });
     }
     const upStatusHdr = String(finRes.headers['x-goog-upload-status'] || '').toLowerCase();
@@ -4984,14 +5119,16 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
   try { j = JSON.parse(body.toString('utf8')); } catch { return body; }
   const d = j && j.data && typeof j.data === 'object' ? j.data : j;
   if (!d || typeof d !== 'object') return body;
-  if (d.video_url || !d.thumbnail_url) return body;
+  if (!d.thumbnail_url && !d.video_url) return body;
 
   const hit = detectThemedOverlayFromMoment(d.overlays, d.caption);
   if (Array.isArray(d.overlays) && d.overlays.length) {
     const ovBrief = d.overlays.slice(0, 3).map((o) => `${o?.overlay_id || o?.id || '-'}:${String(o?.data?.text || o?.alt_text || '').slice(0, 28)}`).join('|');
-    console.log(`[postMoment-ov] overlays=${ovBrief} fx=${hit ? `${hit.fx}(${hit.isAnimated ? 'anim' : 'pill'})` : 'none'}`);
+    console.log(`[postMoment-ov] overlays=${ovBrief} fx=${hit ? `${hit.fx}(${hit.isAnimated ? 'anim' : 'pill'})` : 'none'} hasVid=${Boolean(d.video_url)}`);
   }
   if (!hit) return body;
+  // Neu la bai quay video co san: chi ghep khi chon hieu ung dong (static pill khong can render lai ca video)
+  if (d.video_url && !hit.isAnimated) return body;
 
   const uid = extractUidFromAuthHeader(reqHeaders.authorization || reqHeaders['x-firebase-auth']) || fallbackUid;
   if (!isValidTrackedUid(uid)) {
@@ -4999,17 +5136,18 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
     return body;
   }
 
+  const hasExistingVideo = Boolean(d.video_url);
   const pillFile = path.join(DATA_DIR, 'assets', 'pill-bg', `${hit.fx}.png`);
   const t0 = Date.now();
   fs.mkdirSync(VID_TMP_DIR, { recursive: true });
   const tag = crypto.randomBytes(6).toString('hex');
-  const tmpPhoto = path.join(VID_TMP_DIR, `anim_${tag}.in.jpg`);
+  const tmpInput = path.join(VID_TMP_DIR, `anim_${tag}.in.${hasExistingVideo ? 'mp4' : 'jpg'}`);
   const tmpMp4 = path.join(VID_TMP_DIR, `anim_${tag}.out.mp4`);
   const tmpWebp = path.join(VID_TMP_DIR, `anim_${tag}.out.webp`);
 
   try {
-    const thumbInBuf = await downloadThumbnailBytes(d.thumbnail_url);
-    fs.writeFileSync(tmpPhoto, thumbInBuf);
+    const inBuf = await downloadThumbnailBytes(hasExistingVideo ? d.video_url : d.thumbnail_url, hasExistingVideo ? 5 * 1024 * 1024 : 6 * 1024 * 1024);
+    fs.writeFileSync(tmpInput, inBuf);
 
     if (hit.isAnimated) {
       const apngFile = path.join(DATA_DIR, 'assets', 'anim-ov', `${hit.fx}.apng`);
@@ -5017,42 +5155,33 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
         console.log(`[anim-overlay] missing asset ${apngFile}`);
         return body;
       }
-      const comp = await composeAnimatedOverlayVideo(tmpPhoto, apngFile, tmpMp4, 4.536, {
+      const comp = await composeAnimatedOverlayVideo(tmpInput, apngFile, tmpMp4, 4.5, {
         fx: hit.fx,
         pillFile,
         pillText: hit.pillText,
         textColor: hit.textColor,
-        outThumbWebpFile: tmpWebp,
+        isVideoInput: hasExistingVideo,
       });
       const mp4Buf = fs.readFileSync(tmpMp4);
-      const [videoUrl, newThumbUrl] = await Promise.all([
-        uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders),
-        comp.thumbFile
-          ? uploadIllustratedThumbToLocketStorage(uid, fs.readFileSync(comp.thumbFile), reqHeaders).catch((e) => {
-              console.log(`[anim-overlay] thumb upload warn: ${e.message}`);
-              return '';
-            })
-          : Promise.resolve(''),
-      ]);
+      const videoUrl = await uploadAnimatedMp4ToLocketStorage(uid, mp4Buf, reqHeaders);
+      // GIU NGUYEN d.md5 va d.thumbnail_url goc cua iPhone de app Locket khop dung moment dang gui (khong sinh 2 tam / khong treo 'Dang gui...')!
       d.video_url = videoUrl;
-      d.md5 = crypto.createHash('md5').update(mp4Buf).digest('hex');
-      if (newThumbUrl) d.thumbnail_url = newThumbUrl;
       if (comp.bakedPill) {
         d.overlays = [];
         delete d.caption;
       }
       const outBuf = Buffer.from(JSON.stringify(j));
-      pendingPostMediaByBody.set(outBuf, { fx: hit.fx, videoUrl, thumbUrl: newThumbUrl || '', bakedPill: comp.bakedPill });
-      console.log(`[anim-overlay] fx=${hit.fx} uid=${uid.slice(0, 8)} ${(mp4Buf.length / 1024).toFixed(0)}KB pill=${comp.bakedPill} thumb=${Boolean(newThumbUrl)} in ${Date.now() - t0}ms -> VERIFIED 200/206 & video_url attached!`);
+      pendingPostMediaByBody.set(outBuf, { fx: hit.fx, videoUrl, thumbUrl: '', bakedPill: comp.bakedPill });
+      console.log(`[anim-overlay] fx=${hit.fx} src=${hasExistingVideo ? 'video' : 'photo'} uid=${uid.slice(0, 8)} ${(mp4Buf.length / 1024).toFixed(0)}KB pill=${comp.bakedPill} in ${Date.now() - t0}ms -> VERIFIED 200/206 & video_url attached!`);
       return outBuf;
     }
 
     // Static illustrated pill background theme (galaxy, snow, stars, sakura, tet, ...)
-    await composeIllustratedPillPhoto(tmpPhoto, pillFile, hit.pillText, hit.textColor, hit.fx, tmpWebp);
+    await composeIllustratedPillPhoto(tmpInput, pillFile, hit.pillText, hit.textColor, hit.fx, tmpWebp);
     const webpBuf = fs.readFileSync(tmpWebp);
     const newThumbUrl = await uploadIllustratedThumbToLocketStorage(uid, webpBuf, reqHeaders);
+    // GIU NGUYEN d.md5 goc cua iPhone de app Locket khop dung pending upload
     d.thumbnail_url = newThumbUrl;
-    d.md5 = crypto.createHash('md5').update(webpBuf).digest('hex');
     d.overlays = [];
     delete d.caption;
     const outBuf = Buffer.from(JSON.stringify(j));
@@ -5063,7 +5192,7 @@ async function applyAnimatedOverlayToMomentBody(urlPath, body, reqHeaders = {}, 
     console.log(`[anim-overlay] fx=${hit.fx} failed (${Date.now() - t0}ms): ${e.message}`);
     return body;
   } finally {
-    try { fs.unlinkSync(tmpPhoto); } catch { /* bo qua */ }
+    try { fs.unlinkSync(tmpInput); } catch { /* bo qua */ }
     try { fs.unlinkSync(tmpMp4); } catch { /* bo qua */ }
     try { fs.unlinkSync(tmpWebp); } catch { /* bo qua */ }
   }
@@ -5127,8 +5256,7 @@ async function handleFirebaseStorage(req, res, ip) {
           console.log(`[video-up] start resumable ${sessKey.slice(0, 28)} origLen=${req.headers['x-goog-upload-header-content-length'] || req.headers['x-upload-content-length'] || '?'}`);
         } catch { /* bo qua */ }
       }
-      const outH = { ...up.headers };
-      for (const k of ['content-encoding', 'transfer-encoding', 'content-length', 'connection']) delete outH[k];
+      const outH = stripStorageResHeaders(up.headers, true);
       outH['content-length'] = String(up.body.length);
       res.writeHead(up.status, outH);
       return res.end(up.body);
@@ -5169,8 +5297,7 @@ async function handleFirebaseStorage(req, res, ip) {
     if (sess.finalResult) {
       req.resume();
       const up = sess.finalResult;
-      const outH = { ...up.headers };
-      for (const k of ['content-encoding', 'transfer-encoding', 'content-length', 'connection']) delete outH[k];
+      const outH = stripStorageResHeaders(up.headers, true);
       outH['content-length'] = String(up.body.length);
       res.writeHead(up.status, outH);
       return res.end(up.body);
@@ -5284,8 +5411,7 @@ async function handleFirebaseStorage(req, res, ip) {
 
     try {
       const up = await sess.finalPromise;
-      const outH = { ...up.headers };
-      for (const k of ['content-encoding', 'transfer-encoding', 'content-length', 'connection']) delete outH[k];
+      const outH = stripStorageResHeaders(up.headers, true);
       outH['content-length'] = String(up.body.length);
       if (!res.headersSent) { res.writeHead(up.status, outH); res.end(up.body); }
       return;
@@ -5315,8 +5441,7 @@ async function handleFirebaseStorage(req, res, ip) {
       stats.mitm++;
       if (norm.changed) stats.patched++;
       console.log(`[video-norm] ${new Date().toLocaleTimeString()} single ${norm.info} -> HTTP ${up.status}`);
-      const outH = { ...up.headers };
-      for (const k of ['content-encoding', 'transfer-encoding', 'content-length', 'connection']) delete outH[k];
+      const outH = stripStorageResHeaders(up.headers, true);
       outH['content-length'] = String(up.body.length);
       res.writeHead(up.status, outH);
       return res.end(up.body);
@@ -7332,34 +7457,45 @@ async function selftest() {
     const testStaticWebp = path.join(tmpDir, 'static_pill.webp');
     try {
       fs.writeFileSync(testIn, PING_PNG_1X1);
-      const comp = await composeAnimatedOverlayVideo(testIn, testApng, testOut, 1.2, {
+      const comp = await composeAnimatedOverlayVideo(testIn, testApng, testOut, 4.5, {
         fx: 'bubble_dream',
         pillFile: testPill,
         pillText: '🫧 Bong bóng mơ màng',
         textColor: '#FFFFFFFF',
         outThumbWebpFile: testThumb,
       });
+      const testVidOut = path.join(tmpDir, 'out_from_vid.mp4');
+      await composeAnimatedOverlayVideo(testOut, testApng, testVidOut, 4.5, {
+        fx: 'bubble_dream',
+        pillFile: testPill,
+        pillText: '🫧 Bong bóng mơ màng',
+        textColor: '#FFFFFFFF',
+        isVideoInput: true,
+      });
       await composeIllustratedPillPhoto(testIn, staticPill, '✨ jack 97', '#FFFFFFFF', 'galaxy', testStaticWebp);
       const stMp4 = fs.statSync(testOut);
+      const stVidMp4 = fs.statSync(testVidOut);
       const stTh = fs.statSync(testThumb);
       const stStatic = fs.statSync(testStaticWebp);
+      const strippedHdrs = stripStorageResHeaders({ 'content-type': 'image/webp', 'alt-svc': 'h3=":443"; ma=2592000', 'alternate-protocol': '443:quic', connection: 'keep-alive', 'transfer-encoding': 'chunked' });
       const hitStatic = detectThemedOverlayFromMoment([{ data: { text: 'jack 97', background: { image_url: 'https://api.locketcamera.com/lg-assets/cap-bg/galaxy.png' } } }]);
       const reinfPost = JSON.parse(reinforceAnimatedMomentsInResponse(
         '/postMomentV2',
         Buffer.from(JSON.stringify({ result: { status: 200, data: { canonical_uid: 'mom_anim_1', thumbnail_url: 'https://old', overlays: [{ id: 'x' }] } } })),
-        { fx: 'bubble_dream', videoUrl: 'https://firebasestorage.googleapis.com:443/v0/b/locket-video/o/v.mp4?alt=media&token=t1', thumbUrl: 'https://firebasestorage.googleapis.com:443/v0/b/locket-img/o/t.webp?alt=media&token=t2', bakedPill: true }
+        { fx: 'bubble_dream', videoUrl: 'https://firebasestorage.googleapis.com:443/v0/b/locket-video/o/v.mp4?alt=media&token=t1', thumbUrl: '', bakedPill: true }
       ).toString());
       const reinfFeed = JSON.parse(reinforceAnimatedMomentsInResponse(
         '/getLatestMomentV2',
         Buffer.from(JSON.stringify({ result: { data: [{ canonical_uid: 'mom_anim_1', thumbnail_url: 'https://old', overlays: [{ id: 'x' }] }] } }))
       ).toString());
       recentAnimatedMoments.delete('mom_anim_1');
-      ok('composeAnimatedOverlayVideo + composeIllustratedPillPhoto + reinforceAnimatedMomentsInResponse work end-to-end',
-        stMp4.size > 4096 && stTh.size > 1024 && stStatic.size > 1024 && comp.bakedPill === Boolean(PB_FONT_PATH)
+      ok('composeAnimatedOverlayVideo (photo+video) + stripStorageResHeaders + reinforceAnimatedMomentsInResponse work end-to-end',
+        stMp4.size > 4096 && stVidMp4.size > 4096 && stTh.size > 1024 && stStatic.size > 1024 && comp.bakedPill === Boolean(PB_FONT_PATH)
+        && strippedHdrs['content-type'] === 'image/webp' && !('alt-svc' in strippedHdrs) && !('alternate-protocol' in strippedHdrs) && !('connection' in strippedHdrs) && !('transfer-encoding' in strippedHdrs)
         && hitStatic && hitStatic.fx === 'galaxy' && hitStatic.isAnimated === false && hitStatic.pillText === 'jack 97'
         && toFirebaseSchemeFirst('Bearer eyJ.abc.def') === 'Firebase eyJ.abc.def'
-        && reinfPost.result.data.video_url.includes('token=t1') && reinfPost.result.data.overlays.length === 0
-        && reinfFeed.result.data[0].video_url.includes('token=t1') && reinfFeed.result.data[0].thumbnail_url.includes('token=t2')
+        && reinfPost.result.data.video_url.includes('token=t1') && reinfPost.result.data.thumbnail_url === 'https://old' && reinfPost.result.data.overlays.length === 0
+        && reinfFeed.result.data[0].video_url.includes('token=t1') && reinfFeed.result.data[0].thumbnail_url === 'https://old'
       );
     } finally {
       try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch { /* bo qua */ }
